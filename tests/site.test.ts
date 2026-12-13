@@ -176,7 +176,7 @@ describe('repo guardrails', () => {
   });
   it('publishes to npm only from version tags, with the token in one place', () => {
     const y = read('.github/workflows/release.yml');
-    expect(y).toMatch(/^on:\n {2}push:\n {4}tags: \['v\*\.\*\.\*'\]\n\n/m);
+    expect(y).toMatch(/^on:\n {2}push:\n {4}tags: \['\[0-9\]\*', 'v\[0-9\]\*'\]\n\n/m);
     expect(y).not.toMatch(/pull_request|branches|workflow_dispatch/);
     expect(y).toContain('Tag matches package.json version');
     expect(y).toContain('npm publish --provenance');

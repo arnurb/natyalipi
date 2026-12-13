@@ -1,11 +1,12 @@
 name: Release to npm
 
-# Publishes the natyalipi package when a version tag (v0.1.0, v0.2.0, ...) is
+# Publishes the natyalipi package when a version tag (0.2.0, 0.2 or v0.2.0) is
 # pushed, for example by creating a GitHub release. Pull requests and branch
-# pushes never run this workflow, and the tag must match package.json.
+# pushes never run this workflow, and the tag must match package.json
+# (a missing patch number counts as .0, so 0.2 matches 0.2.0).
 on:
   push:
-    tags: ['v*.*.*']
+    tags: ['[0-9]*', 'v[0-9]*']
 
 permissions:
   contents: read
@@ -35,8 +36,10 @@ jobs:
         env:
           TAG: ${{ github.ref_name }}
         run: |
-          version="v$(node -p "require('./package.json').version")"
-          if [ "$TAG" != "$version" ]; then
+          version="$(node -p "require('./package.json').version")"
+          tag="${TAG#v}"
+          case "$tag" in *.*.*) ;; *.*) tag="$tag.0" ;; esac
+          if [ "$tag" != "$version" ]; then
             echo "::error::Tag $TAG does not match package.json version $version"
             exit 1
           fi

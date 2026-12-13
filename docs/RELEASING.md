@@ -15,12 +15,17 @@ folder, imports the engine and runs `natyalipi --list`.
 
 1. Bump `version` in `package.json` (and `package-lock.json`) in a pull
    request, for example `npm version minor --no-git-tag-version`, and merge it.
-2. On GitHub, open **Releases**, then **Draft a new release**. Create the tag
-   `v<version>` (for example `v0.2.0`) on `main`, write the notes and publish.
+2. On GitHub, open **Releases**, then **Draft a new release**. Create a new tag
+   for that version on `main`, for example `0.3.0` (`0.3` and `v0.3.0` also
+   work), write the notes and publish. The tag must be new: a tag made before
+   the version bump points at the old `package.json`.
 3. The tag runs `.github/workflows/release.yml`: it checks that the tag matches
-   `package.json`, runs the type check and tests, and publishes with npm
-   provenance, which links the package on npmjs.com to the commit and workflow
-   that built it.
+   `package.json` (a missing patch number counts as `.0`), runs the type check
+   and tests, and publishes with npm provenance, which links the package on
+   npmjs.com to the commit and workflow that built it.
+
+Releases so far: `0.1` (AForge01, before npm) and `0.2.0`, the first npm
+release.
 
 A version can only be published once. To fix a bad release, publish a new
 patch version (`npm deprecate natyalipi@<bad> "<why>"` hides the bad one from
