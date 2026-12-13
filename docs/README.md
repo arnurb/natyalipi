@@ -105,8 +105,8 @@ re-exports them all (`platform` as a namespace: `platform.now()`).
 
 ### platform (layer 0)
 
-Every browser API the engine uses, behind small functions. The rest of the
-engine is plain TypeScript that also runs in Node.
+Every browser API the engine uses, and Node's terminal, behind small
+functions. The rest of the engine is plain TypeScript that also runs in Node.
 
 | API | What |
 | --- | --- |
@@ -118,6 +118,7 @@ engine is plain TypeScript that also runs in Node.
 | `createCanvas(parent)`, `createOffscreenCanvas(w, h)`, `pixelRatio()` | Canvas mounting, hidden canvases for images, and device pixel ratio |
 | `openSocket(url)`, `openBroadcast(name)`, `createPeer(config)` | WebSocket, BroadcastChannel and WebRTC; undefined where missing |
 | `canvasToBlob(canvas)`, `downloadBlob(blob, name)`, `shareFile(blob, name, text)` | Save a picture, or open the system share sheet with it (falls back to a download) |
+| `openTerminal({ colors, mouse })`, `isTerminal()`, `terminalColors(env)` | Node's terminal: raw mode on the alternate screen with the kitty keyboard protocol, SGR mouse and focus reports, all put back on close, Ctrl+C or a crash |
 
 ### core (layer 1)
 
@@ -147,6 +148,7 @@ engine is plain TypeScript that also runs in Node.
 | `Renderer` | Backend interface: `present()`, `invalidate()`, `lastDirtyCount` |
 | `Canvas2DRenderer` | Browser backend with dirty-cell redraw |
 | `TextRenderer` | Headless backend; `text` is the last frame as plain text |
+| `AnsiRenderer` | Terminal backend: dirty cells as cursor moves, glyphs and 24-bit, 256 or 16 colors (`sgr`, `xterm256`), one synchronized write per frame. Double-width glyphs get a one-cell stand-in (`narrow`) so rows stay aligned |
 | `bufferToSvg(buf, { cell, background, radius })` | A frame as an SVG of real text glyphs, for icons and print (the favicon is one) |
 | `renderImage(buf, { fontSize })` | Draw a buffer once onto an offscreen canvas, to save or share as a PNG (browser only) |
 | `takeSnapshot(buf, x, y, w, h)`, `drawSnapshot(buf, snap, x, y)`, `isSnapshot` | A region as compact text: glyphs plus 15-bit colors, run-length coded (`encodeColors`, `decodeColors`). A 160 x 54 picture is a few kB, so pictures can live in localStorage or a database as plain text |
@@ -157,6 +159,8 @@ engine is plain TypeScript that also runs in Node.
 | --- | --- |
 | `Input` | Action mapping: `bind('jump', ['Space'])`, then `down`, `pressed`, `released` (edges last one step), `axis('left', 'right')`, `typed` text |
 | `Pointer` | Mouse in cell coordinates (floats): `x`, `y`, `pressed`, `released`, `rightPressed`, `wheel`, `dragDistance` |
+| `TerminalInputParser` | Terminal input bytes into key events named like the browser's (`ArrowUp`, `KeyW`, `Space`), SGR mouse events and focus changes; legacy and kitty keyboard protocol sequences |
+| `TerminalKeys` | Feeds those keys into `Input`. With the kitty protocol presses, repeats and releases are exact; elsewhere a key is held after each character and let go when auto-repeat stops (the repeat delay is learned) |
 
 ### audio (layer 3)
 
@@ -418,6 +422,7 @@ the panel art as rows of characters with a color per glyph. Liar's Compass
 | --- | --- |
 | `sketch(options, setup, parent)` | Mounts a canvas and starts a game in the browser, after the "Made with Natyalipi" intro (`splash: false` to leave it out, e.g. for previews); returns `{ g, loop, renderer, stop }` |
 | `headless(options, setup)` | The same game with no display, for tests and tools; returns `{ g, loop, renderer }` |
+| `terminalSketch(options, setup)` | The same game in a terminal under Node: centered, paused with a note while the window is too small, Ctrl+C quits, no sound. Returns `{ g, loop, renderer, keys, stop, stopped }` (see [Running in a terminal](#running-in-a-terminal)) |
 | `Sketch` (`g`) | What a game receives: `g.update` and `g.draw` callbacks; drawing (`char`, `text`, `rect`, `line`, `banner`, `color`, `rgb`, `hsl`); `g.input`, `g.pointer`, `g.beep`, `g.jingle`, `g.music`, `g.random`, `g.buffer`; `g.credits` from `SketchOptions.credits` |
 | `defineGame(setup, options)`, `isGamePackage`, `gameOptions(manifest, game)` | Game packaging: a module's default export that any host page can run (see [Packaging a game and community games](#packaging-a-game-and-community-games)) |
 | `GameManifest`, `validateManifest(json)`, `MANIFEST_LIMITS` | A game's metadata as plain JSON (id, title, blurb, author, credits, controls, grid size, license), checked field by field with every problem reported |
@@ -448,6 +453,35 @@ Larger games keep their rules as plain functions on plain state
 (`newRingward()`, `stepRingward(state, controls, dt, random)`) and keep drawing
 in the setup function. Then tests can play the rules headless, and an
 autoplayer can prove a level can be beaten or a game is balanced.
+
+### Running in a terminal
+
+Every game also runs in a terminal, with no browser:
+
+```sh
+npm run terminal              # game menu
+npm run terminal -- pong      # one game
+npm run terminal -- --list    # every game and the terminal size it needs
+```
+
+`examples/terminal/cli.ts` bundles the same game modules the site runs with
+esbuild and starts them with `terminalSketch()`, which swaps the canvas for
+`AnsiRenderer`, browser keys for `TerminalInputParser` and `TerminalKeys`, and
+`requestAnimationFrame` for a timer. Most games need an 80 x 45 terminal
+(ShutterByte 160 x 64): make the window bigger or the font smaller.
+
+- **Keys.** Terminals that speak the kitty keyboard protocol (kitty, Ghostty,
+  WezTerm, foot, recent Alacritty and iTerm2 with it turned on) report key
+  releases, so holding keys feels exactly like the browser, Shift included.
+  Others (macOS Terminal, Windows Terminal, plain xterm) only send characters,
+  so a tapped key stays down for about the terminal's repeat delay; tune it
+  with `--hold=<ms>`.
+- **Mouse.** Clicks, drags, right clicks and the wheel work where the terminal
+  reports the mouse (most do); `--no-mouse` leaves it to the terminal.
+- **Colors.** 24-bit where `COLORTERM` says so, the 256-color palette in
+  macOS Terminal, 16 colors otherwise; force with `--colors=256`.
+- **Not in a terminal:** sound, online play (no WebRTC in Node) and saves
+  between runs (storage is in memory).
 
 ### Credits
 
