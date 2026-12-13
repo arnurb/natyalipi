@@ -274,10 +274,11 @@ class Focus extends Base {
   private l = levels(0);
   private misses = Object.fromEntries(DIALS.map((d) => [d, 0])) as Record<Dial, number>;
   next() {
+    // Mostly the weakest dial below the top; sometimes any dial, so a dial
+    // already at the top is re-checked at its level and eased if it slips.
     const open = DIALS.filter((d) => this.l[d] < 1);
     let pick: Dial;
-    if (open.length === 0) pick = this.random.pick(DIALS);
-    else if (this.random.next() < 0.3) pick = this.random.pick(open);
+    if (open.length === 0 || this.random.next() < 0.3) pick = this.random.pick(DIALS);
     else {
       // Weakest: lowest level, with recent misses counting as extra weakness.
       let best = open[0]!;
