@@ -1,5 +1,6 @@
 node_modules/
 dist/
+dist-terminal/
 *.log
 .DS_Store
 # RL package: built runner, Python caches, trained models

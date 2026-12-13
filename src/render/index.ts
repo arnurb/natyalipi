@@ -1,4 +1,5 @@
 /** Rendering: the CellBuffer every renderer draws into, drawing primitives, and backends. */
+export * from './backends/ansi';
 export * from './backends/canvas2d';
 export * from './backends/text';
 export * from './cell-buffer';
