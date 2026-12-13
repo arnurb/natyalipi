@@ -8,7 +8,7 @@ Status: **Phase 1 (Atari-style 2D games)**. Games so far: ShutterByte (a photogr
 
 ## Quick start
 
-### Play from npm, nothing to clone
+### Play from npm
 
 With Node 20 or newer:
 
