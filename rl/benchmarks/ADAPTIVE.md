@@ -2,8 +2,9 @@
 
 Does a director that picks each wave's difficulty dials from the player's
 performance make a PPO player improve faster than random waves? Full write-up
-with charts and a playable drill: [natyalipi.com/examples/research.html](https://natyalipi.com/examples/research.html)
-(source `docs/research/adaptive-waves.md`). Inspired by ProcDefense (Thorne,
+with charts and a playable drill: `examples/research.html` (source
+`docs/research/adaptive-waves.md`). The page is unpublished while the work is
+preliminary: open it with `npm run dev`, or build it with `VITE_RESEARCH=1 npm run build`. Inspired by ProcDefense (Thorne,
 Nelakkutti, Reinhart and Jhala, AIIDE 2017 EXAG workshop).
 
 ## Setup
@@ -54,7 +55,7 @@ for s in 0 1 2 3 4 5 6 7 8 9; do for d in fixed random staircase focus; do
 done; done
 python rl/benchmarks/adaptive_waves.py final
 python rl/benchmarks/adaptive_summary.py     # docs/research/adaptive-waves.json + results/adaptive/summary.md
-python rl/benchmarks/export_policy.py rl/benchmarks/results/adaptive/focus/seed1.zip public/research/agents/focus.json
+python rl/benchmarks/export_policy.py rl/benchmarks/results/adaptive/focus/seed1.zip docs/research/agents/focus.json
 ```
 
 Per-run config, versions and wall time: `results/adaptive/<director>/seed<N>.json`;

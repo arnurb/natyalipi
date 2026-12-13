@@ -7,6 +7,7 @@ import { gameCredits } from '../sketches/credits';
 import { makeRingward } from '../sketches/ringward';
 import { cpuControls, type RingControls, type RingState } from '../sketches/ringward';
 import { DIAL_INFO, DIALS, type DirectorKind, DRILL_OBS, drillControls, makeDirector, observeDrill, TARGET } from '../sketches/ringward/drill';
+import agentUrl from '../../docs/research/agents/focus.json?url';
 import { type MlpJson, mlpPolicy } from './policy';
 import { dotPlot, legend, lineChart, SERIES } from './charts';
 
@@ -289,7 +290,7 @@ function drillBlock(): HTMLElement {
       if (player.value === 'agent' && !agent) {
         log.innerHTML = '<span class="dim">Loading the agent…</span>';
         try {
-          const res = await fetch(`${import.meta.env.BASE_URL}research/agents/focus.json`);
+          const res = await fetch(agentUrl);
           agent = mlpPolicy((await res.json()) as MlpJson);
         } catch {
           log.innerHTML = '<span class="dim">Could not load the agent.</span>';

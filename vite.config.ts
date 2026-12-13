@@ -5,10 +5,14 @@ import { defineConfig } from 'vitest/config';
 
 const root = dirname(fileURLToPath(import.meta.url));
 
+// Pages kept out of the published site until they are ready. They still work in
+// dev (npm run dev); build with VITE_RESEARCH=1 to include them.
+const UNPUBLISHED = process.env.VITE_RESEARCH === '1' ? [] : ['research.html'];
+
 // Every examples/*.html page becomes its own entry, so each demo has its own URL.
 const examples = Object.fromEntries(
   readdirSync(resolve(root, 'examples'))
-    .filter((f) => f.endsWith('.html'))
+    .filter((f) => f.endsWith('.html') && !UNPUBLISHED.includes(f))
     .map((f) => [f.replace(/\.html$/, ''), resolve(root, 'examples', f)]),
 );
 

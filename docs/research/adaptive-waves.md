@@ -1,5 +1,7 @@
 # Adaptive waves
 
+**Preliminary and unpublished.** This page is left out of the public site until the results are ready to publish (build with `VITE_RESEARCH=1` to include it).
+
 **Can a wave director that tunes each wave's size, spread, speed and mix make a player of Ringward improve faster than random waves?** This project builds the parts to ask that question with reinforcement-learning players first, and with people next: a parameterised wave generator, four wave directors, a Gymnasium environment, and a controlled experiment. You can also play the drill yourself, with any of the directors coaching you.
 
 The idea comes from [ProcDefense](#references) (Thorne, Nelakkutti, Reinhart and Jhala, 2017), a radial defense game built as a platform for procedural player skill training: a paddle orbits a core, projectiles come in, and a training subsystem adjusts difficulty parameters through a modular interface, with the aim of improving the player's skill rather than only matching it. Ringward, an original Natyalipi game, has the same core shape (a paddle arc on an orbit around a core under attack from every side), so it makes a natural test bed. The game, the generator, the directors and the experiment here are our own.
@@ -120,7 +122,7 @@ for s in 0 1 2 3 4 5 6 7 8 9; do for d in fixed random staircase focus; do
 done; done
 python rl/benchmarks/adaptive_waves.py final
 python rl/benchmarks/adaptive_summary.py   # writes docs/research/adaptive-waves.json for this page
-python rl/benchmarks/export_policy.py rl/benchmarks/results/adaptive/focus/seed1.zip public/research/agents/focus.json
+python rl/benchmarks/export_policy.py rl/benchmarks/results/adaptive/focus/seed1.zip docs/research/agents/focus.json
 ```
 
 Details and per-run logs: `rl/benchmarks/ADAPTIVE.md` and `rl/benchmarks/results/adaptive/`.
