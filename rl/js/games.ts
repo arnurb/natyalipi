@@ -1,4 +1,4 @@
-import { Random } from '../../src';
+import { datan2, dcos, dsin, Random } from '../../src';
 import { MAX_SPEED as VOLLEY_MAX_SPEED, newPong, PADDLE_H, type PongState, stepPong, WIN_SCORE } from '../../examples/sketches/pong';
 import {
   type BrickState,
@@ -12,6 +12,23 @@ import {
   newBricksmith,
   stepBricksmith,
 } from '../../examples/sketches/bricksmith';
+import { cpuControls, type RingControls, PADDLE_MAX, PADDLE_MIN, STRIKE_COOLDOWN, angDiff } from '../../examples/sketches/ringward/rules';
+import {
+  DIALS,
+  type Director,
+  type DirectorKind,
+  type Drill,
+  EXAM,
+  forfeit,
+  holdRate,
+  type Levels,
+  levels,
+  makeDirector,
+  newDrill,
+  PROBES,
+  stepDrill,
+  threatOrder,
+} from '../../examples/sketches/ringward/drill';
 
 /**
  * RL adapters: each wraps one game's pure rules (the same newX/stepX the
@@ -40,6 +57,12 @@ export interface GameSpec {
   /** Short description of the game-level metric reported as `score`. */
   scoreLabel: string;
   create(seed: number): GameEnv;
+  /**
+   * Optional: build all n copies at once, sharing state between them (the
+   * Ringward drill's director sees every copy's episodes). `options` is the
+   * JSON object given to the runner.
+   */
+  createAll?(n: number, options: Record<string, unknown>): { envs: GameEnv[]; query?: () => unknown };
 }
 
 /** Shared empty list, so ticks without events allocate nothing. */
@@ -242,4 +265,131 @@ export const bricksmith: GameSpec = {
 /** The original Bricksmith env (no auto-launch), kept so v0 results stay reproducible. */
 export const bricksmithV0: GameSpec = { ...bricksmith, id: 'bricksmith-v0', create: (seed) => new Bricksmith(seed, false) };
 
-export const GAMES: Record<string, GameSpec> = { volley, bricksmith, 'bricksmith-v0': bricksmithV0 };
+// ---------------------------------------------------------------------------
+// Ringward drill (examples/sketches/ringward/drill.ts): one wave per episode,
+// paddle only, the core never falls and every bite is counted. A director
+// shared by all copies picks each wave's seven difficulty dials, so the
+// curriculum is part of the environment. Options:
+//   director: 'fixed' | 'random' | 'staircase' | 'focus'   (training)
+//   battery:  'exam' | 'probes'                           (evaluation: the wave
+//             for game seed s is battery[s % length], whatever the director)
+//   seed:     director seed
+//   level:    target for 'fixed' (a number for every dial, or {dial: level})
+// Reward: -1 per point of core bite, +0.1 per foe destroyed. Score: hold rate
+// (share of the wave's bite kept off the core), 0..1.
+// ---------------------------------------------------------------------------
+
+const RING_K = 12;
+const RING_FOE = ['present', 'sin_rel', 'cos_rel', 'r', 'v_in', 'v_side', 'mass', 'hp', 'flung', 'ranged'];
+const RING_HEAD = ['paddle_r', 'striking', 'strike_cd', 'paddle_sin', 'paddle_cos', 'foes_alive', 'queued'];
+const RING_OBS = [...RING_HEAD];
+for (let k = 0; k < RING_K; k++) for (const f of RING_FOE) RING_OBS.push(`foe${k}_${f}`);
+const TURNS = [0, -1, 1];
+const PUSHES = [0, -1, 1];
+const RING_ACTIONS: string[] = [];
+for (const t of ['hold', 'ccw', 'cw']) for (const p of ['stay', 'in', 'out']) for (const k of ['', '+strike']) RING_ACTIONS.push(`${t}/${p}${k}`);
+
+export function ringControls(action: number): RingControls {
+  if (action === AUTOPILOT) return { turn: undefined, push: 0, strike: false, build: null, call: false };
+  return { turn: TURNS[Math.floor(action / 6)]!, push: PUSHES[Math.floor(action / 2) % 3]!, strike: action % 2 === 1, build: null, call: false };
+}
+
+export class RingwardDrill implements GameEnv {
+  d!: Drill;
+  private random = new Random(1);
+  private reported = true;
+  events: readonly string[] = NONE;
+
+  constructor(
+    seed: number,
+    private director: Director,
+    private battery?: Levels[],
+  ) {
+    this.reset(seed);
+  }
+
+  get state() {
+    return this.d.s;
+  }
+
+  reset(seed: number): void {
+    if (this.d && !this.reported && this.d.time > 0 && !this.battery) {
+      forfeit(this.d);
+      this.director.report(this.d.levels, holdRate(this.d));
+    }
+    this.random = new Random(seed);
+    const levels = this.battery ? this.battery[seed % this.battery.length]! : this.director.next();
+    this.d = newDrill(W, H, levels, this.random);
+    this.reported = false;
+  }
+
+  tick(action: number): number {
+    const kills = this.d.kills;
+    const c = ringControls(action);
+    // Autopilot: the campaign's CPU pilot flies the paddle (it never builds in a drill).
+    const { events, bitten } = stepDrill(this.d, c.turn === undefined ? cpuControls(this.d.s) : c, DT, this.random);
+    this.events = events.length ? events : NONE;
+    return -bitten + 0.1 * (this.d.kills - kills);
+  }
+
+  done(): boolean {
+    return this.d.done;
+  }
+
+  observe(out: Float32Array, o: number): void {
+    const s = this.d.s;
+    const p = s.paddle;
+    out[o] = ((p.r - PADDLE_MIN) / (PADDLE_MAX - PADDLE_MIN)) * 2 - 1;
+    out[o + 1] = p.strike > 0 ? 1 : 0;
+    out[o + 2] = p.strikeCd / STRIKE_COOLDOWN;
+    out[o + 3] = dsin(p.a);
+    out[o + 4] = dcos(p.a);
+    out[o + 5] = Math.min(2, s.foes.length / 20);
+    out[o + 6] = Math.min(2, s.queue.length / 20);
+    const order = threatOrder(s);
+    let g = o + RING_HEAD.length;
+    out.fill(0, g, g + RING_K * RING_FOE.length);
+    for (let k = 0; k < RING_K && k < order.length; k++, g += RING_FOE.length) {
+      const f = s.foes[order[k]!.i]!;
+      const dx = f.x - s.cx;
+      const dy = f.y - s.cy;
+      const r = Math.sqrt(dx * dx + dy * dy) || 1;
+      const rel = angDiff(datan2(dy, dx), p.a);
+      const nx = dx / r;
+      const ny = dy / r;
+      out[g] = 1;
+      out[g + 1] = dsin(rel);
+      out[g + 2] = dcos(rel);
+      out[g + 3] = Math.min(2, r / 40);
+      out[g + 4] = Math.max(-2, Math.min(2, -(f.vx * nx + f.vy * ny) / 20));
+      out[g + 5] = Math.max(-2, Math.min(2, (f.vy * nx - f.vx * ny) / 20));
+      out[g + 6] = f.mass / 4;
+      out[g + 7] = f.hp / 5;
+      out[g + 8] = f.flung > 0 ? 1 : 0;
+      out[g + 9] = f.kind === 'spitter' ? 1 : 0;
+    }
+  }
+
+  score(): number {
+    return holdRate(this.d);
+  }
+}
+
+export const ringwardDrill: GameSpec = {
+  id: 'ringward-drill',
+  actions: RING_ACTIONS,
+  obsSize: RING_OBS.length,
+  obsNames: RING_OBS,
+  scoreLabel: 'hold rate: share of the wave\'s bite kept off the core',
+  create: (seed) => new RingwardDrill(seed, makeDirector('fixed')),
+  createAll(n, options) {
+    const kind = (options.director as DirectorKind) ?? 'fixed';
+    const target = options.level === undefined ? undefined : levels(options.level as number | Partial<Levels>);
+    const director = makeDirector(kind, Number(options.seed ?? 1), target);
+    const battery = options.battery === 'exam' ? EXAM : options.battery === 'probes' ? PROBES.map((p) => p.levels) : undefined;
+    const envs = Array.from({ length: n }, (_, i) => new RingwardDrill(i, director, battery));
+    return { envs, query: () => ({ ...director.state(), dials: DIALS }) };
+  },
+};
+
+export const GAMES: Record<string, GameSpec> = { volley, bricksmith, 'bricksmith-v0': bricksmithV0, 'ringward-drill': ringwardDrill };

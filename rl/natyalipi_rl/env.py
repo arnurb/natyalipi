@@ -25,9 +25,9 @@ class NatyalipiEnv(gym.Env):
 
     metadata = {"render_modes": []}
 
-    def __init__(self, game: str, frameskip: int = 4):
+    def __init__(self, game: str, frameskip: int = 4, options: dict | None = None):
         super().__init__()
-        self.runner = Runner(game, n=1, frameskip=frameskip, max_steps=0)
+        self.runner = Runner(game, n=1, frameskip=frameskip, max_steps=0, options=options)
         info = self.runner.info
         self.game = game
         self.action_names = info.actions

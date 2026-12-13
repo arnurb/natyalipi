@@ -21,7 +21,7 @@ HERE = Path(__file__).resolve().parent
 RUNNER = HERE / "runner.mjs"
 AUTOPILOT = -1
 
-OP_CLOSE, OP_RESET_ALL, OP_STEP, OP_RESET_ONE = 0, 1, 2, 3
+OP_CLOSE, OP_RESET_ALL, OP_STEP, OP_RESET_ONE, OP_QUERY = 0, 1, 2, 3, 4
 
 
 def _node() -> str:
@@ -59,13 +59,13 @@ class GameInfo:
 class Runner:
     """One Node process stepping `n` copies of a game in lockstep."""
 
-    def __init__(self, game: str, n: int = 1, frameskip: int = 4, max_steps: int = 0):
+    def __init__(self, game: str, n: int = 1, frameskip: int = 4, max_steps: int = 0, options: dict | None = None):
         if not RUNNER.exists():
             raise FileNotFoundError(
                 f"{RUNNER} is missing. Build it from the repo root with: npm run rl:build"
             )
         self.proc = subprocess.Popen(
-            [_node(), str(RUNNER), game, str(n), str(frameskip), str(max_steps)],
+            [_node(), str(RUNNER), game, str(n), str(frameskip), str(max_steps), json.dumps(options or {})],
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             bufsize=0,
@@ -151,6 +151,12 @@ class Runner:
             ep_length=ep_length,
             final_obs=final_obs,
         )
+
+    def query(self):
+        """Game-wide state as JSON (the Ringward drill's director), or None."""
+        self._write(bytes([OP_QUERY]))
+        size = int(np.frombuffer(bytes(self._read(4)), dtype="<u4")[0])
+        return json.loads(bytes(self._read(size)).decode("utf-8")) if size else None
 
     def close(self) -> None:
         if self.proc.poll() is None:

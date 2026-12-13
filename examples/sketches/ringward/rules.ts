@@ -1,4 +1,4 @@
-import type { Random } from '../../../src';
+import { datan2, dcos, dhypot, dsin, type Random } from '../../../src';
 
 /**
  * Ringward rules: a radial tower defense. A core sits in the middle of the
@@ -85,6 +85,8 @@ export interface Foe {
   slow: number;
   /** Spitters: seconds to the next spit. */
   reload: number;
+  /** Walking speed factor from the wave (1 in the campaign; the drill's wave generator varies it). */
+  pace: number;
   dead: boolean;
 }
 
@@ -128,6 +130,8 @@ export interface Spawn {
   t: number;
   kind: FoeKind;
   a: number;
+  /** Walking speed factor, default 1. */
+  pace?: number;
 }
 
 export interface RingState {
@@ -188,6 +192,11 @@ export type RingEvent =
 
 export const TAU = Math.PI * 2;
 
+/** e^x for small |x| (drag per step), from + - * / only so it is bit-identical on every engine. */
+function smallExp(x: number): number {
+  return 1 + x * (1 + x * (1 / 2 + x * (1 / 6 + x * (1 / 24 + x / 120))));
+}
+
 /** Wrap an angle difference into -PI..PI. */
 export function angDiff(a: number, b: number): number {
   let d = (a - b) % TAU;
@@ -202,7 +211,7 @@ export function slotAngle(i: number): number {
 
 export function slotPos(s: RingState, i: number): { x: number; y: number } {
   const a = slotAngle(i);
-  return { x: s.cx + Math.cos(a) * TOWER_R, y: s.cy + Math.sin(a) * TOWER_R };
+  return { x: s.cx + dcos(a) * TOWER_R, y: s.cy + dsin(a) * TOWER_R };
 }
 
 /** The tower slot nearest the paddle's angle: where builds go. */
@@ -288,15 +297,15 @@ export function newRingward(w: number, h: number, mode: Mode): RingState {
 
 /** Where a foe coming in at angle a enters: just outside the screen edge on that bearing. */
 export function edgePoint(s: RingState, a: number): { x: number; y: number } {
-  const dx = Math.cos(a);
-  const dy = Math.sin(a);
+  const dx = dcos(a);
+  const dy = dsin(a);
   const tx = dx === 0 ? Infinity : (s.w / 2 + 2) / Math.abs(dx);
   const ty = dy === 0 ? Infinity : (s.h / 2 + 2) / Math.abs(dy);
   const t = Math.min(tx, ty);
   return { x: s.cx + dx * t, y: s.cy + dy * t };
 }
 
-export function spawnFoe(s: RingState, kind: FoeKind, x: number, y: number): Foe {
+export function spawnFoe(s: RingState, kind: FoeKind, x: number, y: number, pace = 1): Foe {
   const spec = FOES[kind];
   const f: Foe = {
     id: s.nextId++,
@@ -312,12 +321,13 @@ export function spawnFoe(s: RingState, kind: FoeKind, x: number, y: number): Foe
     flash: 0,
     slow: 1,
     reload: 2,
+    pace,
     dead: false,
   };
   // Start already moving inward.
-  const d = Math.hypot(s.cx - x, s.cy - y) || 1;
-  f.vx = ((s.cx - x) / d) * spec.speed;
-  f.vy = ((s.cy - y) / d) * spec.speed;
+  const d = dhypot(s.cx - x, s.cy - y) || 1;
+  f.vx = ((s.cx - x) / d) * spec.speed * pace;
+  f.vy = ((s.cy - y) / d) * spec.speed * pace;
   s.foes.push(f);
   return f;
 }
@@ -338,12 +348,12 @@ export function cpuControls(s: RingState): RingControls {
     if (f.dead || f.flung > 0) continue;
     const dx = f.x - s.cx;
     const dy = f.y - s.cy;
-    const r = Math.hypot(dx, dy);
+    const r = dhypot(dx, dy);
     if (r < p.r - 1) continue; // already past
     const inward = -(f.vx * dx + f.vy * dy) / (r || 1);
     const t = (r - p.r) / Math.max(1, inward);
     // Account for the turn needed to get there.
-    const turn = Math.abs(angDiff(Math.atan2(dy, dx), p.a)) / TURN_SPEED;
+    const turn = Math.abs(angDiff(datan2(dy, dx), p.a)) / TURN_SPEED;
     const score = t + turn * 0.6;
     if (score < bestT) {
       bestT = score;
@@ -354,10 +364,10 @@ export function cpuControls(s: RingState): RingControls {
   let strike = false;
   let push = p.r > PADDLE_START + 0.5 ? -1 : p.r < PADDLE_START - 0.5 ? 1 : 0;
   if (best) {
-    const a = Math.atan2(best.y - s.cy, best.x - s.cx);
+    const a = datan2(best.y - s.cy, best.x - s.cx);
     const d = angDiff(a, p.a);
     if (Math.abs(d) > 0.04) turn = Math.sign(d);
-    const r = Math.hypot(best.x - s.cx, best.y - s.cy);
+    const r = dhypot(best.x - s.cx, best.y - s.cy);
     strike = r - p.r < 3 && Math.abs(d) < ARC[p.level]!;
     if (best.kind === 'spitter' && r > SPIT_RANGE - 4) push = 1;
   }
@@ -381,14 +391,14 @@ function kill(s: RingState, f: Foe, events: RingEvent[], how: 'kill' | 'out', ra
   events.push(how);
   if (f.kind === 'splitter') {
     for (const side of [-1, 1]) {
-      const m = spawnFoe(s, 'mite', f.x, f.y);
-      const sp = Math.hypot(f.vx, f.vy) || 6;
-      const a = Math.atan2(f.vy, f.vx) + side * 0.7;
-      m.vx = Math.cos(a) * sp;
-      m.vy = Math.sin(a) * sp;
+      const m = spawnFoe(s, 'mite', f.x, f.y, f.pace);
+      const sp = dhypot(f.vx, f.vy) || 6;
+      const a = datan2(f.vy, f.vx) + side * 0.7;
+      m.vx = dcos(a) * sp;
+      m.vy = dsin(a) * sp;
       m.flung = f.flung > 0 ? 0.6 : 0;
-      m.x += Math.cos(a) * 1.4;
-      m.y += Math.sin(a) * 1.4;
+      m.x += dcos(a) * 1.4;
+      m.y += dsin(a) * 1.4;
     }
   }
   void random;
@@ -405,11 +415,11 @@ function deflect(s: RingState, f: Foe, prevR: number, events: RingEvent[], rando
   const p = s.paddle;
   const dx = f.x - s.cx;
   const dy = f.y - s.cy;
-  const r = Math.hypot(dx, dy) || 1;
+  const r = dhypot(dx, dy) || 1;
   // Only foes coming in from outside the arc.
   if (prevR < p.r - PADDLE_T || r > p.r + f.r + PADDLE_T) return false;
   if (r < p.r - f.r - PADDLE_T - 2) return false;
-  const a = Math.atan2(dy, dx);
+  const a = datan2(dy, dx);
   const off = angDiff(a, p.a);
   const hw = ARC[p.level]! + f.r / p.r;
   if (Math.abs(off) > hw) return false;
@@ -418,7 +428,7 @@ function deflect(s: RingState, f: Foe, prevR: number, events: RingEvent[], rando
   const vn = f.vx * nx + f.vy * ny;
   if (vn >= 0 && f.flung > 0) return false; // already leaving
   const striking = p.strike > 0;
-  const speed = Math.max(Math.hypot(f.vx, f.vy) * 1.2, 30) * (striking ? 1.7 : 1) + Math.max(0, p.vr) * 0.8;
+  const speed = Math.max(dhypot(f.vx, f.vy) * 1.2, 30) * (striking ? 1.7 : 1) + Math.max(0, p.vr) * 0.8;
   const out = speed / Math.sqrt(f.mass);
   // Outward, bent sideways by where it hit the arc, like a pong paddle.
   const tx = -ny;
@@ -484,7 +494,7 @@ export function stepRingward(s: RingState, c: RingControls, dt: number, random: 
     while (s.queue.length && s.queue[0]!.t <= s.timer) {
       const sp = s.queue.shift()!;
       const e = edgePoint(s, sp.a);
-      spawnFoe(s, sp.kind, e.x, e.y);
+      spawnFoe(s, sp.kind, e.x, e.y, sp.pace);
     }
   }
 
@@ -495,7 +505,7 @@ export function stepRingward(s: RingState, c: RingControls, dt: number, random: 
     if (!t || t.kind !== 'frost') continue;
     const at = slotPos(s, i);
     const range = towerRange(t);
-    for (const f of s.foes) if (Math.hypot(f.x - at.x, f.y - at.y) < range) f.slow = Math.min(f.slow, 0.55 - 0.08 * t.level);
+    for (const f of s.foes) if (dhypot(f.x - at.x, f.y - at.y) < range) f.slow = Math.min(f.slow, 0.55 - 0.08 * t.level);
   }
 
   // Foes move.
@@ -505,22 +515,22 @@ export function stepRingward(s: RingState, c: RingControls, dt: number, random: 
     f.flash = Math.max(0, f.flash - dt);
     const dx = s.cx - f.x;
     const dy = s.cy - f.y;
-    const d = Math.hypot(dx, dy) || 1;
+    const d = dhypot(dx, dy) || 1;
     if (f.flung > 0) {
       f.flung -= dt;
-      const k = Math.exp(-DRAG * dt);
+      const k = smallExp(-DRAG * dt);
       f.vx *= k;
       f.vy *= k;
-      if (Math.hypot(f.vx, f.vy) < spec.speed * 1.3) f.flung = 0;
+      if (dhypot(f.vx, f.vy) < spec.speed * f.pace * 1.3) f.flung = 0;
     } else {
       // Steer toward the core; spitters hold at range and lob spit.
-      let want = spec.speed * f.slow;
+      let want = spec.speed * f.pace * f.slow;
       if (f.kind === 'spitter' && d <= SPIT_RANGE) {
         want = 0;
         f.reload -= dt;
         if (f.reload <= 0) {
           f.reload = 3.2;
-          const spit = spawnFoe(s, 'spit', f.x + (dx / d) * 1.5, f.y + (dy / d) * 1.5);
+          const spit = spawnFoe(s, 'spit', f.x + (dx / d) * 1.5, f.y + (dy / d) * 1.5, f.pace);
           spit.vx *= f.slow;
           spit.vy *= f.slow;
           events.push('spit');
@@ -532,7 +542,7 @@ export function stepRingward(s: RingState, c: RingControls, dt: number, random: 
       f.vx += (tx - f.vx) * k;
       f.vy += (ty - f.vy) * k;
     }
-    const prevR = Math.hypot(f.x - s.cx, f.y - s.cy);
+    const prevR = dhypot(f.x - s.cx, f.y - s.cy);
     f.x += f.vx * dt;
     f.y += f.vy * dt;
     deflect(s, f, prevR, events, random);
@@ -588,7 +598,7 @@ export function stepRingward(s: RingState, c: RingControls, dt: number, random: 
   // Core.
   for (const f of s.foes) {
     if (f.dead) continue;
-    if (Math.hypot(f.x - s.cx, f.y - s.cy) < CORE_R + f.r) {
+    if (dhypot(f.x - s.cx, f.y - s.cy) < CORE_R + f.r) {
       f.dead = true;
       s.core.hp -= FOES[f.kind].bite;
       s.core.flash = 0.4;
@@ -611,7 +621,7 @@ export function stepRingward(s: RingState, c: RingControls, dt: number, random: 
       let best = range;
       for (const f of s.foes) {
         if (f.dead || f.flung > 0) continue;
-        const d = Math.hypot(f.x - at.x, f.y - at.y);
+        const d = dhypot(f.x - at.x, f.y - at.y);
         if (d < best) {
           best = d;
           target = f;
@@ -621,14 +631,14 @@ export function stepRingward(s: RingState, c: RingControls, dt: number, random: 
         const lead = best / 60;
         const ax = target.x + target.vx * lead - at.x;
         const ay = target.y + target.vy * lead - at.y;
-        const d = Math.hypot(ax, ay) || 1;
+        const d = dhypot(ax, ay) || 1;
         s.bolts.push({ x: at.x, y: at.y, vx: (ax / d) * 60, vy: (ay / d) * 60, life: range / 60 + 0.1 });
         t.cooldown = towerReload(t);
         t.flash = 0.1;
         events.push('bolt');
       }
     } else {
-      const near = s.foes.some((f) => !f.dead && f.flung <= 0 && Math.hypot(f.x - at.x, f.y - at.y) < range);
+      const near = s.foes.some((f) => !f.dead && f.flung <= 0 && dhypot(f.x - at.x, f.y - at.y) < range);
       if (near) {
         s.pulses.push({ x: at.x, y: at.y, r: 1, max: range });
         t.cooldown = towerReload(t);
@@ -645,7 +655,7 @@ export function stepRingward(s: RingState, c: RingControls, dt: number, random: 
     b.y += b.vy * dt;
     for (const f of s.foes) {
       if (f.dead || b.life <= 0) continue;
-      if (Math.hypot(f.x - b.x, f.y - b.y) < f.r + 0.6) {
+      if (dhypot(f.x - b.x, f.y - b.y) < f.r + 0.6) {
         b.life = 0;
         hurt(s, f, 1, events, random);
       }
@@ -661,12 +671,12 @@ export function stepRingward(s: RingState, c: RingControls, dt: number, random: 
       if (f.dead) continue;
       const dx = f.x - pu.x;
       const dy = f.y - pu.y;
-      const d = Math.hypot(dx, dy) || 1;
+      const d = dhypot(dx, dy) || 1;
       if (d < r0p || d >= pu.r) continue;
       // Push away from the core, not the tower, so nothing is shoved inward.
       const ox = f.x - s.cx;
       const oy = f.y - s.cy;
-      const od = Math.hypot(ox, oy) || 1;
+      const od = dhypot(ox, oy) || 1;
       const kick = 22 / Math.sqrt(f.mass);
       f.vx = (ox / od) * kick;
       f.vy = (oy / od) * kick;

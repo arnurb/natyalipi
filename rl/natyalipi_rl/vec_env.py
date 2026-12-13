@@ -17,8 +17,8 @@ from .env import OBS_BOUND
 
 
 class NatyalipiVecEnv(VecEnv):
-    def __init__(self, game: str, n_envs: int = 8, frameskip: int = 4, max_steps: int = 10_000, seed: int = 0):
-        self.runner = Runner(game, n=n_envs, frameskip=frameskip, max_steps=max_steps)
+    def __init__(self, game: str, n_envs: int = 8, frameskip: int = 4, max_steps: int = 10_000, seed: int = 0, options: dict | None = None):
+        self.runner = Runner(game, n=n_envs, frameskip=frameskip, max_steps=max_steps, options=options)
         info = self.runner.info
         obs_space = spaces.Box(-OBS_BOUND, OBS_BOUND, shape=(info.obs_size,), dtype=np.float32)
         super().__init__(n_envs, obs_space, spaces.Discrete(len(info.actions)))
