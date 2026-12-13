@@ -14,7 +14,7 @@ import { AUTOPILOT, GAMES, type GameEnv } from './games';
  *                                                 f32 score[n], f32 epReturn[n], i32 epLength[n], f32 finalObs[n*d]
  *   op 3 RESET_ONE  u32 index, u32 seed        -> f32 obs[d]
  *   op 4 QUERY                                 -> u32 len, utf-8 JSON[len] (game-wide
- *                                                 state, e.g. the drill director; null if none)
+ *                                                 state, e.g. a shared curriculum; null if none)
  *   op 0 CLOSE
  *
  * flags bit 0 is terminated (the game ended), bit 1 is truncated (hit maxSteps).

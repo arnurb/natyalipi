@@ -85,7 +85,7 @@ export interface Foe {
   slow: number;
   /** Spitters: seconds to the next spit. */
   reload: number;
-  /** Walking speed factor from the wave (1 in the campaign; the drill's wave generator varies it). */
+  /** Walking speed factor (1 in the campaign; a wave generator can vary it). */
   pace: number;
   dead: boolean;
 }
