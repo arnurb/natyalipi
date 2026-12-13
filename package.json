@@ -1,6 +1,6 @@
 {
   "name": "natyalipi",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A 3D ASCII game engine for the browser and the terminal, with its games playable from the command line",
   "keywords": [
     "ascii",
