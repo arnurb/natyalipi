@@ -15,6 +15,23 @@ npm test         # unit + golden-frame tests
 npm run build    # static site in dist/
 ```
 
+### Play in a terminal
+
+Every game also runs in a terminal (Node 20+), no browser needed:
+
+```sh
+npm run terminal                 # game menu
+npm run terminal -- pong         # one game by id
+npm run terminal -- --list       # every game and the terminal size it needs
+npm run terminal -- --help       # options: --no-splash, --no-mouse, --colors=256, --hold=<ms>
+```
+
+Most games need an 80 x 45 terminal (ShutterByte 160 x 64), so enlarge the
+window or shrink the font. Esc opens a game's pause menu and Ctrl+C quits.
+Terminals with the kitty keyboard protocol (kitty, Ghostty, WezTerm) give the
+best key handling. There is no sound in a terminal. See
+[Running in a terminal](docs/README.md#running-in-a-terminal).
+
 ## A sketch
 
 ```ts
