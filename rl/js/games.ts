@@ -12,27 +12,6 @@ import {
   newBricksmith,
   stepBricksmith,
 } from '../../examples/sketches/bricksmith';
-import { cpuControls } from '../../examples/sketches/ringward/rules';
-import {
-  DIALS,
-  DRILL_ACTIONS,
-  DRILL_OBS,
-  drillControls,
-  type Director,
-  type DirectorKind,
-  type Drill,
-  EXAM,
-  forfeit,
-  HARD,
-  holdRate,
-  type Levels,
-  levels,
-  makeDirector,
-  newDrill,
-  observeDrill,
-  PROBES,
-  stepDrill,
-} from '../../examples/sketches/ringward/drill';
 
 /**
  * RL adapters: each wraps one game's pure rules (the same newX/stepX the
@@ -62,8 +41,8 @@ export interface GameSpec {
   scoreLabel: string;
   create(seed: number): GameEnv;
   /**
-   * Optional: build all n copies at once, sharing state between them (the
-   * Ringward drill's director sees every copy's episodes). `options` is the
+   * Optional: build all n copies at once, sharing state between them (for
+   * example a curriculum that sees every copy's episodes). `options` is the
    * JSON object given to the runner.
    */
   createAll?(n: number, options: Record<string, unknown>): { envs: GameEnv[]; query?: () => unknown };
@@ -269,86 +248,4 @@ export const bricksmith: GameSpec = {
 /** The original Bricksmith env (no auto-launch), kept so v0 results stay reproducible. */
 export const bricksmithV0: GameSpec = { ...bricksmith, id: 'bricksmith-v0', create: (seed) => new Bricksmith(seed, false) };
 
-// ---------------------------------------------------------------------------
-// Ringward drill (examples/sketches/ringward/drill.ts): one wave per episode,
-// paddle only, the core never falls and every bite is counted. A director
-// shared by all copies picks each wave's seven difficulty dials, so the
-// curriculum is part of the environment. Options:
-//   director: 'fixed' | 'random' | 'staircase' | 'focus'   (training)
-//   battery:  'exam' | 'hard' | 'probes'                         (evaluation: the wave
-//             for game seed s is battery[s % length], whatever the director)
-//   seed:     director seed
-//   level:    target for 'fixed' (a number for every dial, or {dial: level})
-// Reward: -1 per point of core bite, +0.1 per foe destroyed. Score: hold rate
-// (share of the wave's bite kept off the core), 0..1.
-// ---------------------------------------------------------------------------
-
-export class RingwardDrill implements GameEnv {
-  d!: Drill;
-  private random = new Random(1);
-  private reported = true;
-  events: readonly string[] = NONE;
-
-  constructor(
-    seed: number,
-    private director: Director,
-    private battery?: Levels[],
-  ) {
-    this.reset(seed);
-  }
-
-  get state() {
-    return this.d.s;
-  }
-
-  reset(seed: number): void {
-    if (this.d && !this.reported && this.d.time > 0 && !this.battery) {
-      forfeit(this.d);
-      this.director.report(this.d.levels, holdRate(this.d));
-    }
-    this.random = new Random(seed);
-    const levels = this.battery ? this.battery[seed % this.battery.length]! : this.director.next();
-    this.d = newDrill(W, H, levels, this.random);
-    this.reported = false;
-  }
-
-  tick(action: number): number {
-    const kills = this.d.kills;
-    const c = drillControls(action);
-    // Autopilot: the campaign's CPU pilot flies the paddle (it never builds in a drill).
-    const { events, bitten } = stepDrill(this.d, c.turn === undefined ? cpuControls(this.d.s) : c, DT, this.random);
-    this.events = events.length ? events : NONE;
-    return -bitten + 0.1 * (this.d.kills - kills);
-  }
-
-  done(): boolean {
-    return this.d.done;
-  }
-
-  observe(out: Float32Array, o: number): void {
-    observeDrill(this.d.s, out, o);
-  }
-
-  score(): number {
-    return holdRate(this.d);
-  }
-}
-
-export const ringwardDrill: GameSpec = {
-  id: 'ringward-drill',
-  actions: DRILL_ACTIONS,
-  obsSize: DRILL_OBS.length,
-  obsNames: DRILL_OBS,
-  scoreLabel: 'hold rate: share of the wave\'s bite kept off the core',
-  create: (seed) => new RingwardDrill(seed, makeDirector('fixed')),
-  createAll(n, options) {
-    const kind = (options.director as DirectorKind) ?? 'fixed';
-    const target = options.level === undefined ? undefined : levels(options.level as number | Partial<Levels>);
-    const director = makeDirector(kind, Number(options.seed ?? 1), target);
-    const battery = options.battery === 'exam' ? EXAM : options.battery === 'hard' ? HARD : options.battery === 'probes' ? PROBES.map((p) => p.levels) : undefined;
-    const envs = Array.from({ length: n }, (_, i) => new RingwardDrill(i, director, battery));
-    return { envs, query: () => ({ ...director.state(), dials: DIALS }) };
-  },
-};
-
-export const GAMES: Record<string, GameSpec> = { volley, bricksmith, 'bricksmith-v0': bricksmithV0, 'ringward-drill': ringwardDrill };
+export const GAMES: Record<string, GameSpec> = { volley, bricksmith, 'bricksmith-v0': bricksmithV0 };

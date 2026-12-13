@@ -153,7 +153,7 @@ class Runner:
         )
 
     def query(self):
-        """Game-wide state as JSON (the Ringward drill's director), or None."""
+        """Game-wide state as JSON (e.g. a shared curriculum), or None."""
         self._write(bytes([OP_QUERY]))
         size = int(np.frombuffer(bytes(self._read(4)), dtype="<u4")[0])
         return json.loads(bytes(self._read(size)).decode("utf-8")) if size else None

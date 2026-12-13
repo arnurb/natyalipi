@@ -201,15 +201,3 @@ describe('repo guardrails', () => {
     expect(read('SECURITY.md')).toMatch(/Report a vulnerability/);
   });
 });
-
-describe('unpublished research page', () => {
-  it('is not linked from the landing page or shipped from public/', async () => {
-    const { readFileSync, existsSync } = await import('node:fs');
-    const { resolve } = await import('node:path');
-    const root = resolve(__dirname, '..');
-    expect(readFileSync(resolve(root, 'index.html'), 'utf8')).not.toContain('research.html');
-    expect(existsSync(resolve(root, 'public/research'))).toBe(false);
-    // The build leaves it out unless VITE_RESEARCH=1.
-    expect(readFileSync(resolve(root, 'vite.config.ts'), 'utf8')).toMatch(/UNPUBLISHED = process\.env\.VITE_RESEARCH === '1' \? \[\] : \['research\.html'\]/);
-  });
-});

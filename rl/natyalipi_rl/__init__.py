@@ -5,9 +5,6 @@ Optional companion to the engine. Importing it registers:
     Natyalipi/Volley-v0      two-paddle rally vs the built-in CPU (first to 7)
     Natyalipi/Bricksmith-v1  brick breaker, five levels, three lives
     Natyalipi/Bricksmith-v0  same without auto-launch (first benchmark only)
-    Natyalipi/RingwardDrill-v0  one Ringward wave, paddle only; the wave's
-                             difficulty dials come from a director (kwarg
-                             options={"director": "focus"} etc.)
 
     import gymnasium as gym
     import natyalipi_rl  # noqa: F401
@@ -29,8 +26,6 @@ GAMES = {
     # v0 has no auto-launch: a policy can stall by never launching. Kept for
     # reproducing the first benchmark only.
     "bricksmith-v0": ("Natyalipi/Bricksmith-v0", 10_000),
-    # One wave per episode; 3,000 steps (200 s) caps waves the agent cannot clear.
-    "ringward-drill": ("Natyalipi/RingwardDrill-v0", 3_000),
 }
 ENV_TO_GAME = {env_id: game for game, (env_id, _) in GAMES.items()}
 

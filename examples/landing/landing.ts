@@ -5,17 +5,6 @@ import { likeButton } from '../site/likes';
 import { BANNER_COLS, BANNER_ROWS, lipiBanner } from './banner';
 
 startAnalytics('/');
-
-// The research page is unlisted until its results are publishable: the button only
-// shows in dev (npm run dev) or in a build made with VITE_RESEARCH=1 (see vite.config.ts).
-if (import.meta.env.DEV || import.meta.env.VITE_RESEARCH === '1') {
-  const a = document.createElement('a');
-  a.className = 'tool-button';
-  a.href = './examples/research.html';
-  a.title = 'Research (preview, not published): adaptive wave generation for skill training in Ringward';
-  a.textContent = '[ research ]';
-  document.querySelector('.tool-links')?.append(a);
-}
 const likeStore = likes();
 void likeStore.load();
 

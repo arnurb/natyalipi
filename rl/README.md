@@ -45,22 +45,6 @@ PPO("MlpPolicy", env).learn(1_000_000)
 |---|---|---|---|---|---|
 | `Natyalipi/Volley-v0` | the engine's two-paddle rally game (`examples/sketches/pong.ts`); agent plays left vs the built-in CPU | `Discrete(3)`: stay, up, down | 8 floats: ball position and velocity, both paddles, serving flag, score gap | +1 per point won, −1 per point lost | first to 7, or 10,000 steps |
 | `Natyalipi/Bricksmith-v1` | Bricksmith brick breaker, all 5 levels, 3 lives; the ball launches itself 2.5 s after a serve, as for the in-game CPU | `Discrete(4)`: stay, launch, left, right | 129 floats: paddle, lowest ball, ball count, nearest capsule, lives, level, serving flag, and the 9×13 brick field (hits left / 3, steel −1) | change in the game's own score | last life lost, all levels cleared, or 10,000 steps |
-| `Natyalipi/RingwardDrill-v0` | one wave of the Ringward radial defense (`examples/sketches/ringward/drill.ts`), paddle only, core never falls; a director picks the wave's seven difficulty dials | `Discrete(18)`: orbit (hold, ccw, cw) × slide (stay, in, out) × strike | 127 floats: paddle, strike state, foe counts, and the 12 most urgent foes relative to the paddle (angle, distance, inward and sideways speed, mass, hp, flung, ranged) | −1 per point of core bite, +0.1 per foe destroyed | wave cleared, or 3,000 steps (the rest of the wave then counts as bitten) |
-
-The drill's score is the **hold rate**, the share of the wave's bite kept off
-the core (0 to 1). Pass `options` to choose the wave director, used by the
-adaptive waves research (`examples/research.html`, unpublished for now; open it with `npm run dev`):
-
-```python
-env = gym.make("Natyalipi/RingwardDrill-v0", options={"director": "focus"})  # fixed | random | staircase | focus
-vec = NatyalipiVecEnv("ringward-drill", n_envs=16, options={"director": "random", "seed": 1})
-vec.runner.query()   # the director's current dial levels and episode count
-vec = NatyalipiVecEnv("ringward-drill", n_envs=32, options={"battery": "exam"})  # held-out evaluation waves
-```
-
-One director is shared by every copy in a runner, so it sees all the agent's
-episodes, as a single trainee's coach would. See
-[benchmarks/ADAPTIVE.md](benchmarks/ADAPTIVE.md) for the experiment.
 
 `Natyalipi/Bricksmith-v0` is the same game without auto-launch. Policies
 trained on it can learn to never launch and stall the episode until the step
