@@ -21,6 +21,7 @@ import {
   towerRange,
   WAVES,
 } from './rules';
+import { DIALS, type Director, type Drill, holdRate, type Levels, newDrill, stepDrill } from './drill';
 
 export * from './rules';
 
@@ -40,7 +41,36 @@ const CORE_RAMP = '@@%%##**++==-:';
 export interface RingwardOptions {
   /** Called each step with the state, for staging screenshots and tests. */
   onState?: (s: RingState) => void;
+  /**
+   * Drill mode (the adaptive-waves research page): one wave at a time,
+   * paddle only, the core never falls, and a director picks each wave's
+   * difficulty dials from how the last ones went.
+   */
+  drill?: DrillOptions;
 }
+
+export interface DrillWave {
+  /** Wave number in this session, from 1. */
+  n: number;
+  levels: Levels;
+  /** Hold rate, once the wave is over. */
+  hold?: number;
+  director: ReturnType<Director['state']>;
+}
+
+export interface DrillOptions {
+  /** A fresh director, called at the start of every session. */
+  director: () => Director;
+  /** Called when a wave starts and again when it ends (with hold). */
+  onWave?: (w: DrillWave) => void;
+  /** Who flies the paddle, asked every step: a function for an AI pilot, or undefined for the keyboard and mouse. */
+  pilot?: () => ((s: RingState) => RingControls) | undefined;
+  /** Called once with a hook to restart the session (after changing director). */
+  onReady?: (api: { restart: () => void }) => void;
+}
+
+/** Seconds between drill waves, for the debrief. */
+const DEBRIEF = 3;
 
 export function makeRingward(opts: RingwardOptions = {}): SketchSetup {
   return (g) => {
@@ -64,6 +94,21 @@ export function makeRingward(opts: RingwardOptions = {}): SketchSetup {
     let mouseAt = { x: Number.NaN, y: Number.NaN };
     let useMouse = false;
     let note = { text: '', t: 0 };
+    const drillOpts = opts.drill;
+    let drill: Drill | undefined;
+    let director: Director | undefined;
+    let waveNo = 0;
+    let debrief = 0;
+    let lastHold: number | undefined;
+
+    function nextWave(): void {
+      if (!director) return;
+      waveNo++;
+      drill = newDrill(W, H, director.next(), g.random);
+      s = drill.s;
+      drillOpts?.onWave?.({ n: waveNo, levels: drill.levels, director: director.state() });
+      sounds.wave?.();
+    }
 
     const white = g.color('white');
     const dim = g.rgb(95, 100, 115);
@@ -112,7 +157,15 @@ export function makeRingward(opts: RingwardOptions = {}): SketchSetup {
       s = newRingward(W, H, mode);
       debris.clear();
       shake = 0;
+      drill = undefined;
+      if (drillOpts && mode === 'play') {
+        director = drillOpts.director();
+        waveNo = 0;
+        lastHold = undefined;
+        nextWave();
+      }
     }
+    drillOpts?.onReady?.({ restart: () => restart('play') });
 
     g.update = (dt) => {
       if (g.pressed('mute')) g.sound.muted = !g.sound.muted;
@@ -122,7 +175,7 @@ export function makeRingward(opts: RingwardOptions = {}): SketchSetup {
         else if (a === 'title') restart('attract');
         return;
       }
-      const idle = s.mode === 'attract' || s.phase === 'over' || s.phase === 'won';
+      const idle = !drill && (s.mode === 'attract' || s.phase === 'over' || s.phase === 'won');
       if (idle && (g.pressed('start') || (s.mode === 'attract' && g.pointer.pressed))) {
         restart('play');
         g.input.endStep();
@@ -131,8 +184,11 @@ export function makeRingward(opts: RingwardOptions = {}): SketchSetup {
       if (!idle && g.pressed('pause')) return pause.show();
 
       let controls: RingControls;
+      const pilot = drill ? drillOpts?.pilot?.() : undefined;
       if (s.mode === 'attract') {
         controls = { turn: undefined, push: 0, strike: false, build: null, call: true };
+      } else if (pilot) {
+        controls = pilot(s);
       } else {
         const turn = g.input.axis('left', 'right');
         const push = g.input.axis('down', 'up');
@@ -152,7 +208,23 @@ export function makeRingward(opts: RingwardOptions = {}): SketchSetup {
           controls.target = { a: Math.atan2(dy, dx), r: Math.hypot(dx, dy) };
         }
       }
-      const events = stepRingward(s, controls, dt, g.random);
+      let events: RingEvent[];
+      if (drill && director) {
+        if (drill.done) {
+          // Debrief between waves; the paddle still flies.
+          events = [];
+          debrief -= dt;
+          if (debrief <= 0) nextWave();
+        } else {
+          events = stepDrill(drill, controls, dt, g.random).events;
+          if (drill.done) {
+            lastHold = holdRate(drill);
+            director.report(drill.levels, lastHold);
+            drillOpts?.onWave?.({ n: waveNo, levels: drill.levels, hold: lastHold, director: director.state() });
+            debrief = DEBRIEF;
+          }
+        }
+      } else events = stepRingward(s, controls, dt, g.random);
       opts.onState?.(s);
       if (s.mode === 'play') for (const e of new Set(events)) sounds[e]?.();
       if (events.includes('core')) shake = 0.3;
@@ -192,6 +264,45 @@ export function makeRingward(opts: RingwardOptions = {}): SketchSetup {
       }
     }
 
+    const DIAL_SHORT: Record<(typeof DIALS)[number], string> = {
+      count: 'size',
+      spread: 'sprd',
+      pace: 'spd',
+      tempo: 'tmpo',
+      heft: 'heft',
+      swift: 'swft',
+      ranged: 'rngd',
+    };
+
+    /** Drill HUD: hold rate and leaks up top, the wave's dials along the bottom, a debrief between waves. */
+    function drawDrillHud(d: Drill): void {
+      const hold = holdRate(d);
+      const holdFg = hold >= 0.8 ? g.rgb(120, 220, 200) : hold >= 0.6 ? g.color('yellow') : g.color('red');
+      g.text(1, 0, `HOLD ${String(Math.round(hold * 100)).padStart(3)}%`, holdFg);
+      g.text(12, 0, `LEAKS ${d.taken}`, d.taken ? g.color('red') : dim);
+      const label = `DRILL WAVE ${waveNo}`;
+      g.text(Math.floor((W - label.length) / 2), 0, label, white);
+      g.text(W - 15, 0, `SCORE ${String(s.score).padStart(7, '0')}`, white);
+      if (s.combo >= 2) centerText(2, `SMASH x${s.combo}`, g.color('yellow'));
+      if (d.done && lastHold !== undefined) {
+        const held = lastHold >= 0.8;
+        const msg = held ? 'HELD' : lastHold >= 0.6 ? 'CLOSE' : 'SLIPPED';
+        g.rect(Math.floor(W / 2) - 16, 5, 32, 5, ' ', white, g.rgb(0, 0, 0));
+        centerText(6, `${msg}  ${Math.round(lastHold * 100)}% kept off the core`, held ? g.color('yellow') : lastHold >= 0.6 ? white : g.color('red'));
+        const st = director?.state();
+        centerText(8, st?.focus ? `next wave in ${Math.ceil(debrief)}  · director: ${st.focus}` : `next wave in ${Math.ceil(debrief)}`, dim);
+      }
+      // Dials of this wave, five ticks each; the director's focus dial is lit.
+      const focus = director?.state().focus;
+      let x = 1;
+      for (const dial of DIALS) {
+        const v = Math.min(5, Math.round(d.levels[dial] * 5));
+        const str = `${DIAL_SHORT[dial]} ${'|'.repeat(v)}${'.'.repeat(5 - v)}`;
+        g.text(x, g.rows - 1, str, dial === focus ? g.color('yellow') : dim);
+        x += str.length + 1;
+      }
+    }
+
     g.draw = () => {
       g.clear();
       const attract = s.mode === 'attract';
@@ -210,7 +321,7 @@ export function makeRingward(opts: RingwardOptions = {}): SketchSetup {
       }
 
       // Core: a shaded disc that dims and reddens with damage and flares when hit.
-      const health = s.core.hp / CORE_HP;
+      const health = Math.min(1, s.core.hp / CORE_HP);
       const beat = 0.5 + 0.5 * Math.sin(g.frame * 0.08);
       for (let r = row(s.cy - CORE_R - 1); r <= row(s.cy + CORE_R + 1); r++) {
         for (let c = col(s.cx - CORE_R - 1); c <= col(s.cx + CORE_R + 1); c++) {
@@ -225,7 +336,7 @@ export function makeRingward(opts: RingwardOptions = {}): SketchSetup {
 
       // Tower slots: the slot under the paddle is lit, so you can see where a build goes.
       const here = slotUnderPaddle(s);
-      for (let i = 0; i < SLOTS; i++) {
+      for (let i = 0; i < (drill ? 0 : SLOTS); i++) {
         const at = slotPos(s, i);
         const t = s.towers[i];
         const x = col(at.x) - 1;
@@ -285,6 +396,12 @@ export function makeRingward(opts: RingwardOptions = {}): SketchSetup {
         }
       }
 
+      if (drill) {
+        drawDrillHud(drill);
+        pause.draw(g.buffer);
+        return;
+      }
+
       // HUD.
       const bar = '#'.repeat(Math.ceil(s.core.hp / 2)).padEnd(CORE_HP / 2, '.');
       g.text(1, 0, `CORE ${bar}`, attract ? faint : health > 0.35 ? g.rgb(120, 220, 200) : g.color('red'));
@@ -301,10 +418,10 @@ export function makeRingward(opts: RingwardOptions = {}): SketchSetup {
         g.rect(Math.floor((W - tw) / 2) - 2, 4, tw + 4, 7, ' ', white, g.rgb(0, 0, 0));
         g.banner(Math.floor((W - tw) / 2), 5, title, g.color('cyan'), big);
         g.rect(14, 34, W - 28, 6, ' ', white, g.rgb(0, 0, 0));
-        centerText(35, '[1] [Space] or click  start', white);
+        centerText(35, drillOpts ? '[1] [Space] or click  start the drill' : '[1] [Space] or click  start', white);
         centerText(36, 'Orbit Left/Right  Slide Up/Down  or point the mouse', dim);
         centerText(37, 'Bat foes back out; flung foes smash the crowd', dim);
-        centerText(38, 'Space/click: strike   1-3 towers  4 widen  5 repair', dim);
+        centerText(38, drillOpts ? 'Space/click: strike   waves adapt to how you hold' : 'Space/click: strike   1-3 towers  4 widen  5 repair', dim);
       } else {
         if (s.phase === 'build') {
           const left = Math.ceil(s.timer);

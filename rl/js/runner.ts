@@ -3,7 +3,7 @@ import { AUTOPILOT, GAMES, type GameEnv } from './games';
 /**
  * Headless batch runner: steps N copies of one game for a Python client.
  *
- * Started as `node runner.mjs <game> <n> <frameskip> <maxSteps>`. It writes one
+ * Started as `node runner.mjs <game> <n> <frameskip> <maxSteps> [optionsJson]`. It writes one
  * JSON line describing the game, then serves binary requests on stdin and
  * answers on stdout. All numbers are little-endian. One request steps every
  * copy at once, so the per-step cost of crossing the process boundary is paid
@@ -13,6 +13,8 @@ import { AUTOPILOT, GAMES, type GameEnv } from './games';
  *   op 2 STEP       i32 action[n]              -> f32 obs[n*d], f32 reward[n], u8 flags[n],
  *                                                 f32 score[n], f32 epReturn[n], i32 epLength[n], f32 finalObs[n*d]
  *   op 3 RESET_ONE  u32 index, u32 seed        -> f32 obs[d]
+ *   op 4 QUERY                                 -> u32 len, utf-8 JSON[len] (game-wide
+ *                                                 state, e.g. the drill director; null if none)
  *   op 0 CLOSE
  *
  * flags bit 0 is terminated (the game ended), bit 1 is truncated (hit maxSteps).
@@ -23,7 +25,7 @@ import { AUTOPILOT, GAMES, type GameEnv } from './games';
  * Action -1 lets the game's built-in CPU play that step.
  */
 
-const [gameId = '', nArg = '1', skipArg = '4', maxArg = '0'] = process.argv.slice(2);
+const [gameId = '', nArg = '1', skipArg = '4', maxArg = '0', optArg = '{}'] = process.argv.slice(2);
 const spec = GAMES[gameId];
 if (!spec) {
   process.stderr.write(`unknown game '${gameId}', expected one of: ${Object.keys(GAMES).join(', ')}\n`);
@@ -34,11 +36,12 @@ const frameskip = Math.max(1, Number(skipArg) | 0);
 const maxSteps = Math.max(0, Number(maxArg) | 0);
 const d = spec.obsSize;
 
-const envs: GameEnv[] = [];
+const options = JSON.parse(optArg) as Record<string, unknown>;
 const seeds = new Uint32Array(n);
 const steps = new Int32Array(n);
 const returns = new Float64Array(n);
-for (let i = 0; i < n; i++) envs.push(spec.create(i));
+const batch = spec.createAll?.(n, options);
+const envs: GameEnv[] = batch ? batch.envs : Array.from({ length: n }, (_, i) => spec.create(i));
 
 // Reusable reply buffers.
 const obs = new Float32Array(n * d);
@@ -98,6 +101,7 @@ process.stdout.write(
     actions: spec.actions,
     obsNames: spec.obsNames,
     scoreLabel: spec.scoreLabel,
+    options,
   }) + '\n',
 );
 
@@ -127,6 +131,10 @@ process.stdin.on('data', (chunk: Buffer) => {
       const one = new Float32Array(d);
       envs[i]!.observe(one, 0);
       send(one);
+    } else if (op === 4) {
+      const json = Buffer.from(JSON.stringify(batch?.query?.() ?? null), 'utf8');
+      const len = new Uint32Array([json.length]);
+      send(len, json);
     } else {
       process.stderr.write(`bad op ${op}\n`);
       process.exit(3);

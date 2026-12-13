@@ -148,3 +148,32 @@ def test_record_replay_wrapper(tmp_path):
     rep = load(env.last_path)
     assert rep["env_id"] == "Natyalipi/Volley-v0" and rep["length"] <= 300
     assert verify(rep)
+
+
+def test_ringward_drill_directors_and_batteries():
+    # The CPU pilot holds the target-level exam far better than random actions.
+    def exam(policy):
+        r = Runner("ringward-drill", n=8, frameskip=4, max_steps=3000, options={"battery": "exam"})
+        r.reset_all(list(range(1000, 1008)))
+        done = np.zeros(8, bool)
+        hold = np.zeros(8)
+        rng = np.random.default_rng(0)
+        while not done.all():
+            s = r.step(policy(rng))
+            ended = (s.terminated | s.truncated) & ~done
+            hold[ended] = s.score[ended]
+            done |= ended
+        r.close()
+        return hold.mean()
+
+    assert exam(lambda rng: np.full(8, AUTOPILOT)) > exam(lambda rng: rng.integers(0, 18, 8)) + 0.3
+
+    # A staircase director shared by all copies climbs while the CPU pilot holds easy waves.
+    r = Runner("ringward-drill", n=4, frameskip=4, max_steps=3000, options={"director": "staircase"})
+    r.reset_all([0, 1, 2, 3])
+    for _ in range(1500):
+        r.step(np.full(4, AUTOPILOT))
+    state = r.query()
+    assert state["episodes"] >= 4
+    assert state["levels"]["count"] > 0
+    r.close()
