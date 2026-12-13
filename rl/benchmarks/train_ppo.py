@@ -5,6 +5,11 @@
 Writes <out>/<game>/ppo_seed<seed>.csv with one row per evaluation, and a
 .json with the config, versions and wall time. Evaluation uses held-out game
 seeds (never seen in training) and the deterministic (greedy) policy.
+
+Live tracking is optional and off by default (see "Experiment tracking" in
+rl/README.md):
+
+    python rl/benchmarks/train_ppo.py --game volley --wandb --tensorboard
 """
 
 from __future__ import annotations
@@ -32,6 +37,7 @@ from stable_baselines3.common.utils import set_random_seed  # noqa: E402
 from stable_baselines3.common.vec_env import VecNormalize  # noqa: E402
 
 from natyalipi_rl.bridge import AUTOPILOT  # noqa: E402
+from natyalipi_rl.tracking import Tracker, add_tracking_args  # noqa: E402
 from natyalipi_rl.vec_env import NatyalipiVecEnv  # noqa: E402
 
 # Atari-style PPO settings (CleanRL / RL Zoo defaults) sized for small MLP
@@ -116,6 +122,11 @@ class EvalLog(BaseCallback):
             train_return_mean=float(np.mean(train)) if train else float("nan"),
         )
         self.rows.append(row)
+        # Live tracking (no-op unless --wandb/--tensorboard): same numbers as the CSV.
+        for k in ("eval_return_mean", "eval_return_std", "eval_score_mean", "eval_length_mean"):
+            self.logger.record(f"eval/{k.removeprefix('eval_')}", row[k])
+        self.logger.record("time/wall_s", row["wall_s"])
+        self.logger.dump(self.num_timesteps)
         with self.path.open("w", newline="") as f:
             w = csv.DictWriter(f, fieldnames=list(row))
             w.writeheader()
@@ -139,6 +150,7 @@ def main():
     ap.add_argument("--eval-every", type=int, default=50_000)
     ap.add_argument("--out", type=Path, default=Path(__file__).resolve().parent / "results")
     ap.add_argument("--threads", type=int, default=1)
+    add_tracking_args(ap)
     args = ap.parse_args()
 
     torch.set_num_threads(args.threads)
@@ -150,6 +162,14 @@ def main():
     if GAME_CFG[args.game]["norm_reward"]:
         env = VecNormalize(env, norm_obs=False, norm_reward=True, gamma=PPO_KW["gamma"])
     model = PPO("MlpPolicy", env, seed=args.seed, verbose=0, device="cpu", **PPO_KW)
+    tracker = Tracker.from_args(
+        args, name=f"{args.game}-ppo-seed{args.seed}", group=f"{args.game}-ppo", job_type="train",
+        config=dict(game=args.game, seed=args.seed, timesteps=args.timesteps, n_envs=N_ENVS, frameskip=4,
+                    max_steps=MAX_STEPS, eval_every=args.eval_every, eval_episodes=EVAL_EPISODES,
+                    ppo=PPO_KW, game_cfg=GAME_CFG[args.game], commit=git_commit()))
+    tracker.attach(model)
+    if tracker.url:
+        print(f"[{args.game}] W&B run: {tracker.url}", flush=True)
     cb = EvalLog(args.game, args.eval_every, out / f"ppo_seed{args.seed}.csv")
     t0 = time.time()
     model.learn(total_timesteps=args.timesteps, callback=cb)
@@ -182,6 +202,11 @@ def main():
         commit=git_commit(),
     )
     (out / f"ppo_seed{args.seed}.json").write_text(json.dumps(meta, indent=2))
+    last = cb.rows[-1]
+    tracker.summary(dict(final_eval_return_mean=last["eval_return_mean"], final_eval_score_mean=last["eval_score_mean"],
+                         wall_s=meta["wall_s"], steps_per_s=meta["steps_per_s"], versions=meta["versions"]))
+    tracker.save_model_file(out / f"ppo_seed{args.seed}.zip")
+    tracker.finish()
     env.close()
 
 

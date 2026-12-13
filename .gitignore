@@ -8,4 +8,7 @@ rl/natyalipi_rl/runner.mjs
 __pycache__/
 *.egg-info/
 rl/benchmarks/results/**/*.zip
+# Experiment tracking: TensorBoard event files, W&B local cache and offline runs
+rl/runs/
+wandb/
 /lib/
