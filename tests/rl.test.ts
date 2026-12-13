@@ -25,7 +25,7 @@ describe('rl adapters', () => {
       expect(spec.obsNames).toHaveLength(spec.obsSize);
       const { trace } = roll(3, 2000, (t) => t % spec.actions.length);
       expect(trace.every(Number.isFinite)).toBe(true);
-      expect(Math.max(...trace.map(Math.abs))).toBeLessThanOrEqual(2);
+      expect(trace.reduce((m, x) => Math.max(m, Math.abs(x)), 0)).toBeLessThanOrEqual(2);
     });
 
     it(`${spec.id}: same seed and actions replay exactly`, () => {

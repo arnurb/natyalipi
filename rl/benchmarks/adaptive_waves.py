@@ -6,6 +6,7 @@ held-out batteries that do not depend on the director:
 
 * exam   : waves at the target level (every dial 0.6), the goal skill
 * probes : one dial at 1.0 and the rest at 0.25, per dial (skill profile)
+* hard   : every dial at 1.0, beyond the target (final evaluation only)
 
     python rl/benchmarks/adaptive_waves.py train --director focus --seed 0 --timesteps 3000000
     python rl/benchmarks/adaptive_waves.py baselines
@@ -83,7 +84,7 @@ def battery(policy_fn, which: str, episodes: int, seed: int) -> np.ndarray:
     return hold
 
 
-def evaluate(policy_fn, seed: int = EVAL_SEED, exam_n: int = EXAM_EPISODES, probe_n: int = PROBE_EPISODES) -> dict:
+def evaluate(policy_fn, seed: int = EVAL_SEED, exam_n: int = EXAM_EPISODES, probe_n: int = PROBE_EPISODES, hard_n: int = 0) -> dict:
     exam = battery(policy_fn, "exam", exam_n, seed)
     # Probe battery: game seed s plays probe s % 7, so 7*k copies give k per dial.
     probes = battery(policy_fn, "probes", probe_n * len(DIALS), seed - seed % len(DIALS))
@@ -91,6 +92,9 @@ def evaluate(policy_fn, seed: int = EVAL_SEED, exam_n: int = EXAM_EPISODES, prob
     for k, d in enumerate(DIALS):
         row[f"probe_{d}"] = float(probes[k :: len(DIALS)].mean())
     row["probe_mean"] = float(probes.mean())
+    if hard_n:
+        hard = battery(policy_fn, "hard", hard_n, seed)
+        row["hard_hold"] = float(hard.mean())
     return row
 
 
@@ -171,16 +175,21 @@ def train(args):
 
 
 def final(args):
-    """Final models on bigger held-out batteries (256 exam waves, 32 per probe dial)."""
-    rows = []
+    """Final models on bigger held-out batteries (256 exam waves, 256 hard waves, 32 per probe dial)."""
+    path = args.out / "final_eval.json"
+    # Keep models already evaluated (evaluation is deterministic), add new ones.
+    rows = json.loads(path.read_text()) if path.exists() else []
+    done = {(r["director"], r["seed"]) for r in rows}
     for director in DIRECTORS:
         for zip_path in sorted((args.out / director).glob("seed*.zip")):
+            if (director, int(zip_path.stem[4:])) in done:
+                continue
             model = PPO.load(zip_path, device="cpu")
-            r = evaluate(lambda o: model.predict(o, deterministic=True)[0], seed=FINAL_SEED, exam_n=256, probe_n=32)
+            r = evaluate(lambda o: model.predict(o, deterministic=True)[0], seed=FINAL_SEED, exam_n=256, probe_n=32, hard_n=256)
             r.update(director=director, seed=int(zip_path.stem[4:]))
             rows.append(r)
             print(r, flush=True)
-    (args.out / "final_eval.json").write_text(json.dumps(rows, indent=2))
+            path.write_text(json.dumps(sorted(rows, key=lambda r: (r["director"], r["seed"])), indent=2))
 
 
 def baselines(args):
@@ -188,7 +197,7 @@ def baselines(args):
     rng = np.random.default_rng(0)
     rows = []
     for name, fn in [("random", lambda o: rng.integers(0, 18, len(o))), ("builtin_cpu", lambda o: np.full(len(o), AUTOPILOT))]:
-        r = evaluate(fn, seed=FINAL_SEED, exam_n=256, probe_n=32)
+        r = evaluate(fn, seed=FINAL_SEED, exam_n=256, probe_n=32, hard_n=256)
         r["policy"] = name
         rows.append(r)
         print(r, flush=True)

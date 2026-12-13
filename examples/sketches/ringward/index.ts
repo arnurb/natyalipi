@@ -63,6 +63,8 @@ export interface DrillOptions {
   director: () => Director;
   /** Called when a wave starts and again when it ends (with hold). */
   onWave?: (w: DrillWave) => void;
+  /** Who flies the paddle, asked every step: a function for an AI pilot, or undefined for the keyboard and mouse. */
+  pilot?: () => ((s: RingState) => RingControls) | undefined;
   /** Called once with a hook to restart the session (after changing director). */
   onReady?: (api: { restart: () => void }) => void;
 }
@@ -182,8 +184,11 @@ export function makeRingward(opts: RingwardOptions = {}): SketchSetup {
       if (!idle && g.pressed('pause')) return pause.show();
 
       let controls: RingControls;
+      const pilot = drill ? drillOpts?.pilot?.() : undefined;
       if (s.mode === 'attract') {
         controls = { turn: undefined, push: 0, strike: false, build: null, call: true };
+      } else if (pilot) {
+        controls = pilot(s);
       } else {
         const turn = g.input.axis('left', 'right');
         const push = g.input.axis('down', 'up');
@@ -316,7 +321,7 @@ export function makeRingward(opts: RingwardOptions = {}): SketchSetup {
       }
 
       // Core: a shaded disc that dims and reddens with damage and flares when hit.
-      const health = s.core.hp / CORE_HP;
+      const health = Math.min(1, s.core.hp / CORE_HP);
       const beat = 0.5 + 0.5 * Math.sin(g.frame * 0.08);
       for (let r = row(s.cy - CORE_R - 1); r <= row(s.cy + CORE_R + 1); r++) {
         for (let c = col(s.cx - CORE_R - 1); c <= col(s.cx + CORE_R + 1); c++) {

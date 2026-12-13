@@ -139,3 +139,30 @@ button.tool-button { font: inherit; font-size: 13px; cursor: pointer; }
 .admin-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
 .admin-photo { background: #0f1216; border: 1px solid #1c222b; border-radius: 6px; padding: 8px; font-size: 12px; color: var(--muted); }
 .admin-photo img { width: 100%; display: block; }
+
+/* Research pages: charts, the playable drill. */
+.research-page .docs { max-width: 1000px; }
+.viz { display: block; width: 100%; height: auto; font-family: inherit; }
+.viz-figure { margin: 14px 0 22px; }
+.viz-figure figcaption { color: var(--muted); font-size: 12px; margin-top: 6px; line-height: 1.5; }
+.viz-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12px; color: #c3cad3; margin: 4px 0 6px; }
+.viz-legend i, .viz-tip i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.viz-multiples { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 6px 14px; }
+.viz-tip { position: absolute; z-index: 10; pointer-events: none; background: #0f1216; border: 1px solid #2a323d; border-radius: 4px; padding: 6px 9px; font-size: 12px; line-height: 1.5; color: var(--fg); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5); }
+.dim { color: var(--muted); }
+.docs .key { display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: var(--c); margin-right: 6px; vertical-align: -1px; }
+.drill { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; margin: 12px 0 18px; }
+.drill-stage { flex: 0 0 auto; max-width: 100%; overflow: auto; }
+.drill-side { flex: 1 1 220px; min-width: 220px; font-size: 13px; }
+.drill-side select { font: inherit; color: var(--accent); background: #0f1216; border: 1px solid #1c222b; border-radius: 4px; padding: 3px 6px; margin-left: 6px; }
+.drill-dials { display: grid; gap: 3px; margin: 12px 0; }
+.drill-dials div { display: grid; grid-template-columns: 56px 1fr 28px; gap: 8px; align-items: center; color: var(--muted); }
+.drill-dials div.on { color: #f2cc8f; }
+.drill-dials .bar { height: 8px; background: #141920; border-radius: 2px; position: relative; overflow: hidden; }
+.drill-dials .bar i { position: absolute; left: 0; top: 0; bottom: 0; background: #338ced; }
+.drill-dials div.on .bar i { background: #f2cc8f; }
+.drill-log { max-height: 300px; overflow: auto; border: 1px solid #1c222b; border-radius: 4px; padding: 6px 8px; line-height: 1.6; }
+.drill-log b.held { color: #6fcf7f; }
+.drill-log b.close { color: #f2cc8f; }
+.drill-log b.slipped { color: #e2554b; }
+.drill-side label { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; color: var(--muted); }

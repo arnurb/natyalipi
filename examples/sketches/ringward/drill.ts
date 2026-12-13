@@ -1,5 +1,19 @@
-import { datan2, Random } from '../../../src';
-import { angDiff, FOES, type FoeKind, newRingward, type RingControls, type RingEvent, type RingState, type Spawn, stepRingward, TAU } from './rules';
+import { datan2, dcos, dsin, Random } from '../../../src';
+import {
+  angDiff,
+  FOES,
+  type FoeKind,
+  newRingward,
+  PADDLE_MAX,
+  PADDLE_MIN,
+  type RingControls,
+  type RingEvent,
+  type RingState,
+  type Spawn,
+  stepRingward,
+  STRIKE_COOLDOWN,
+  TAU,
+} from './rules';
 
 /**
  * Ringward drill: the research mode behind the "adaptive waves" project.
@@ -337,6 +351,9 @@ export function makeDirector(kind: DirectorKind, seed = 1, target: Levels = leve
 /** The exam: waves at the target level. Seeds vary the layout, not the dials. */
 export const EXAM: Levels[] = [levels(TARGET)];
 
+/** The hard exam: every dial at full difficulty, beyond the target (final evaluation only). */
+export const HARD: Levels[] = [levels(1)];
+
 /** Probes: one dial at full difficulty, the rest easy, to profile skill per dial. */
 export const PROBES: { dial: Dial; levels: Levels }[] = DIALS.map((dial) => ({ dial, levels: levels({ ...levels(0.25), [dial]: 1 }) }));
 
@@ -357,4 +374,61 @@ export function threatOrder(s: RingState): { i: number; t: number }[] {
     out.push({ i, t: t + Math.abs(angDiff(datan2(dy, dx), p.a)) * 0.2 });
   });
   return out.sort((a, b) => a.t - b.t);
+}
+
+// ---------------------------------------------------------------------------
+// What an agent sees and does (the RL env and the page's agent player share it).
+// ---------------------------------------------------------------------------
+
+const OBS_K = 12;
+const OBS_FOE = ['present', 'sin_rel', 'cos_rel', 'r', 'v_in', 'v_side', 'mass', 'hp', 'flung', 'ranged'];
+const OBS_HEAD = ['paddle_r', 'striking', 'strike_cd', 'paddle_sin', 'paddle_cos', 'foes_alive', 'queued'];
+/** Observation names: the paddle, then the 12 most urgent foes relative to it. */
+export const DRILL_OBS = [...OBS_HEAD];
+for (let k = 0; k < OBS_K; k++) for (const f of OBS_FOE) DRILL_OBS.push(`foe${k}_${f}`);
+
+const TURNS = [0, -1, 1];
+const PUSHES = [0, -1, 1];
+/** 18 actions: orbit (hold, ccw, cw) x slide (stay, in, out) x strike. */
+export const DRILL_ACTIONS: string[] = [];
+for (const t of ['hold', 'ccw', 'cw']) for (const p of ['stay', 'in', 'out']) for (const k of ['', '+strike']) DRILL_ACTIONS.push(`${t}/${p}${k}`);
+
+/** Controls for an action index; -1 lets the built-in CPU pilot fly. */
+export function drillControls(action: number): RingControls {
+  if (action === -1) return { turn: undefined, push: 0, strike: false, build: null, call: false };
+  return { turn: TURNS[Math.floor(action / 6)]!, push: PUSHES[Math.floor(action / 2) % 3]!, strike: action % 2 === 1, build: null, call: false };
+}
+
+/** Write the agent's observation of s into out[o .. o + DRILL_OBS.length). */
+export function observeDrill(s: RingState, out: Float32Array, o: number): void {
+  const p = s.paddle;
+  out[o] = ((p.r - PADDLE_MIN) / (PADDLE_MAX - PADDLE_MIN)) * 2 - 1;
+  out[o + 1] = p.strike > 0 ? 1 : 0;
+  out[o + 2] = p.strikeCd / STRIKE_COOLDOWN;
+  out[o + 3] = dsin(p.a);
+  out[o + 4] = dcos(p.a);
+  out[o + 5] = Math.min(2, s.foes.length / 20);
+  out[o + 6] = Math.min(2, s.queue.length / 20);
+  const order = threatOrder(s);
+  let g = o + OBS_HEAD.length;
+  out.fill(0, g, g + OBS_K * OBS_FOE.length);
+  for (let k = 0; k < OBS_K && k < order.length; k++, g += OBS_FOE.length) {
+    const f = s.foes[order[k]!.i]!;
+    const dx = f.x - s.cx;
+    const dy = f.y - s.cy;
+    const r = Math.sqrt(dx * dx + dy * dy) || 1;
+    const rel = angDiff(datan2(dy, dx), p.a);
+    const nx = dx / r;
+    const ny = dy / r;
+    out[g] = 1;
+    out[g + 1] = dsin(rel);
+    out[g + 2] = dcos(rel);
+    out[g + 3] = Math.min(2, r / 40);
+    out[g + 4] = Math.max(-2, Math.min(2, -(f.vx * nx + f.vy * ny) / 20));
+    out[g + 5] = Math.max(-2, Math.min(2, (f.vy * nx - f.vx * ny) / 20));
+    out[g + 6] = f.mass / 4;
+    out[g + 7] = f.hp / 5;
+    out[g + 8] = f.flung > 0 ? 1 : 0;
+    out[g + 9] = f.kind === 'spitter' ? 1 : 0;
+  }
 }

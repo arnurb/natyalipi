@@ -148,3 +148,34 @@ def test_record_replay_wrapper(tmp_path):
     rep = load(env.last_path)
     assert rep["env_id"] == "Natyalipi/Volley-v0" and rep["length"] <= 300
     assert verify(rep)
+
+
+def test_ringward_drill_directors_and_batteries():
+    from natyalipi_rl.vec_env import NatyalipiVecEnv
+
+    # The CPU pilot holds the target-level exam far better than random actions.
+    def exam(policy):
+        env = NatyalipiVecEnv("ringward-drill", n_envs=8, max_steps=3000, options={"battery": "exam"})
+        env.runner.reset_all(list(range(1000, 1008)))
+        done = np.zeros(8, bool)
+        hold = np.zeros(8)
+        rng = np.random.default_rng(0)
+        while not done.all():
+            _, _, d, infos = env.step(policy(rng))
+            for i in np.flatnonzero(d & ~done):
+                hold[i] = infos[i]["episode"]["score"]
+                done[i] = True
+        env.close()
+        return hold.mean()
+
+    assert exam(lambda rng: np.full(8, AUTOPILOT)) > exam(lambda rng: rng.integers(0, 18, 8)) + 0.3
+
+    # A staircase director shared by all copies climbs while the CPU pilot holds easy waves.
+    env = NatyalipiVecEnv("ringward-drill", n_envs=4, max_steps=3000, options={"director": "staircase"})
+    env.reset()
+    for _ in range(1500):
+        env.step(np.full(4, AUTOPILOT))
+    state = env.runner.query()
+    assert state["episodes"] >= 4
+    assert state["levels"]["count"] > 0
+    env.close()

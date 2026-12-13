@@ -170,3 +170,20 @@ describe('ringward drill: RL adapter', () => {
     expect((query!() as { episodes: number }).episodes).toBe(1);
   });
 });
+
+describe('research page: exported agent', () => {
+  it('runs a tanh MLP and picks the arg-max action', async () => {
+    const { mlpPolicy } = await import('../examples/research/policy');
+    const pol = mlpPolicy({
+      format: 'natyalipi-mlp',
+      activation: 'tanh',
+      layers: [
+        { w: [[1, 0], [0, 1]], b: [0, 0] },
+        { w: [[1, 0], [0, 1], [-1, -1]], b: [0, 0, 0.1] },
+      ],
+    });
+    expect(pol(Float32Array.from([2, -1]))).toBe(0);
+    expect(pol(Float32Array.from([-1, 2]))).toBe(1);
+    expect(pol(Float32Array.from([-3, -3]))).toBe(2);
+  });
+});
