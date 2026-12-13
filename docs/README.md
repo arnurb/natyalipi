@@ -464,6 +464,10 @@ npm run terminal -- pong      # one game
 npm run terminal -- --list    # every game and the terminal size it needs
 ```
 
+Without a clone, the npm package runs the same build: `npx natyalipi`,
+`npx natyalipi pong`, `npx natyalipi --list`. Releasing that package is in
+[RELEASING.md](RELEASING.md).
+
 `examples/terminal/cli.ts` bundles the same game modules the site runs with
 esbuild and starts them with `terminalSketch()`, which swaps the canvas for
 `AnsiRenderer`, browser keys for `TerminalInputParser` and `TerminalKeys`, and

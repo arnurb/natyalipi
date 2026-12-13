@@ -1,19 +1,24 @@
+import { readFileSync } from 'node:fs';
 import { type AnsiColors, type Sketch, platform, terminalSketch, wrapText } from '../../src';
 import { type Demo, demos } from '../sketches';
 
 /**
- * Natyalipi in a terminal: `npm run terminal` opens a game picker, and
- * `npm run terminal -- pong` starts one game. The games are the same modules
+ * Natyalipi in a terminal: `npx natyalipi` (or `npm run terminal` in the repo)
+ * opens a game picker, and `npx natyalipi pong` starts one game. The games are the same modules
  * the website runs; only the host differs (ANSI output, raw keys, SGR mouse).
  */
 
+// The same file runs as `npm run terminal` in the repo and as the `natyalipi`
+// command from the npm package, so the help shows whichever was typed.
+const cmd = process.env.npm_lifecycle_event === 'terminal' ? 'npm run terminal --' : 'natyalipi';
 const HELP = `Play Natyalipi games in this terminal.
 
-  npm run terminal                 pick a game from a menu
-  npm run terminal -- <game>       play one game, e.g. pong or wickrun
-  npm run terminal -- --list       list the games
+  ${cmd.replace(/ --$/, '').padEnd(32)} pick a game from a menu
+  ${`${cmd} <game>`.padEnd(32)} play one game, e.g. pong or wickrun
+  ${`${cmd} --list`.padEnd(32)} list the games
 
 Options:
+  --version          print the version
   --no-splash        skip the "Made with Natyalipi" intro
   --no-mouse         do not take over the mouse
   --colors=<mode>    truecolor, 256 or 16 (guessed from the terminal otherwise)
@@ -26,6 +31,12 @@ const flag = (name: string) => args.includes(`--${name}`);
 const value = (name: string) => args.find((a) => a.startsWith(`--${name}=`))?.split('=')[1];
 const wanted = args.find((a) => !a.startsWith('-'));
 
+if (flag('version') || args.includes('-v')) {
+  // dist-terminal/natyalipi.mjs sits next to package.json, in the repo and in the npm package.
+  const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { version: string };
+  console.log(pkg.version);
+  process.exit(0);
+}
 if (flag('help') || flag('h') || args.includes('-h')) {
   console.log(HELP);
   process.exit(0);
