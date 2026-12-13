@@ -29,6 +29,17 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      # The npm package: pack it, install the tarball in an empty folder, then
+      # import the engine and run the natyalipi command from it.
+      - name: Package smoke test
+        run: |
+          npm pack --silent --pack-destination "$RUNNER_TEMP"
+          mkdir "$RUNNER_TEMP/consumer" && cd "$RUNNER_TEMP/consumer"
+          npm init -y > /dev/null
+          npm install --silent "$RUNNER_TEMP"/natyalipi-*.tgz
+          node -e "import('natyalipi').then((m) => { if (typeof m.sketch !== 'function') process.exit(1); })"
+          npx --no-install natyalipi --list
+          npx --no-install natyalipi --version
 
   # Optional RL package (rl/): Gymnasium envs over a headless Node runner.
   rl:

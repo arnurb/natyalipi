@@ -8,16 +8,52 @@ Status: **Phase 1 (Atari-style 2D games)**. Games so far: ShutterByte (a photogr
 
 ## Quick start
 
+### Play from npm, nothing to clone
+
+With Node 20 or newer:
+
 ```sh
+npx natyalipi                    # game menu
+npx natyalipi pong               # one game by id
+npx natyalipi --list             # every game and the terminal size it needs
+npm install -g natyalipi         # or install it, then just type: natyalipi
+```
+
+### Use the engine in your own project
+
+```sh
+npm install natyalipi
+```
+
+```ts
+import { sketch } from 'natyalipi';
+
+sketch({ cols: 80, rows: 40 }, (g) => {
+  g.draw = () => {
+    g.clear();
+    g.text(2, 2, 'hello from natyalipi', g.color('yellow'));
+  };
+});
+```
+
+The package is plain ES modules with TypeScript types and no dependencies, so
+any bundler works; [Vite](https://vite.dev) (`npm create vite@latest`, vanilla
+TypeScript) is the quickest start. `terminalSketch` runs the same setup function
+in a terminal under Node.
+
+### Work on the engine itself
+
+```sh
+git clone https://github.com/arnurb/natyalipi.git && cd natyalipi
 npm install
 npm run dev      # http://localhost:5173 with hot reload
 npm test         # unit + golden-frame tests
 npm run build    # static site in dist/
 ```
 
-### Play in a terminal
+### Play in a terminal from the repo
 
-Every game also runs in a terminal (Node 20+), no browser needed:
+Inside a clone, the terminal commands run the games from source:
 
 ```sh
 npm run terminal                 # game menu
