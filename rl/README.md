@@ -17,6 +17,7 @@ folder entirely.
 npm ci && npm run rl:build             # bundles rl/js into natyalipi_rl/runner.mjs
 pip install -e rl                      # gymnasium + numpy
 pip install -e "rl[train]"             # + stable-baselines3, torch, matplotlib
+pip install -e "rl[track]"             # optional: W&B + TensorBoard live tracking
 ```
 
 ```python
@@ -118,6 +119,127 @@ friends may differ by an ulp between JavaScript engines (Node and Chrome do),
 and a rally amplifies that within seconds, so game rules use the engine's
 deterministic `dsin`, `dcos`, `datan2` and `dhypot` (`src/core/dmath.ts`).
 
+## Experiment tracking (W&B and TensorBoard)
+
+Training scripts can stream their numbers live to
+[Weights & Biases](https://wandb.ai) (W&B), to [TensorBoard](https://www.tensorflow.org/tensorboard),
+or to both. Both are optional installs and off by default: without the flags
+nothing changes and nothing is sent anywhere. The Natyalipi site has no
+sign-in and never sees these numbers; finished results are still published
+as static pages (the research page and replays).
+
+| | W&B | TensorBoard |
+|---|---|---|
+| Where it runs | wandb.ai (hosted) | your machine |
+| Live view from anywhere | yes, a link per run | only where the files are |
+| Account | free W&B account | none |
+| Sharing | public projects and reports | share the event files |
+
+### Install
+
+```bash
+pip install -e "rl[train,wandb]"         # Weights & Biases
+pip install -e "rl[train,tensorboard]"   # TensorBoard
+pip install -e "rl[train,track]"         # both
+```
+
+### Use
+
+```bash
+python rl/benchmarks/train_ppo.py --game volley --seed 0 --wandb --tensorboard
+```
+
+Every run logs the same metrics to both tools, with environment timesteps as
+the x axis:
+
+* `eval/*`: return, score and episode length on the held-out eval seeds (the same numbers as the CSV)
+* `rollout/*`: training episode return and length
+* `train/*`: PPO losses, entropy, KL, clip fraction, explained variance
+* `time/*`: steps per second and wall time
+
+The run's config (game, seed, PPO settings, git commit) is saved with it, and
+the final eval, speed and library versions go in the run summary.
+
+| Flag | Meaning |
+|---|---|
+| `--wandb` | stream to W&B |
+| `--wandb-project NAME` | project (default `$WANDB_PROJECT`, else `natyalipi-rl`) |
+| `--wandb-entity NAME` | your user name or a team (default `$WANDB_ENTITY`, else your default entity) |
+| `--wandb-group NAME` | group runs, e.g. all seeds of one experiment (default `<game>-ppo`) |
+| `--wandb-tags a,b` | tags to filter runs by |
+| `--wandb-offline` | write to disk only, upload later with `wandb sync` |
+| `--wandb-save-model` | upload the trained model `.zip` as a W&B artifact |
+| `--tensorboard` | write TensorBoard event files |
+| `--run-name NAME` | run name in both tools (default `<game>-ppo-seed<seed>`) |
+| `--track-dir DIR` | local folder for tracking files (default `rl/runs/`, gitignored) |
+
+### Link a W&B account
+
+1. Sign up at [wandb.ai](https://wandb.ai/site). The free plan covers personal
+   projects, and W&B has a free academic plan for research.
+2. Log in once on each machine you train on:
+
+   ```bash
+   wandb login        # opens wandb.ai/authorize; paste the API key it shows
+   ```
+
+   This stores the key in `~/.netrc`, outside the repository. On a server or
+   in CI, set the `WANDB_API_KEY` environment variable instead (from a secret
+   store, never a file in the repo). Keys can be made and revoked under
+   *User settings → API keys* on wandb.ai.
+3. Run with `--wandb`. The script prints the run's link; the page updates
+   live while training runs, and you can open it from any device.
+4. To train as a team, create a team on wandb.ai and pass
+   `--wandb-entity <team>` (or set `WANDB_ENTITY`).
+
+Projects are private by default. To share results, make the project public
+under its settings, or write a W&B *Report* (charts plus text, good for a paper
+supplement) and share its link. Never commit an API key: `.netrc` and
+environment variables keep it out of git, and `rl/runs/` and `wandb/` are
+gitignored.
+
+No network, or a cluster without internet? Use `--wandb-offline` and later
+`wandb sync rl/runs/wandb/offline-run-*` from a machine that has it.
+`WANDB_MODE=disabled` turns W&B off without editing a command.
+
+### View in TensorBoard
+
+```bash
+tensorboard --logdir rl/runs/tb     # then open http://localhost:6006
+```
+
+Each run is a subfolder named after the run, so several seeds or games show as
+separate curves. TensorBoard refreshes while training writes, so leave it open
+during a run. To look from another computer, copy `rl/runs/tb/` over, or use
+`ssh -L 6006:localhost:6006 <host>` to reach a remote training machine.
+
+### Track your own scripts
+
+`natyalipi_rl.tracking` is the same helper the benchmark uses:
+
+```python
+import argparse
+from stable_baselines3 import PPO
+from natyalipi_rl.tracking import Tracker, add_tracking_args
+from natyalipi_rl.vec_env import NatyalipiVecEnv
+
+ap = argparse.ArgumentParser()
+add_tracking_args(ap)                    # --wandb, --tensorboard, ...
+args = ap.parse_args()
+
+tracker = Tracker.from_args(args, name="my-run", group="my-experiment", config={"lr": 2.5e-4})
+model = PPO("MlpPolicy", NatyalipiVecEnv("volley", n_envs=16))
+tracker.attach(model)                    # SB3's own stats go to W&B / TensorBoard
+model.learn(1_000_000)
+tracker.log({"eval/win_rate": 0.97}, step=model.num_timesteps)
+tracker.summary({"final_win_rate": 0.97})
+tracker.finish()
+```
+
+Inside an SB3 callback, `self.logger.record("eval/x", v)` followed by
+`self.logger.dump(self.num_timesteps)` reaches both tools too. Every method
+is a no-op when no backend is on, so scripts need no `if` around it.
+
 ## Adding a game
 
 1. Keep the game's rules in pure functions on a plain state object (the engine
@@ -134,12 +256,13 @@ deterministic `dsin`, `dcos`, `datan2` and `dhypot` (`src/core/dmath.ts`).
 `benchmarks/train_ppo.py` trains PPO (Stable-Baselines3) on a game with a fixed
 seed, evaluating every 100k steps on held-out game seeds, and
 `benchmarks/plot.py` draws the curves. Results and how to reproduce them are in
-[`benchmarks/REPORT.md`](benchmarks/REPORT.md).
+[`benchmarks/REPORT.md`](benchmarks/REPORT.md). Add `--wandb` and/or
+`--tensorboard` to watch a run live (see [Experiment tracking](#experiment-tracking-wb-and-tensorboard)).
 
 ## Tests
 
 ```bash
 npx vitest run tests/rl.test.ts        # adapters: layout, determinism, CPU sanity
-python -m pytest rl/tests              # Gymnasium env checker, seeding, batching, SB3 VecEnv, replays
+python -m pytest rl/tests              # Gymnasium env checker, seeding, batching, SB3 VecEnv, replays, tracking
 npx vitest run tests/replay.test.ts    # viewer playback, and that shipped sample replays reproduce in JS
 ```
