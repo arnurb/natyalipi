@@ -49,7 +49,7 @@ PPO("MlpPolicy", env).learn(1_000_000)
 
 The drill's score is the **hold rate**, the share of the wave's bite kept off
 the core (0 to 1). Pass `options` to choose the wave director, used by the
-[adaptive waves](https://natyalipi.com/examples/research.html) research:
+adaptive waves research (`examples/research.html`, unpublished for now; open it with `npm run dev`):
 
 ```python
 env = gym.make("Natyalipi/RingwardDrill-v0", options={"director": "focus"})  # fixed | random | staircase | focus

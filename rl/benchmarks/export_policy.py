@@ -1,6 +1,6 @@
 """Export a trained SB3 PPO MlpPolicy to JSON so a web page can run it.
 
-    python rl/benchmarks/export_policy.py rl/benchmarks/results/adaptive/focus/seed0.zip public/research/agents/focus.json
+    python rl/benchmarks/export_policy.py rl/benchmarks/results/adaptive/focus/seed0.zip docs/research/agents/focus.json
 
 Writes the actor only (obs -> tanh MLP -> action logits) with 5 significant
 digits; the page picks the arg-max action, as the greedy evaluations do.
