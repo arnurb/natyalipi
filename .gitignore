@@ -1,5 +1,6 @@
 node_modules/
 dist/
+dist-terminal/
 *.log
 .DS_Store
 # RL package: built runner, Python caches, trained models
@@ -7,3 +8,4 @@ rl/natyalipi_rl/runner.mjs
 __pycache__/
 *.egg-info/
 rl/benchmarks/results/**/*.zip
+/lib/

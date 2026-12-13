@@ -4,16 +4,69 @@ Play it at **<https://natyalipi.com>**.
 
 A 3D ASCII game engine for desktop browsers, written in TypeScript. Every renderer draws into one grid of character cells (glyph, foreground, background, depth); a backend turns that grid into pixels.
 
-Status: **Phase 1 (Atari-style 2D games)**. Games so far: ShutterByte (a photography game in generative ASCII worlds, from alpine lakes to a dreamscape, a macro garden and an esports final: move the camera in 3D, frame, focus and expose shots scored on photographic measures, learn the camera in a tutorial, a taste test that learns your eye, and a reviewed shared gallery), Turnstone (a 3D perspective puzzle where you turn a block world a quarter at a time so far ledges line up, with domino and seesaw machines that only move while you face their plane), Typecast (an online starship card duel for two captains with a join code, that prints the battle as a dot-matrix captain's log), Ringward (a radial tower defense where you fly a paddle around a core), Unspell (a rule-writing puzzle where the world is spelled in letters), Wickrun (a side-scrolling platformer), Runestead (a small real-time strategy game), Pong, Bricksmith (brick breaker), Glyph Raid (fixed shooter), Driftchord (a particle-flow music puzzle) and Liar's Compass (a comic-panel visual novel about Frankfurt's On Bullshit), all drawn with plain characters, plus Orbkeep, a first-person raycaster prototype that opens Phase 2 (pseudo-3D). See the design doc and roadmap for the full plan.
+Games so far: ShutterByte (a photography game in generative ASCII worlds, from alpine lakes to a dreamscape, a macro garden and an esports final: move the camera in 3D, frame, focus and expose shots scored on photographic measures, learn the camera in a tutorial, a taste test that learns your eye, and a reviewed shared gallery), Turnstone (a 3D perspective puzzle where you turn a block world a quarter at a time so far ledges line up, with domino and seesaw machines that only move while you face their plane), Typecast (an online starship card duel for two captains with a join code, that prints the battle as a dot-matrix captain's log), Ringward (a radial tower defense where you fly a paddle around a core), Unspell (a rule-writing puzzle where the world is spelled in letters), Wickrun (a side-scrolling platformer), Runestead (a small real-time strategy game), Pong, Bricksmith (brick breaker), Glyph Raid (fixed shooter), Driftchord (a particle-flow music puzzle) and Liar's Compass (a comic-panel visual novel about Frankfurt's On Bullshit), all drawn with plain characters, plus Orbkeep, a first-person raycaster prototype that opens Phase 2 (pseudo-3D). See the design doc and roadmap for the full plan.
 
 ## Quick start
 
+### Play from npm
+
+With Node 20 or newer:
+
 ```sh
+npx natyalipi                    # game menu
+npx natyalipi pong               # one game by id
+npx natyalipi --list             # every game and the terminal size it needs
+npm install -g natyalipi         # or install it, then just type: natyalipi
+```
+
+### Use the engine in your own project
+
+```sh
+npm install natyalipi
+```
+
+```ts
+import { sketch } from 'natyalipi';
+
+sketch({ cols: 80, rows: 40 }, (g) => {
+  g.draw = () => {
+    g.clear();
+    g.text(2, 2, 'hello from natyalipi', g.color('yellow'));
+  };
+});
+```
+
+The package is plain ES modules with TypeScript types and no dependencies, so
+any bundler works; [Vite](https://vite.dev) (`npm create vite@latest`, vanilla
+TypeScript) is the quickest start. `terminalSketch` runs the same setup function
+in a terminal under Node.
+
+### Work on the engine itself
+
+```sh
+git clone https://github.com/arnurb/natyalipi.git && cd natyalipi
 npm install
 npm run dev      # http://localhost:5173 with hot reload
 npm test         # unit + golden-frame tests
 npm run build    # static site in dist/
 ```
+
+### Play in a terminal from the repo
+
+Inside a clone, the terminal commands run the games from source:
+
+```sh
+npm run terminal                 # game menu
+npm run terminal -- pong         # one game by id
+npm run terminal -- --list       # every game and the terminal size it needs
+npm run terminal -- --help       # options: --no-splash, --no-mouse, --colors=256, --hold=<ms>
+```
+
+Most games need an 80 x 45 terminal (ShutterByte 160 x 64), so enlarge the
+window or shrink the font. Esc opens a game's pause menu and Ctrl+C quits.
+Terminals with the kitty keyboard protocol (kitty, Ghostty, WezTerm) give the
+best key handling. There is no sound in a terminal. See
+[Running in a terminal](docs/README.md#running-in-a-terminal).
 
 ## A sketch
 

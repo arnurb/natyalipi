@@ -23,7 +23,7 @@ export interface SketchOptions {
   /** Seed for g.random. Default 1. */
   seed?: number;
   bindings?: Bindings;
-  /** Browser only. */
+  /** Browser only (a terminal uses its own font). */
   fontSize?: number;
   fontFamily?: string;
   clearColor?: Color;
@@ -37,7 +37,7 @@ export interface SketchOptions {
   /** Who made the game, for its pause menu's Credits screen (see g.credits). */
   credits?: Credits;
   /**
-   * Browser only. Open with the animated "Made with Natyalipi" intro (any key
+   * Browser and terminal. Open with the animated "Made with Natyalipi" intro (any key
    * or click skips it). Default on for interactive sketches, off for previews
    * and headless runs.
    */
@@ -214,6 +214,36 @@ export function headless(options: SketchOptions, setup: SketchSetup): { g: Sketc
   return { g, loop, renderer };
 }
 
+/**
+ * @internal The loop a host (page or terminal) runs a sketch with: the
+ * "Made with Natyalipi" intro first when `splash` is on, then the game's own
+ * update and draw. `present` shows the buffer; returning false skips drawing
+ * this frame (the terminal does that while it is behind).
+ */
+export function hostLoop(g: Sketch, options: SketchOptions, splash: boolean, present: () => void, canDraw: () => boolean = () => true): FixedStepLoop {
+  // The intro runs first; the game's own update and draw start once it ends.
+  const intro = splash ? new Splash(g.cols, g.rows) : undefined;
+  return new FixedStepLoop(
+    {
+      update: (dt) => {
+        if (intro && !intro.done) {
+          // The key or click that skips the intro is spent on it, not passed to the game.
+          intro.update(dt, g);
+          g.input.endStep();
+          g.pointer.endStep();
+        } else g._step(dt);
+      },
+      render: () => {
+        if (!canDraw()) return;
+        if (intro && !intro.done) intro.draw(g.buffer);
+        else g._draw();
+        present();
+      },
+    },
+    { stepRate: options.stepRate },
+  );
+}
+
 export interface SketchHandle {
   g: Sketch;
   loop: FixedStepLoop;
@@ -237,24 +267,7 @@ export function sketch(options: SketchOptions, setup: SketchSetup, parent?: HTML
     g.pointer.attach(canvas, g.cols, g.rows);
   }
   setup(g);
-  // The intro runs first; the game's own update and draw start once it ends.
-  const intro = (options.splash ?? interactive) ? new Splash(g.cols, g.rows) : undefined;
-  const loop = new FixedStepLoop(
-    {
-      update: (dt) => {
-        if (intro?.update(dt, g)) {
-          g.input.endStep();
-          g.pointer.endStep();
-        } else g._step(dt);
-      },
-      render: () => {
-        if (intro && !intro.done) intro.draw(g.buffer);
-        else g._draw();
-        renderer.present();
-      },
-    },
-    { stepRate: options.stepRate },
-  );
+  const loop = hostLoop(g, options, options.splash ?? interactive, () => renderer.present());
   if (options.autostart ?? true) loop.start();
   return {
     g,

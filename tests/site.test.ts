@@ -174,6 +174,27 @@ describe('repo guardrails', () => {
     expect(y).toMatch(/on:\n {2}push:\n {4}branches: \[main\]\n {2}workflow_dispatch:\n\n/);
     expect(y).toContain("if: github.ref == 'refs/heads/main'");
   });
+  it('publishes to npm only from version tags, with the token in one place', () => {
+    const y = read('.github/workflows/release.yml');
+    expect(y).toMatch(/^on:\n {2}push:\n {4}tags: \['\[0-9\]\*', 'v\[0-9\]\*'\]\n\n/m);
+    expect(y).not.toMatch(/pull_request|branches|workflow_dispatch/);
+    expect(y).toContain('Tag matches package.json version');
+    expect(y).toContain('npm publish --provenance');
+    for (const f of workflows) {
+      if (f.endsWith('release.yml')) continue;
+      expect(read(f), f).not.toMatch(/NPM_TOKEN|npm publish/);
+    }
+  });
+  it('ships only the built engine and the natyalipi command in the npm package', () => {
+    const pkg = JSON.parse(read('package.json'));
+    expect(pkg.private).toBeUndefined();
+    expect(pkg.files).toEqual(['lib', 'dist-terminal', 'LICENSE', 'README.md']);
+    expect(pkg.bin).toEqual({ natyalipi: 'dist-terminal/natyalipi.mjs' });
+    expect(pkg.exports['.']).toEqual({ types: './lib/index.d.ts', import: './lib/index.js' });
+    expect(pkg.repository.url).toBe('git+https://github.com/arnurb/natyalipi.git');
+    expect(pkg.scripts.prepack).toMatch(/lib:build.*terminal:build/);
+    expect(pkg.scripts['terminal:build']).toContain('#!/usr/bin/env node');
+  });
   it('tells outside contributors how PRs and security reports work', () => {
     expect(read('CONTRIBUTING.md')).toMatch(/Unsolicited pull requests are closed/);
     expect(read('CONTRIBUTING.md')).toMatch(/community\/README\.md/);

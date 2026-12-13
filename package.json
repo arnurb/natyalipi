@@ -1,10 +1,48 @@
 {
   "name": "natyalipi",
-  "version": "0.0.1",
-  "private": true,
-  "description": "A 3D ASCII game engine for the browser",
+  "version": "0.2.0",
+  "description": "A 3D ASCII game engine for the browser and the terminal, with its games playable from the command line",
+  "keywords": [
+    "ascii",
+    "game-engine",
+    "terminal",
+    "roguelike",
+    "canvas",
+    "typescript",
+    "gamedev",
+    "ansi"
+  ],
+  "homepage": "https://natyalipi.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/arnurb/natyalipi.git"
+  },
+  "bugs": {
+    "url": "https://github.com/arnurb/natyalipi/issues"
+  },
+  "license": "MIT",
+  "author": "Arnav and Claude",
   "type": "module",
-  "main": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "import": "./lib/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "types": "./lib/index.d.ts",
+  "bin": {
+    "natyalipi": "dist-terminal/natyalipi.mjs"
+  },
+  "files": [
+    "lib",
+    "dist-terminal",
+    "LICENSE",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
@@ -14,7 +52,11 @@
     "typecheck": "tsc --noEmit",
     "community:preview": "vite-node scripts/community-preview.ts",
     "icons": "vite-node scripts/icons.ts",
-    "rl:build": "esbuild rl/js/runner.ts --bundle --platform=node --format=esm --target=node20 --log-level=warning --outfile=rl/natyalipi_rl/runner.mjs"
+    "rl:build": "esbuild rl/js/runner.ts --bundle --platform=node --format=esm --target=node20 --log-level=warning --outfile=rl/natyalipi_rl/runner.mjs",
+    "terminal": "npm run terminal:build --silent && node dist-terminal/natyalipi.mjs",
+    "terminal:build": "esbuild examples/terminal/cli.ts --bundle --platform=node --format=esm --target=node20 --log-level=warning --define:import.meta.env={} --banner:js=\"#!/usr/bin/env node\" --outfile=dist-terminal/natyalipi.mjs",
+    "lib:build": "rm -rf lib && esbuild src/index.ts --bundle --format=esm --platform=neutral --target=es2022 --log-level=warning --outfile=lib/index.js && tsc -p tsconfig.lib.json && node scripts/lib-dts.mjs lib",
+    "prepack": "npm run lib:build --silent && npm run terminal:build --silent"
   },
   "engines": {
     "node": ">=20"
@@ -24,6 +66,6 @@
     "esbuild": "^0.28.2",
     "typescript": "^5.9.3",
     "vite": "^7.3.8",
-    "vitest": "^3.2.7"
+    "vitest": "^5.1.2"
   }
 }
