@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <title>Tutorial · Natyalipi</title>
+    <meta name="description" content="A ten minute interactive Natyalipi tutorial: edit the code, watch the stage change." />
+    <link rel="stylesheet" href="../style.css" />
+  </head>
+  <body class="tutorial-page">
+    <header><a href="../">Natyalipi</a> <span><a href="./learn.html">/ learn</a></span> <span id="title"></span></header>
+    <main class="tutorial-layout">
+      <section class="lesson" aria-label="Lesson">
+        <p id="scene" class="scene"></p>
+        <ol id="steps" class="step-list"></ol>
+        <article id="lesson" class="docs lesson-body"></article>
+        <div class="goal" aria-live="polite">
+          <p class="goal-line"><span class="goal-label">goal</span> <span id="goal"></span></p>
+          <p id="status" class="goal-status"></p>
+        </div>
+        <nav class="step-nav">
+          <button id="prev" class="tool-button" type="button">&lsaquo; back</button>
+          <button id="next" class="tool-button" type="button">next step &rsaquo;</button>
+        </nav>
+        <section id="finale" class="finale" hidden>
+          <p class="finale-title">-- scene complete. where to next? --</p>
+          <ul id="choices" class="choices"></ul>
+        </section>
+      </section>
+      <section class="workbench" aria-label="Stage and code">
+        <div class="stage-box"><iframe id="stage" title="Stage: your sketch running"></iframe></div>
+        <div class="editor-bar">
+          <button id="run" class="tool-button" type="button" title="Ctrl+Enter or Cmd+Enter">&#9656; run</button>
+          <label class="auto-run"><input id="auto" type="checkbox" checked /> run as I type</label>
+          <span class="bar-gap"></span>
+          <button id="reset" class="tool-button quiet" type="button" title="Start this step again from its starter code">reset step</button>
+          <button id="solution" class="tool-button quiet" type="button">show solution</button>
+        </div>
+        <p id="error" class="code-error" role="status"></p>
+        <div class="editor">
+          <pre id="gutter" class="gutter" aria-hidden="true"></pre>
+          <div class="code-wrap">
+            <pre id="highlight" class="highlight" aria-hidden="true"></pre>
+            <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code for this step"></textarea>
+          </div>
+        </div>
+        <p class="stage-hint">click the stage to play it with the keyboard &middot; click the code to type</p>
+      </section>
+    </main>
+<footer class="site-footer">
+      <p class="footer-name"><strong>Natyalipi</strong> &middot; <em>natya</em> (drama, play) + <em>lipi</em> (script): the script of play</p>
+      <p>
+        &copy; 2026 Arnav Jhala &middot; released under the
+        <a href="https://github.com/arnurb/Natyalipi/blob/main/LICENSE">MIT License</a>
+        &middot; <a href="https://github.com/arnurb/Natyalipi">source</a>
+        &middot; <a href="http://linkedin.com/in/arnav" rel="noopener">LinkedIn</a>
+        &middot; <a href="https://arnavlab.github.io" rel="noopener">arnavlab.github.io</a>
+      </p>
+      <p class="privacy-note">
+        Privacy: no cookies and no ads. Visits and plays are counted anonymously; a like stores a random id in your browser only to stop double likes.
+        <a href="https://github.com/arnurb/Natyalipi/blob/main/docs/ANALYTICS.md#privacy">details</a>
+      </p>
+    </footer>
+    <script type="module" src="./learn/tutorial.ts"></script>
+  </body>
+</html>

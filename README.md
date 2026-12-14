@@ -179,6 +179,23 @@ maintainer reviews each pull request, and merged games appear in the
 where they run in a sandboxed, network-less iframe. Start from
 `community/letterfall/` and read [community/README.md](community/README.md).
 
+## Learn
+
+[natyalipi.com/examples/learn.html](https://natyalipi.com/examples/learn.html)
+has six ten-minute interactive tutorials (first glyphs, the game loop and
+input, a complete paddle game, 3D projection, lighting, and game states plus
+publishing). Each step pairs a short lesson with live code that reruns as you
+type and a goal that is checked automatically. The learner's code runs in a
+sandboxed iframe (`examples/learn-frame.html`), like community games.
+
+- Tutorials: `examples/learn/tutorials.ts`. A step is starter code, a goal, a
+  check that runs the code headless with scripted keys, and a solution.
+  `tests/learn.test.ts` proves every solution passes its check and every
+  starter does not, so the tutorials break loudly if the engine API changes.
+- Short video ideas: [docs/education/SHORTS.md](docs/education/SHORTS.md), a
+  series pairing game design textbook exercises with the engine's games,
+  also shown on the learn page.
+
 ## Reinforcement learning (optional)
 
 `rl/` is a separate, optional Python package, `natyalipi-rl`, that exposes games as

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <!--
+      The tutorial stage. It runs code the learner types, so the tutorial page
+      loads it in an iframe with sandbox="allow-scripts" (no allow-same-origin):
+      an opaque origin with no access to the site's storage or the page around
+      it. 'unsafe-eval' is here only because running typed code is the point;
+      the policy still blocks network requests, frames, forms and plugins.
+    -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'"
+    />
+    <meta name="robots" content="noindex" />
+    <title>Natyalipi tutorial stage</title>
+    <link rel="stylesheet" href="../style.css" />
+  </head>
+  <body class="community-frame">
+    <main id="stage"></main>
+    <script type="module" src="./learn/frame.ts"></script>
+  </body>
+</html>
