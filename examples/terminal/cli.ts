@@ -42,7 +42,7 @@ if (flag('help') || flag('h') || args.includes('-h')) {
   process.exit(0);
 }
 if (flag('list')) {
-  for (const d of demos) console.log(`${d.id.padEnd(16)} ${d.section === 'games' ? 'game' : 'tech'}  ${size(d).cols}x${size(d).rows}  ${d.title}`);
+  for (const d of demos) console.log(`${d.id.padEnd(16)} ${{ games: 'game   ', tech: 'tech   ', classic: 'classic' }[d.section]}  ${size(d).cols}x${size(d).rows}  ${d.title}`);
   process.exit(0);
 }
 
@@ -91,34 +91,59 @@ const quit = () => {
 if (wanted) play(find(wanted)!, quit);
 else picker(0, true);
 
-/** The game menu: a small sketch of its own, sized to fit an 80 x 24 terminal. */
+/** The game menu: a small sketch of its own, sized to fit an 80 x 24 terminal. Games on the left; classics and tech demos on the right. */
 function picker(start: number, intro: boolean): void {
   const games = demos.filter((d) => d.section === 'games');
+  const classics = demos.filter((d) => d.section === 'classic');
   const tech = demos.filter((d) => d.section === 'tech');
-  const order = [...games, ...tech];
-  let selected = start;
   const COL2 = 42;
   const TOP = 7;
-  const at = (i: number) => (i < games.length ? { x: 2, y: TOP + i } : { x: COL2, y: TOP + i - games.length });
+  // Where each entry sits: column 1 is the games, column 2 the classics, a gap, then the tech demos.
+  const order: Demo[] = [];
+  const spots: { x: number; y: number }[] = [];
+  const headers: { x: number; y: number; text: string }[] = [{ x: 2, y: TOP - 1, text: 'GAMES' }];
+  games.forEach((d, i) => {
+    order.push(d);
+    spots.push({ x: 2, y: TOP + i });
+  });
+  let y = TOP;
+  for (const [title, list] of [['CLASSIC TERMINAL', classics], ['TECH DEMOS', tech]] as const) {
+    if (list.length === 0) continue;
+    headers.push({ x: COL2, y: y - 1, text: title });
+    for (const d of list) {
+      order.push(d);
+      spots.push({ x: COL2, y: y++ });
+    }
+    y += 2;
+  }
+  let selected = Math.min(start, order.length - 1);
   const handle = terminalSketch({ cols: 80, rows: 24, title: 'The game menu', splash: splash && intro, holdMs, colors, io }, (g: Sketch) => {
     const launch = () => {
       const d = order[selected]!;
       handle.stop();
       play(d, () => picker(selected, false));
     };
+    /** The entry in the other column nearest in height. */
+    const across = (toX: number) => {
+      const here = spots[selected]!;
+      let best = selected;
+      let gap = Infinity;
+      spots.forEach((s, i) => {
+        if (s.x === toX && Math.abs(s.y - here.y) < gap) {
+          gap = Math.abs(s.y - here.y);
+          best = i;
+        }
+      });
+      return best;
+    };
     g.update = () => {
-      const col = selected < games.length ? 0 : 1;
-      const index = col === 0 ? selected : selected - games.length;
       if (g.pressed('down')) selected = (selected + 1) % order.length;
       if (g.pressed('up')) selected = (selected - 1 + order.length) % order.length;
-      if (g.pressed('right') && col === 0) selected = games.length + Math.min(index, tech.length - 1);
-      if (g.pressed('left') && col === 1) selected = Math.min(index, games.length - 1);
+      if (g.pressed('right') && spots[selected]!.x === 2) selected = across(COL2);
+      if (g.pressed('left') && spots[selected]!.x === COL2) selected = across(2);
       const p = g.pointer;
       if (p.inside && Number.isFinite(p.x)) {
-        const hit = order.findIndex((_, i) => {
-          const { x, y } = at(i);
-          return Math.floor(p.y) === y && p.x >= x && p.x < x + 36;
-        });
+        const hit = spots.findIndex(({ x, y }) => Math.floor(p.y) === y && p.x >= x && p.x < x + 36);
         if (hit >= 0 && p.pressed) {
           selected = hit;
           launch();
@@ -135,10 +160,9 @@ function picker(start: number, intro: boolean): void {
       g.banner(2, 0, 'NATYALIPI', ink);
       g.text(COL2, 1, 'terminal player', g.color('white'));
       g.text(COL2, 3, `terminal ${io.cols} x ${io.rows}`, dim);
-      g.text(2, TOP - 1, 'GAMES', ink);
-      g.text(COL2, TOP - 1, 'TECH DEMOS', ink);
+      for (const h of headers) g.text(h.x, h.y, h.text, ink);
       order.forEach((d, i) => {
-        const { x, y } = at(i);
+        const { x, y } = spots[i]!;
         const s = size(d);
         const fits = io.cols >= s.cols && io.rows >= s.rows;
         const on = i === selected;
@@ -147,8 +171,8 @@ function picker(start: number, intro: boolean): void {
         g.text(x + 27, y, `${s.cols}x${s.rows}`, fits ? dim : g.rgb(200, 90, 80));
       });
       const d = order[selected]!;
-      const lines = wrapText(d.blurb, 76);
-      lines.slice(0, 2).forEach((line, i) => g.text(2, 21 + i, i === 1 && lines.length > 2 ? `${line.slice(0, 73)}...` : line, g.rgb(190, 200, 210)));
+      const lines = wrapText(d.origin ? `After ${d.origin.after}. ${d.blurb}` : d.blurb, 76);
+      g.text(2, 22, lines.length > 1 ? `${lines[0]!.slice(0, 73)}...` : (lines[0] ?? ''), g.rgb(190, 200, 210));
       g.text(2, 23, 'arrows choose   enter plays   esc in a game pauses   q quits', dim);
     };
   });

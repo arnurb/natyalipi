@@ -1,0 +1,46 @@
+hash 1a75ba1c
+ CYAN 1   ORANGE 1   VIOLET 1   LIME 1                                          
++------------------------------------------------------------------------------+
+|+     +     +     +     +     +     +     +     +     +     +     +     +     |
+|                                                                              |
+|                                                                              |
+|                                                                              |
+|+     +     +     +     +     +     +     +     +     +     +     +    ^+     |
+|                                                                       │      |
+|        ┐                                                            │ │      |
+|        │                                                            │ │      |
+|+     + │   +     +     +     +     +     +     +     +     +     +  │ │+     |
+|        │                                                            │ └─┐    |
+|        │            L   III  GG H H TTT W W  A  K K EEE             │   │    |
+|        │            L    I  G   H H  T  W W A A K K E               └───┘    |
+|+     + │   +     +  L  + I  G+G HHH+ T  WWW AAA+KK  EE     +     +     +     |
+|        │            L    I  G G H H  T  WWW A A K K E                        |
+|        │            LLL III  GG H H  T  W W A A K K EEE                      |
+|        │                                                                     |
+|+     + │   +     +     +     +     +     +     +     +     +     +     +     |
+|        │                                                                     |
+|        │             [1] or [Space]  you vs three bots                       |
+|        │                                                                     |
+|+     + │   +     +     +[2]  two players vs two bots +     +     +     +     |
+|        v                                                                     |
+|                                                                              |
+|                  P1: W A S D (or H J K L)    P2: arrow keys                  |
+|+     +   every rider leaves a wall; touching any wall ends the run     +     |
+|                                                                              |
+|        ┌────────────>                                                        |
+|        │                                                                     |
+|+     + │   +     +     +     +     +     +     +     +     +     +     +     |
+|        │                                                                     |
+|        │                                                                     |
+|        │                                   ^                                 |
+|+     + │   +     +     +     +     +     + │   +     +     +     +     +     |
+|        │                                   │                                 |
+|        │                                   └─────────────────────────        |
+|                                                                              |
+|+     +     +     +     +     +     +     +     +     +     +     +     +     |
+|                                                                              |
+|                                                                              |
+|                                                                              |
+|+     +     +     +     +     +     +     +     +     +     +     +     +     |
++------------------------------------------------------------------------------+
+ one point a second alive, ten for each rider who hits your wall   Esc menu     

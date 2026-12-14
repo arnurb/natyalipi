@@ -1,0 +1,46 @@
+hash d3867a70
+ Lighthouse Yard                                            Score: 0   Moves: 1 
+ The relief boat is three days late, the keeper rowed out for the doctor and    
+ has not come back, and the Saltmark light has been dark since dusk. Somewhere  
+ past the bar a ship's bell is ringing. You came out along the causeway to find 
+ out why.                                                                       
+                                                                                
+ SALTMARK                                                                       
+ An interactive fragment. Natyalipi classic terminal series, release 1.         
+ Type HELP if you are stuck.                                                    
+                                                                                
+ Causeway                                                                       
+ A spine of wet stones runs north across the salt marsh to the lighthouse       
+ island. The tide is coming in on both sides, and south, the road back to the   
+ village is already under water.                                                
+                                                                                
+ >north                                                                         
+ Lighthouse Yard                                                                
+ A walled yard of crushed shells. The white tower rises to the north; the       
+ keeper's cottage squats to the east, its green door shut behind a doormat. A   
+ path drops west to the shingle. The causeway is south.                         
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+ >_                                                demo: press any key to play  

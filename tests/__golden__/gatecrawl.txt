@@ -1,0 +1,46 @@
+hash e2ca019a
+ GATECRAWL   floor 1/8   turn 15   kills 0                                      
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                       GG  A  TTT EEE  CC RR   A  W W L                         
+                      G   A A  T  E   C   R R A A W W L                         
+                      G G AAA  T  EE  C   RR  AAA WWW L                         
+                      G G A A  T  E   C   R R A A WWW L                         
+                       GG A A  T  EEE  CC R R A A W W LLL                       
+                                                                                
+      #############                                                             
+     #.............#      [Space] or [Enter]  descend                           
+     #.............#                                                            
+     #.............#   eight floors, four guns, one gate                        
+     #.............#                                                            
+     #.............#                                                            
+     #.............#                                                            
+          ##.##                                                                 
+           #.#                                                                  
+           #.#                                                                  
+           #.##                                                                 
+     #.........#                                                                
+     #.........####                                                             
+     #........./..@....#                                                        
+     #.........####                                                             
+        #######                                                                 
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+--------------------------------------------------------------------------------
+ HP  50/50   [||||||||||]  armor 0  medkits 1  level 1 (0/24 xp)                
+ 1 service pistol 6/6                                                           
+ bullets 24   shells 0   rockets 0                                              
+ You reach floor 1.                                                             
+ The gate breached at 03:12. You go down to close it.                           
+ The door grinds open.                                                          
+                                                                                
+                                                                                
+ arrows/hjkl/yubn move  F fire  Tab target  R reload  1-4 guns  Q medkit  Enter 

@@ -33,7 +33,7 @@ function mount(
 const header = mount(document.getElementById('banner')!, BANNER_COLS, BANNER_ROWS, 16, lipiBanner, 100, hex('#0b0d10'));
 
 // Tiles: each game runs its own attract mode as a live thumbnail, in its section.
-const lists = { games: document.getElementById('games-list')!, tech: document.getElementById('tech-list')! };
+const lists = { games: document.getElementById('games-list')!, tech: document.getElementById('tech-list')!, classic: document.getElementById('classic-list')! };
 const previews = new Map<Element, SketchHandle>();
 for (const d of demos) {
   const list = lists[d.section];
@@ -50,7 +50,7 @@ for (const d of demos) {
   li.append(a);
   const actions = document.createElement('div');
   actions.className = 'tile-actions';
-  actions.append(tileCredits(d.credits));
+  actions.append(d.origin ? tileOrigin(d.origin) : tileCredits(d.credits));
   const like = likeButton(likeStore, d.id, d.title);
   if (like) actions.append(like);
   li.append(actions);
@@ -58,6 +58,22 @@ for (const d of demos) {
   // Finer games shrink their font so every tile is the same width.
   const size = d.screen ?? { cols: 80, rows: 45 };
   previews.set(screen, mount(screen, size.cols, size.rows, (8 * 80) / size.cols, d.setup, 240));
+}
+
+/** A classic's tile says what it rebuilds, with the original's license, and links the notes. */
+function tileOrigin(o: NonNullable<(typeof demos)[number]['origin']>): HTMLElement {
+  const el = document.createElement('p');
+  el.className = 'tile-credits';
+  const orig = document.createElement('a');
+  orig.href = o.url;
+  orig.rel = 'noopener';
+  orig.textContent = o.after;
+  const notes = document.createElement('a');
+  notes.href = `https://github.com/arnurb/Natyalipi/blob/main/docs/classic/README.md#${o.notes}`;
+  notes.textContent = 'notes';
+  el.append('after ', orig, ` (${o.license}) · `, notes);
+  el.title = `Rebuilt by Arnav and Claude from ${o.after} by ${o.by}. No code, art or text from the original is used.`;
+  return el;
 }
 
 /** The first credit line for a tile ("made by Arnav and Claude"); the full list is in the tooltip, the pause menu and under the game. */
