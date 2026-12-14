@@ -194,8 +194,12 @@ export interface MarkLayout {
   height: number;
 }
 
-/** The short lines the stylus writes, one per cycle, in turn. */
-export const LEAF_LINES = ['natya.lipi', 'rasa:bhava', 'lila~kala', 'nada|bindu'];
+/**
+ * The short lines the stylus writes, one per cycle, in turn. krida (Sanskrit,
+ * Hindi) and khela (Bengali) both mean play: the stylus writes them right
+ * after natya.lipi, so the intro shows them as the wordmark types in.
+ */
+export const LEAF_LINES = ['natya.lipi', 'krida:khela', 'rasa:bhava', 'lila~kala', 'nada|bindu'];
 
 /**
  * Size the mark so its bounding box fits at (x, y): returns the layout with
