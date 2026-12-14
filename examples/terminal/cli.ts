@@ -91,31 +91,26 @@ const quit = () => {
 if (wanted) play(find(wanted)!, quit);
 else picker(0, true);
 
-/** The game menu: a small sketch of its own, sized to fit an 80 x 24 terminal. Games on the left; classics and tech demos on the right. */
+/** The game menu: a small sketch of its own, sized to fit an 80 x 24 terminal. Three columns: games, classics, tech demos. */
 function picker(start: number, intro: boolean): void {
   const games = demos.filter((d) => d.section === 'games');
   const classics = demos.filter((d) => d.section === 'classic');
   const tech = demos.filter((d) => d.section === 'tech');
   const COL2 = 42;
   const TOP = 7;
-  // Where each entry sits: column 1 is the games, column 2 the classics, a gap, then the tech demos.
+  const COLS = [2, 28, 54];
+  const WIDTH = 26;
+  // Where each entry sits: one column each for games, classics and tech demos.
   const order: Demo[] = [];
   const spots: { x: number; y: number }[] = [];
-  const headers: { x: number; y: number; text: string }[] = [{ x: 2, y: TOP - 1, text: 'GAMES' }];
-  games.forEach((d, i) => {
-    order.push(d);
-    spots.push({ x: 2, y: TOP + i });
-  });
-  let y = TOP;
-  for (const [title, list] of [['CLASSIC TERMINAL', classics], ['TECH DEMOS', tech]] as const) {
-    if (list.length === 0) continue;
-    headers.push({ x: COL2, y: y - 1, text: title });
-    for (const d of list) {
+  const headers: { x: number; y: number; text: string }[] = [];
+  ([['GAMES', games], ['CLASSIC TERMINAL', classics], ['TECH DEMOS', tech]] as const).forEach(([title, list], c) => {
+    headers.push({ x: COLS[c]!, y: TOP - 1, text: title });
+    list.forEach((d, i) => {
       order.push(d);
-      spots.push({ x: COL2, y: y++ });
-    }
-    y += 2;
-  }
+      spots.push({ x: COLS[c]!, y: TOP + i });
+    });
+  });
   let selected = Math.min(start, order.length - 1);
   const handle = terminalSketch({ cols: 80, rows: 24, title: 'The game menu', splash: splash && intro, holdMs, colors, io }, (g: Sketch) => {
     const launch = () => {
@@ -139,11 +134,12 @@ function picker(start: number, intro: boolean): void {
     g.update = () => {
       if (g.pressed('down')) selected = (selected + 1) % order.length;
       if (g.pressed('up')) selected = (selected - 1 + order.length) % order.length;
-      if (g.pressed('right') && spots[selected]!.x === 2) selected = across(COL2);
-      if (g.pressed('left') && spots[selected]!.x === COL2) selected = across(2);
+      const col = COLS.indexOf(spots[selected]!.x);
+      if (g.pressed('right') && col < COLS.length - 1) selected = across(COLS[col + 1]!);
+      if (g.pressed('left') && col > 0) selected = across(COLS[col - 1]!);
       const p = g.pointer;
       if (p.inside && Number.isFinite(p.x)) {
-        const hit = spots.findIndex(({ x, y }) => Math.floor(p.y) === y && p.x >= x && p.x < x + 36);
+        const hit = spots.findIndex(({ x, y }) => Math.floor(p.y) === y && p.x >= x && p.x < x + WIDTH);
         if (hit >= 0 && p.pressed) {
           selected = hit;
           launch();
@@ -167,8 +163,8 @@ function picker(start: number, intro: boolean): void {
         const fits = io.cols >= s.cols && io.rows >= s.rows;
         const on = i === selected;
         const label = `${on ? '>' : ' '} ${d.title}`;
-        g.text(x, y, label.padEnd(26), on ? g.rgb(20, 20, 24) : fits ? g.color('white') : dim, on ? ink : undefined);
-        g.text(x + 27, y, `${s.cols}x${s.rows}`, fits ? dim : g.rgb(200, 90, 80));
+        g.text(x, y, label.padEnd(18), on ? g.rgb(20, 20, 24) : fits ? g.color('white') : dim, on ? ink : undefined);
+        g.text(x + 19, y, `${s.cols}x${s.rows}`, fits ? dim : g.rgb(200, 90, 80));
       });
       const d = order[selected]!;
       const lines = wrapText(d.origin ? `After ${d.origin.after}. ${d.blurb}` : d.blurb, 76);

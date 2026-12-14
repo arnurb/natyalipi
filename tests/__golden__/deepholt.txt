@@ -1,0 +1,46 @@
+hash 57cde589
+ DEEPHOLT   day 1   dwarves 7   wealth 16   raid on day 8                       
+.,,,.,,,T,:::::::::::,,,T,,T.TT,.,,,.,,T.,,,.,,T.T,,.T,,.,,T.,,,.,,,.,,,.,,,.,,T
+,.,,,.,T,.:T:::::::::.,T~~~~~~T,,.,,T~~~,.,,,T,,,.,,,.,TT.,,,T,,,.~~~~~~~~~~~~~~
+~~~,T,.,,TT,,,.,,,T~~~~~,,.T,,@,,,.@,,.,~~~~~,.,T,.TT,T,,,T,~~~~~~.,T,.,,T.,,,.,
+,,T~~~~~~~~~~~~~~~~.,,,.,,,T,,T.,,,.@TTTT,,.T~~~~~~~~~~~~~~~,,,.,,T.,,,.,,,.,,,.
+.,,,T,,,.T,,.T,T.,,,.T,,.,,,.,T@.,,,.@@,T,,,.T,,T,,,T,,,.,,,.,,,.,,,.T,,.T,,.T,T
+,T,,,.,,,.,T,.,,,T,,,.,,,.,,,.@,,.,,,.,,,.,,,.,T,.,,,.,,,TT,,T,,T.,,,.,,,T,,,.T,
+#################################.##############################################
+     .        .        .        #.#      .        .        .        .        .  
+       .        .        .   ####.#####    .        .        .        .        .
+.        .        .        . #........#    ***        .        .        .       
+  .        .        .        #........#   * ** .        .        .        .     
+    . **     .        .      #........# .  **    .        .        . **     .   
+      .**      .        .    #........#   .        .        .       ***       . 
+      ***        .        .  ##########     .        .        .    **  .        
+ .     *  .        .       **        .        .        .        .   *    .      
+   .        .        .    *   .        .        .        .        .        *    
+     .        .        .   **   .        .        .        .        .    **  .  
+       .        .        .**      .        .        .     *  .        .   *    .
+.        .        .      **.        .        .        .  ***   .        .  *    
+  .        .        .        .        .        .        *        .        . *   
+    .        .        .        .        .        .      * .        .        .   
+      .        .        .        .        .        .     ***.        .        . 
+        .        .      DD. EEE EEE.PPP H H .O  L   TTT    *  .        .        
+ .        .        .    D D E   E   P.P*H H O O L    T .        .        .      
+   .        .        .  D D EE. EE  PPP.HHH O O L    T   .        .        .    
+     .        .**      .D D E***E   P   H.H O O L .  T     .        .        .  
+       .       *** *    DD  EEE*EEE P   H H. O  LLL .T       .        .        .
+.        .    **  *        .  **   *.*       .        .        .        .       
+  .        .  *     .        .*     * .        .        .        .        .     
+    .        .        .      [Enter]  found a hold        .        .        .   
+      .        .        .        .        .        .        .        .        . 
+        .    mark the rock, place workshops, keep seven dwarves fed    .        
+--------------------------------------------------------------------------------
+ food 30      drink 30     crop 4       log 6        stone 0      ore 0         
+ block 0      bar 0        bed 0        barrel 2     craft 0                    
+ Brakka  chop              Ulma    chop              Dorrin  chop               
+ Kestil  chop              Morga   chop              Tobun   chop               
+ Silvet  chop                                                                   
+                                                                                
+ Seven dwarves and a wagon reach the hill. Strike the earth.                    
+                                                                                
+                                                                                
+                                                                                
+ arrows cursor  D dig  C chop  F farm  B build  Enter shop orders  Space pause  

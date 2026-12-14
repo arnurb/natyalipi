@@ -1,0 +1,46 @@
+hash f483cd8e
+ ASHFALL   day 1  09:25  day   kills 0                                          
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                  '  ,  ...                     
+                                     ,.... , ,',,  ' ,  ..                      
+                           A   SS H H'FFF. A,TL',TL,T,  .                       
+                          A A S,,'H H,F...ATA,L,',L,,'#.                        
+                          AAA  S,,HHHTFF..AAA,L,,'L,,,#"# +        ,            
+                          A A T S,H'H,F...A,A'L,,,L,,,,',,,,',,,,',,,           
+                          A A,SS,,H,H,F...A,ATLLLTLLLZ,,',,,,',,,,',,           
+                            ,,,,',,,,'....',,,,',,,,',@,,',,,,'T                
+                                  T,,,....,'T,,,',,,,',,,,T                     
+                           [Space] or [Enter]  start  TT ,,',,,,'               
+                          ............................... .....   .             
+           scavenge, craft, barricade, and live through three nights            
+                          ........................................              
+                          ,   T,,',, T....,',TT,',T,,',T,,',,,,'                
+                             ',,,,'  ,....,,'T,,,',T,,'  ,,',,,                 
+                            ,,',,,   T....,,,',,,,',,,##                        
+                                      ....,T,,',,,,',,                          
+                                     '....T  T,'                                
+                                     ,....                                      
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+--------------------------------------------------------------------------------
+ head 18  torso 30  left arm 20  right arm 18  left leg 20  right leg 20        
+ hunger 24   thirst 25   wielding fists                                         
+ bottle of water, stick                                                         
+ Day 1, 08:00. The radio said: hold out three nights, evac at dawn on the fourt 
+ You snap a straight branch off the tree. (stick)                               
+ You swing at the shambler and miss.                                            
+ The shambler hits your right arm (2).                                          
+                                                                                
+                                                                                
+ move/bump: search, fight  E eat  Q drink  A bandage  C craft  W wield  T torch 

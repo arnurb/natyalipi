@@ -1,6 +1,9 @@
 import { gameCredits } from '../credits';
 import type { Demo } from '../index';
+import { ashfall } from './ashfall';
 import { craterline } from './craterline';
+import { deepholt } from './deepholt';
+import { farhaul } from './farhaul';
 import { gatecrawl } from './gatecrawl';
 import { lightwake } from './lightwake';
 import { saltmark } from './saltmark';
@@ -36,5 +39,23 @@ export const CLASSICS: Demo[] = [
     credits: gameCredits({ role: 'Reconstructed from', names: ['Frotz'] }),
     blurb: 'Text adventure in a classic interpreter screen: status line, > prompt, [MORE], undo, save and restore. The Saltmark light is dark, the tide is in, and a ship is ringing for it.',
     origin: { after: 'Frotz', by: 'Stefan Jokisch (1995), David Griffith and others', license: 'GPL-2.0-or-later', url: 'https://gitlab.com/DavidGriffith/frotz', notes: 'saltmark' },
+  },
+  {
+    id: 'ashfall', section: 'classic', title: 'Ashfall', setup: ashfall,
+    credits: gameCredits({ role: 'Reconstructed from', names: ['Cataclysm: Dark Days Ahead'] }),
+    blurb: 'Survival roguelike slice: one small town after the end. Search cupboards and fridges, craft spears, bandages, torches and barricades, keep hunger and thirst down, and live through three nights of the dead.',
+    origin: { after: 'Cataclysm: Dark Days Ahead', by: 'Whales (2010), then the CleverRaven community', license: 'CC BY-SA 3.0', url: 'https://cataclysmdda.org/', notes: 'ashfall' },
+  },
+  {
+    id: 'farhaul', section: 'classic', title: 'Farhaul', setup: farhaul,
+    credits: gameCredits({ role: 'Reconstructed from', names: ['Ascii Sector'] }),
+    blurb: 'Space trading and dogfights: jump between 24 sectors, buy low and sell high at farms, mines and labs, take contracts, refit the ship, and shoot it out with pirates in real time. Pay off the 20,000 credit loan.',
+    origin: { after: 'Ascii Sector', by: 'Christian Knudsen (2007 on)', license: 'Freeware, closed source', url: 'https://www.asciisector.net/', notes: 'farhaul' },
+  },
+  {
+    id: 'deepholt', section: 'classic', title: 'Deepholt', setup: deepholt,
+    credits: gameCredits({ role: 'Reconstructed from', names: ['Dwarf Fortress'] }),
+    blurb: 'Colony sim under a hill: mark rock to dig, trees to fell and fields to farm, place workshops and queue orders, and seven dwarves take the jobs themselves. Keep them fed and watered, and be ready for the raid on day 8.',
+    origin: { after: 'Dwarf Fortress', by: 'Tarn and Zach Adams, Bay 12 Games (2006 on)', license: 'Proprietary, free of charge (classic version)', url: 'http://www.bay12games.com/dwarves/', notes: 'deepholt' },
   },
 ];

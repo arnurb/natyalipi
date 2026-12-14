@@ -1,0 +1,46 @@
+hash cf4c158f
+ FARHAUL   Harrow (port)                                        1500 / 20000 cr 
+!                                           .                                   
+!                                                                               
+                                                                                
+                                          |                                     
+                                                                                
+                                                                                
+                                                                                
+                          FFF  A  RR  H H. A  U U L                             
+                          F   A A R R H H A A U U L                             
+                          FF  AAA RR  HHH AAA U U L                             
+                          F   A A R R H H A A U U L                             
+                          F   A A R R H H A A UUU LLL                           
+                                                                                
+                                                                                
+                                [Enter]  launch                                 
+                                     /                                          
+      trade, take contracts, fight pirates, pay off the 20,000 credit loan      
+                                       *.                                       
+                               +                                                
+                                        ^                                       
+                                                                         +      
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                            +                                                   
+                                                                                
+                                                                      +         
+                                                                                
+                                                                                
+  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  
+                                                                                
+                                                                                
+                                                                                
+                                                     .                          
+                                                                                
+                                                                                
+                                                                                
+--------------------------------------------------------------------------------
+ hull [||||||||||] shield [||||||||||] fuel 8  laser 1  hold 0/20               
+ The yard lent you this hauler for 20,000 credits. Pay it off.                  
+                                                                                
+                                                                                
+ Left/Right turn  Up thrust  Down brake  Space fire  D dock  M map              
