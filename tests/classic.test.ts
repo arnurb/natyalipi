@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { headless } from '../src';
 import { demos } from '../examples/sketches';
 import { CLASSICS } from '../examples/sketches/classic';
+import * as Ash from '../examples/sketches/classic/ashfall';
+import * as Holt from '../examples/sketches/classic/deepholt';
+import * as Haul from '../examples/sketches/classic/farhaul';
 import { COURSE, GROUND, LEG, autopilot, newCraterline, stepCraterline } from '../examples/sketches/classic/craterline';
 import { ARENA, blocked, newLightwake, steer, stepLightwake } from '../examples/sketches/classic/lightwake';
 import { FLOORS, KINDS, MAP_W, act, botAct, chooseTrait, lineCells, newGatecrawl, tileAt, visibleMonsters } from '../examples/sketches/classic/gatecrawl';
@@ -155,5 +158,93 @@ describe('Gatecrawl', () => {
     act(s, { type: 'fire', target: m });
     expect(s.turns).toBe(turns);
     expect(visibleMonsters(s).length).toBeGreaterThanOrEqual(0);
+  });
+});
+
+
+describe('Ashfall', () => {
+  it('time passes per turn and needs rise with it', () => {
+    const s = Ash.newAshfall('play');
+    const h = s.hunger;
+    const t = s.thirst;
+    for (let i = 0; i < 60; i++) Ash.act(s, { type: 'wait' });
+    expect(Ash.clock(s)).toBeGreaterThanOrEqual(8 * 60 + 60 * Ash.TURN_MINUTES);
+    expect(s.hunger).toBeGreaterThan(h);
+    expect(s.thirst).toBeGreaterThan(t);
+  });
+
+  it('the bot scavenges and lives into the second day', () => {
+    const s = Ash.newAshfall('attract');
+    for (let i = 0; i < 2000 && s.phase !== 'dead' && s.phase !== 'won'; i++) Ash.act(s, Ash.botAct(s));
+    expect(s.searched.size).toBeGreaterThan(3);
+    expect(Ash.day(s)).toBeGreaterThanOrEqual(2);
+  });
+
+  it('recipes need their parts', () => {
+    const s = Ash.newAshfall('play');
+    const bandage = Ash.RECIPES.find((r) => r.makes === 'bandage')!;
+    for (const item of s.inv.items) s.inv.set(item, 0);
+    expect(Ash.canCraft(s, bandage)).toBe(false);
+    for (const [k, n] of Object.entries(bandage.needs)) s.inv.add(k as Ash.Item, n!);
+    if (bandage.tool) s.inv.add(bandage.tool, 1);
+    expect(Ash.canCraft(s, bandage)).toBe(true);
+  });
+});
+
+describe('Farhaul', () => {
+  it('trading moves credits and cargo, and jumps cost fuel', () => {
+    const s = Haul.newFarhaul('play');
+    const c0 = s.credits;
+    const at = s.sectors.findIndex((x) => x.station);
+    s.at = at;
+    expect(Haul.buy(s, 'food', 2)).toBe(true);
+    expect(s.credits).toBeLessThan(c0);
+    expect(s.cargo.food).toBe(2);
+    expect(Haul.sell(s, 'food', 2)).toBe(true);
+    expect(s.cargo.food).toBe(0);
+    const fuel = s.fuel;
+    expect(Haul.jump(s, Haul.neighbors(s.at)[0]!)).toBe(true);
+    expect(s.fuel).toBe(fuel - 1);
+    expect(Haul.jump(s, s.at)).toBe(false);
+  });
+
+  it('the autopilot shoots down pirates', () => {
+    const s = Haul.newFarhaul('attract');
+    for (let i = 0; i < 60 * 60; i++) Haul.stepSpace(s, Haul.autopilot(s), DT);
+    expect(s.kills).toBeGreaterThan(0);
+    expect(s.over).toBeUndefined();
+  });
+});
+
+describe('Deepholt', () => {
+  it('dwarves dig marked rock and bring back stone', () => {
+    const s = Holt.newDeepholt('play');
+    expect(Holt.mark(s, 'dig', 38, 9, 42, 10)).toBe(10);
+    for (let i = 0; i < 1200 && s.marked.size; i++) Holt.step(s);
+    expect(s.marked.size).toBe(0);
+    expect(Holt.tileAt(s, 40, 9)).toBe('.');
+  });
+
+  it('workshops cost materials and fill their orders', () => {
+    const s = Holt.newDeepholt('play');
+    s.stock.set('stone', 0);
+    expect(Holt.build(s, 'mason', 31, 9)).toMatch(/needs/);
+    s.stock.set('stone', 5);
+    expect(Holt.build(s, 'mason', 31, 9)).toBeUndefined();
+    expect(Holt.build(s, 'carpenter', 32, 10)).toMatch(/clear floor/);
+    Holt.order(s, s.shops[0]!, 0);
+    for (let i = 0; i < 600 && !s.stock.has('block'); i++) Holt.step(s);
+    expect(s.stock.count('block')).toBe(2);
+  });
+
+  it('the overseer keeps a hold alive through the raid', () => {
+    const s = Holt.newDeepholt('attract');
+    for (let i = 0; i < Holt.DAY * 9; i++) {
+      Holt.autoplay(s);
+      Holt.step(s);
+    }
+    expect(s.raided).toBe(true);
+    expect(s.over).toBe(false);
+    expect(Holt.wealth(s)).toBeGreaterThan(300);
   });
 });

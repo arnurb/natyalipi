@@ -4,8 +4,8 @@ The Classic Terminal Games section rebuilds command-line games in Natyalipi.
 The list comes from Bryan Lunduke's article
 [The best command-line only video games](https://lunduke.locals.com/post/5338589/the-best-command-line-only-video-games),
 which picks seven: AsciiPatrol, Cataclysm: Dark Days Ahead, SSHTron, DRL,
-Ascii Sector, Dwarf Fortress and the Frotz interpreter. This first batch
-covers four of them. The other three are planned below.
+Ascii Sector, Dwarf Fortress and the Frotz interpreter. All seven are here:
+the first batch rebuilt four, the second batch the last three.
 
 ## Method: rational reconstruction
 
@@ -36,6 +36,9 @@ the rest of Natyalipi.
 | Lightwake | [SSHTron](https://github.com/zachlatta/sshtron) | Zach Latta | MIT |
 | Gatecrawl | [DRL](https://drl.chaosforge.org/) (DoomRL) | Kornel Kisielewicz, ChaosForge | GPL-2.0-or-later code, CC BY-SA 4.0 art |
 | Saltmark | [Frotz](https://gitlab.com/DavidGriffith/frotz) | Stefan Jokisch (1995), David Griffith and others | GPL-2.0-or-later |
+| Ashfall | [Cataclysm: Dark Days Ahead](https://cataclysmdda.org/) | Whales (2010), then the CleverRaven community | CC BY-SA 3.0 |
+| Farhaul | [Ascii Sector](https://www.asciisector.net/) | Christian Knudsen (2007 on) | Freeware, closed source |
+| Deepholt | [Dwarf Fortress](http://www.bay12games.com/dwarves/) | Tarn and Zach Adams, Bay 12 Games (2006 on) | Proprietary; the classic version is free of charge |
 
 ---
 
@@ -209,13 +212,132 @@ original story to play in it.
 
 ---
 
-## Next batch
+<a id="ashfall"></a>
+## Ashfall (after Cataclysm: Dark Days Ahead)
 
-| Original | Plan | Notes |
-| --- | --- | --- |
-| Cataclysm: Dark Days Ahead (CC BY-SA 3.0) | A small survival roguelike: hunger, thirst, crafting from parts, a zombie town | Huge original. Reconstruct a slice (one town, one season). |
-| Ascii Sector (license not checked yet) | Space trading and dogfights: a sector map, ports with prices, top-down combat | The article compares it to Elite and TradeWars 2002. |
-| Dwarf Fortress (proprietary, free of charge) | A tiny colony sim: dig, stockpile, jobs, a z-level or two | Reconstruct the job system and digging, not the world simulation. |
+`examples/sketches/classic/ashfall.ts`
 
-Also open: networked Lightwake over `src/net`, mines and the second course in
-Craterline, and a second Saltmark-sized story to test the fiction kit.
+**The original.** Cataclysm: DDA is an open-ended survival roguelike in a
+world after a zombie apocalypse, with a vast item and crafting system, body
+part injuries, needs, vehicles and seasons. Its content is CC BY-SA 3.0.
+
+**What we reconstructed is a slice.** The original is far too large to
+rebuild whole, so Ashfall keeps the core loop in one small town over three
+nights: scavenge, craft, fortify, survive.
+
+**Reconstructed**
+- Turn-based movement on a grid, with time passing per turn (five minutes),
+  a clock, day and night, and a shorter view radius at night.
+- Hunger and thirst that rise with time and hurt when ignored.
+- Injuries land on a body part (head, torso, arms, legs). A broken arm weakens
+  melee; a broken leg slows walking. Bandages heal a part.
+- Searching furniture (cupboards, fridges, dressers, toolboxes, beds) for food,
+  water and parts. Each piece of furniture is searched once.
+- Crafting from parts with a recipe list: bandage from rags, torch from a
+  stick and a rag, spear, nail board, barricade from planks and nails.
+- Zombies that wander, smell or see you, and bash through doors and windows.
+  Barricades make doors and windows tougher. More come at dusk.
+- Melee with wielded weapons; bumping attacks.
+
+**Inferred**
+- Every number: the turn length, need rates, zombie hit points, the 55%
+  zombie hit chance, barricade strength and how many arrive each dusk. We
+  tuned them so a careful player lives through three nights and a careless
+  one does not.
+- Three zombie kinds (shambler, runner, brute from day 2) stand in for the
+  original's long list.
+
+**Changed**
+- A fixed goal: survive until the morning of day 4. The original has no win.
+- One town, one season, no vehicles, no skills, no mutations, no z-levels.
+- Bumping a tree gives a stick, so a torch is always reachable.
+- All item names, furniture and town layout are new.
+
+---
+
+<a id="farhaul"></a>
+## Farhaul (after Ascii Sector)
+
+`examples/sketches/classic/farhaul.ts`
+
+**The original.** Ascii Sector is a space trading and combat game in ASCII,
+in the line of Elite, Privateer and TradeWars 2002. You fly between sectors,
+trade, take missions and fight in real time; it also has turn-based combat on
+foot. It is freeware and closed source.
+
+**Reconstructed**
+- A map of sectors joined by jump routes; each jump costs fuel.
+- Stations of different kinds (farm, mine, factory, lab, port) whose prices
+  lean on what they make and what they need, so a trade loop exists between
+  them.
+- Docking screens with a market, ship upgrades (lasers, shields, hull, hold,
+  fuel tank) and delivery contracts.
+- Real-time, top-down space combat with inertia, eight headings, lasers and
+  shields that recharge. Pirates attack; destroyed ships drop cargo pods to
+  scoop.
+
+**Inferred**
+- Price formulas, the drift of prices after a sale, pirate odds per sector,
+  upgrade costs and every combat number.
+- Eight headings with turn repeat when a key is held, since a terminal
+  cannot steer smoothly. A row counts as two columns so speed looks the same
+  in every direction.
+
+**Changed**
+- A goal: pay off the 20,000 credit loan on the ship.
+- No ground combat or characters on foot, no factions or story, no
+  persistent galaxy. Sector and station names are new.
+- An attract-mode autopilot trades and fights for the landing tile.
+
+---
+
+<a id="deepholt"></a>
+## Deepholt (after Dwarf Fortress)
+
+`examples/sketches/classic/deepholt.ts`
+
+**The original.** Dwarf Fortress is a colony simulation in a generated world.
+You never steer a dwarf: you designate digging, build workshops and set up
+stockpiles and orders, and the dwarves take the work themselves, with their
+own needs and moods. The classic version is free of charge; the source is not
+public.
+
+**What we reconstructed is the job system and digging,** not the world
+simulation, history or personalities.
+
+**Reconstructed**
+- Indirect control. Mark rectangles to dig, fell trees or till as farm plots;
+  dwarves pick the nearest open job, path there and do it.
+- Digging rock yields stone (sometimes) and ore veins always yield ore.
+- Workshops placed on open floor, each with its own orders queue: carpenter
+  (beds, barrels), mason (blocks, stone crafts), smelter (ore and fuel to
+  bars), still (crops to drink).
+- Needs: dwarves stop work to eat and drink from the stocks, and drink from
+  the stream when the drink runs out. They die of hunger or thirst if both run
+  dry.
+- Farms: plant from seed stock, wait, harvest food and seed.
+- Wealth from made goods brings migrants, and draws a raid.
+- Real time with pause.
+
+**Inferred**
+- All numbers: job times, growth time, need rates, the raid's size and the
+  wealth values. Workshops are 3x3 like the original's, which we believe is
+  right but chose the costs ourselves.
+- A breadth-first path search per job, limited in range, stands in for the
+  original's pathing.
+
+**Changed**
+- One map level instead of z-levels; the hill is the top six rows and the
+  rock is below.
+- No stockpile zones: goods go straight into one shared stock.
+- No moods, skills, nobles, military squads or world history. In a raid every
+  dwarf drops their job and fights; bars in the stock count as forged picks.
+- Dwarf names are new and drawn from a small fixed list.
+
+---
+
+## Still open
+
+Networked Lightwake over `src/net`, mines and the second course in
+Craterline, a second Saltmark-sized story to test the fiction kit, ground
+combat in Farhaul, and z-levels in Deepholt.
