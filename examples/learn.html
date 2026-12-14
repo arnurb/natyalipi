@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <title>Learn · Natyalipi</title>
+    <meta name="description" content="Learn to make games with Natyalipi: ten minute interactive tutorials, and short video ideas that pair game design textbook exercises with playable games." />
+    <link rel="stylesheet" href="../style.css" />
+  </head>
+  <body class="learn-page">
+    <header><a href="../">Natyalipi</a> <span>/ learn</span></header>
+    <main>
+      <section class="learn-intro">
+        <pre class="learn-title" aria-hidden="true"></pre>
+        <h1 class="visually-hidden">Learn Natyalipi</h1>
+        <p>
+          Short, hands-on tutorials that teach you to make games with the engine. Each one is about ten minutes: read a few lines,
+          change the code, and the stage beside it changes as you type. A goal box tells you when each step works.
+        </p>
+        <p class="muted">
+          No install and no account: everything runs in this browser tab. Some JavaScript helps; if you can change a number and a word,
+          you can start with the first one.
+        </p>
+      </section>
+      <section id="tutorials" aria-labelledby="tutorials-title">
+        <h2 id="tutorials-title" class="section">-- tutorials --</h2>
+        <ol id="tutorial-list" class="lesson-cards"></ol>
+      </section>
+      <section id="teach" class="teach" aria-labelledby="teach-title">
+        <h2 id="teach-title" class="section">-- in a classroom --</h2>
+        <ul>
+          <li><strong>One tutorial is one class period</strong> of about ten minutes of making, which leaves time to talk about it. They work in any order; the suggested path is the numbering.</li>
+          <li><strong>Progress stays in the browser.</strong> Nothing is uploaded. On shared machines, students keep their code by copying it out of the editor.</li>
+          <li><strong>From tutorial to project:</strong> the last tutorial shows how to turn the code into a real game file, and how to submit it to the <a href="./community.html">community gallery</a>.</li>
+          <li><strong>Every game on the site is open source</strong> (MIT). Reading a finished game after a tutorial is a good second step: <a href="https://github.com/arnurb/Natyalipi/tree/main/examples/sketches">examples/sketches</a>.</li>
+        </ul>
+      </section>
+      <section id="shorts" aria-labelledby="shorts-title">
+        <h2 id="shorts-title" class="section">-- short video ideas --</h2>
+        <p class="section-note">
+          a series for Reels and Shorts: one game design textbook exercise, acted out with one game made in Natyalipi, under a minute &middot;
+          <a href="https://github.com/arnurb/Natyalipi/blob/main/docs/education/SHORTS.md">format and full notes</a>
+        </p>
+        <ol id="shorts-list" class="short-cards"></ol>
+      </section>
+    </main>
+<footer class="site-footer">
+      <p class="footer-name"><strong>Natyalipi</strong> &middot; <em>natya</em> (drama, play) + <em>lipi</em> (script): the script of play</p>
+      <p>
+        &copy; 2026 Arnav Jhala &middot; released under the
+        <a href="https://github.com/arnurb/Natyalipi/blob/main/LICENSE">MIT License</a>
+        &middot; <a href="https://github.com/arnurb/Natyalipi">source</a>
+        &middot; <a href="http://linkedin.com/in/arnav" rel="noopener">LinkedIn</a>
+        &middot; <a href="https://arnavlab.github.io" rel="noopener">arnavlab.github.io</a>
+      </p>
+      <p class="privacy-note">
+        Privacy: no cookies and no ads. Visits and plays are counted anonymously; a like stores a random id in your browser only to stop double likes.
+        <a href="https://github.com/arnurb/Natyalipi/blob/main/docs/ANALYTICS.md#privacy">details</a>
+      </p>
+    </footer>
+    <script type="module" src="./learn/learn.ts"></script>
+  </body>
+</html>
