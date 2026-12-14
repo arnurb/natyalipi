@@ -394,6 +394,7 @@ The favicon and touch icons in `public/` are engine renders of `drawIcon`:
 | `kits/platformer` | `TileMap` (solid, one-way, hazard and ramp tiles from text), `moveBody` (no tunnelling, ramps, step-up), `PlatformerController` (coyote time, jump buffering, variable jump), `FollowCamera`, `MovingPlatform`, `Patroller`, `Checkpoints` |
 | `kits/raycast` | `Raycaster`: first-person glyph-shaded walls, fading floor and ceiling, ASCII-art billboard sprites that shrink with distance |
 | `kits/story` | Visual novels and comic-panel stories: `parseStory` reads a small script format, `StoryRunner` steps through lines, choices and variables (with rewind and a backlog), `StoryView` draws comic pages of panels with captions over a dialogue box with ASCII portraits, a typewriter and a choice menu |
+| `kits/fiction` | Parser interactive fiction, the classic interpreter way: `FictionWorld` (rooms, things, containers, doors and keys, dark rooms and light, a verb grammar with synonyms, "it", "all", chained commands, "Which do you mean...?", undo, save, restore, score and moves) runs a `FictionStory` of plain data and hooks; `FictionScreen` draws the inverted status line, a wrapped transcript that pauses at [MORE], and a `>` prompt with history |
 
 A story script is plain text. Knots are sections; lines inside them are
 dialogue, narration, panels, choices and variables:

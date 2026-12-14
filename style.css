@@ -228,3 +228,4 @@ button.tool-button { font: inherit; font-size: 13px; cursor: pointer; }
 .learn-strip a:hover { border-color: var(--accent); }
 .learn-strip strong { color: var(--accent); }
 .learn-strip span { color: var(--muted); }
+.landing .demos .tile-credits a { display: inline; padding: 0; color: inherit; font-weight: 400; text-decoration: underline dotted; }
