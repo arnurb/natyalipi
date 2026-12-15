@@ -405,6 +405,39 @@ g.update = (dt) => {
 g.draw = () => drawFluid(g.buffer, fluid);
 ```
 
+
+**Liquid** puts water with a free surface on the same grid: particles that
+fall, pool, slosh and pour (FLIP, Zhu and Bridson 2005). Each step hands the
+particle velocities to the grid faces, adds gravity, marks cells without
+particles as air (pressure 0), runs the Fluid pressure solve so the liquid
+stays incompressible under its surface, and gives the particles the change
+back. Particles then move, stay out of solids and push apart so the liquid
+keeps its volume. Each particle carries a tag (0..255), so two liquids can be
+poured and counted apart. Brimswing is built on it.
+
+| API | What |
+| --- | --- |
+| `new Liquid({ width, height, ... })` | Options: `gravity` (cells per second², default 60), `flip` (0 calm PIC .. 1 lively FLIP, default 0.94), `perCell` (particles in a full cell, default 3), `capacity`, `iterations`, `edges` |
+| `grid` | The Fluid underneath: `grid.setSolid(...)` for walls and moving paddles, `grid.cellVelocity(x, y)` to read the flow |
+| `add(x, y, u, v, tag)`, `remove(i)`, `eject(i, vx, vy)` | Pour a particle in (false if full or in a solid), take one out, push one out of a solid (a paddle that moves into the water lifts it) |
+| `count`, `x`, `y`, `u`, `v`, `tag` | Live particles, as typed arrays |
+| `step(dt)` | Advance (in substeps short enough for fast water). Returns the particles that left through open edges, with their side and tag: drains and spills |
+| `particlesIn(x, y)`, `fill(x, y)`, `meanTag(x, y)`, `countTag(tag)` | Read it for drawing: how full a cell is and what it holds |
+| `Fluid.solvePressure()`, `FluidCell` | The pressure solve on its own, and the cell kinds (`fluid`, `solid`, `open`), for solvers built on the grid |
+
+About 3 particles a cell look right in glyphs. A 72 x 40 grid with 1000
+particles steps in about 2 ms. Like Fluid, it uses only plain arithmetic in
+a fixed order, so a level's solution replays bit for bit.
+
+```ts
+const liquid = new Liquid({ width: 72, height: 40, edges: { bottom: 'open' } });
+for (let x = 0; x < 72; x++) if (x < 30 || x > 33) liquid.grid.setSolid(x, 39); // a floor with a drain
+g.update = (dt) => {
+  liquid.add(2, 4 + Math.random() * 2, 15, 0); // a spout
+  for (const e of liquid.step(dt)) caught += 1; // what fell through the drain
+};
+```
+
 ### flock (layer 4)
 
 Boids (Reynolds 1987): each boid steers by separation, alignment and

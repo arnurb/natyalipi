@@ -47,9 +47,12 @@ export interface FluidOptions {
   edges?: Partial<Record<FluidSide, FluidEdge>>;
 }
 
-const FLUID = 0;
-const SOLID = 1;
-const OPEN = 2;
+/** Values of Fluid.kind: a fluid cell, a solid, or open (pressure 0: an open edge, or air above a Liquid). */
+export const FluidCell = { fluid: 0, solid: 1, open: 2 } as const;
+
+const FLUID = FluidCell.fluid;
+const SOLID = FluidCell.solid;
+const OPEN = FluidCell.open;
 /** Dye per channel never goes above this, so a jet left running stays finite. */
 const MAX_DYE = 8;
 
@@ -628,6 +631,17 @@ export class Fluid {
         if (i <= this.width && this.vFree(k)) v[k] = v[k]! - (p[k]! - p[k - S]!);
       }
     }
+  }
+
+  /**
+   * One pressure solve on the faces as they are: zero the faces at solids,
+   * then make every fluid cell divergence free. Cells of kind 2 (open) hold
+   * pressure 0, so a solver built on this grid (Liquid) can mark empty cells
+   * open to get a free surface.
+   */
+  solvePressure(): void {
+    this.fixFaces();
+    this.project();
   }
 
   /** Fill curlField from the current velocity. */
