@@ -37,7 +37,7 @@ function mount(
 const header = mount(document.getElementById('banner')!, BANNER_COLS, BANNER_ROWS, 16, lipiBanner, 100, hex('#0b0d10'));
 
 // Tiles: each game runs its own attract mode as a live thumbnail, in its section.
-const lists = { games: document.getElementById('games-list')!, tech: document.getElementById('tech-list')!, classic: document.getElementById('classic-list')!, calculator: document.getElementById('calculator-list')! };
+const lists = { games: document.getElementById('games-list')!, atari: document.getElementById('atari-list')!, tech: document.getElementById('tech-list')!, classic: document.getElementById('classic-list')!, calculator: document.getElementById('calculator-list')! };
 const previews = new Map<Element, SketchHandle>();
 for (const d of demos) {
   const list = lists[d.section];

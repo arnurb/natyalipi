@@ -42,7 +42,7 @@ if (flag('help') || flag('h') || args.includes('-h')) {
   process.exit(0);
 }
 if (flag('list')) {
-  for (const d of demos) console.log(`${d.id.padEnd(16)} ${{ games: 'game   ', tech: 'tech   ', classic: 'classic', calculator: 'calc   ' }[d.section]}  ${size(d).cols}x${size(d).rows}  ${d.title}`);
+  for (const d of demos) console.log(`${d.id.padEnd(16)} ${{ games: 'game   ', tech: 'tech   ', atari: 'atari  ', classic: 'classic', calculator: 'calc   ' }[d.section]}  ${size(d).cols}x${size(d).rows}  ${d.title}`);
   process.exit(0);
 }
 
@@ -91,11 +91,12 @@ const quit = () => {
 if (wanted) play(find(wanted)!, quit);
 else picker(0, true);
 
-/** The game menu: a small sketch of its own, sized to fit an 80 x 24 terminal. Three columns: games, classics (with calculator BASIC under them), tech demos. */
+/** The game menu: a small sketch of its own, sized to fit an 80 x 24 terminal. Three columns: games, classics (with calculator BASIC under them), tech demos (with the Atari era under them). */
 function picker(start: number, intro: boolean): void {
   const games = demos.filter((d) => d.section === 'games');
   const classics = demos.filter((d) => d.section === 'classic');
   const tech = demos.filter((d) => d.section === 'tech');
+  const atari = demos.filter((d) => d.section === 'atari');
   const COL2 = 42;
   const TOP = 7;
   const COLS = [2, 28, 54];
@@ -106,7 +107,7 @@ function picker(start: number, intro: boolean): void {
   const headers: { x: number; y: number; text: string }[] = [];
   // Calculator BASIC games sit under the classics, in the same column.
   const calcs = demos.filter((d) => d.section === 'calculator');
-  ([['GAMES', games, 0, TOP], ['CLASSIC TERMINAL', classics, 1, TOP], ['CALCULATOR BASIC', calcs, 1, TOP + classics.length + 2], ['TECH DEMOS', tech, 2, TOP]] as const).forEach(([title, list, c, top]) => {
+  ([['GAMES', games, 0, TOP], ['CLASSIC TERMINAL', classics, 1, TOP], ['CALCULATOR BASIC', calcs, 1, TOP + classics.length + 2], ['TECH DEMOS', tech, 2, TOP], ['ATARI ERA', atari, 2, TOP + tech.length + 2]] as const).forEach(([title, list, c, top]) => {
     headers.push({ x: COLS[c]!, y: top - 1, text: title });
     list.forEach((d, i) => {
       order.push(d);
