@@ -29,6 +29,8 @@ export interface SketchOptions {
   /** Browser only (a terminal uses its own font). */
   fontSize?: number;
   fontFamily?: string;
+  /** Browser only. Font tried first for wide script clusters such as Devanagari aksharas (see Canvas2DOptions). */
+  scriptFontFamily?: string;
   clearColor?: Color;
   /**
    * Browser only. Listen for keys and play sound. Default true. Turn it off for
@@ -272,6 +274,7 @@ export function sketch(options: SketchOptions, setup: SketchSetup, parent?: HTML
   const renderer = new Canvas2DRenderer(g.buffer, canvas, {
     fontSize: options.fontSize,
     fontFamily: options.fontFamily,
+    scriptFontFamily: options.scriptFontFamily,
     clearColor: options.clearColor,
   });
   const interactive = options.interactive ?? true;

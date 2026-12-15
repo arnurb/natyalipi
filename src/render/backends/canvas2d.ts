@@ -2,6 +2,7 @@ import { pixelRatio } from '../../platform/canvas';
 import { CellBuffer } from '../cell-buffer';
 import type { Renderer } from '../renderer';
 import { type Color, alpha, named, toCss } from '../../core/color';
+import { widePart } from '../akshara';
 
 export interface Canvas2DOptions {
   /** CSS font family; must be monospace. */
@@ -10,6 +11,11 @@ export interface Canvas2DOptions {
   fontSize?: number;
   /** Background for cells whose bg alpha is 0. */
   clearColor?: Color;
+  /**
+   * CSS font family tried first for wide script clusters (Devanagari aksharas,
+   * see akshara.ts), e.g. '"Noto Sans Devanagari"'. Load it before the first present.
+   */
+  scriptFontFamily?: string;
 }
 
 /**
@@ -36,6 +42,8 @@ export class Canvas2DRenderer implements Renderer {
   private readonly font: string;
   private readonly clearColor: Color;
   private readonly baseline: number;
+  private readonly scriptFont: string;
+  private readonly scriptBaseline: number;
   private forceFull = true;
   /** Cells redrawn on the last present, for the profiler overlay. */
   lastDirtyCount = 0;
@@ -63,6 +71,10 @@ export class Canvas2DRenderer implements Renderer {
     this.deviceHeight = Math.max(1, Math.round(this.cellHeight * dpr));
     this.font = `${size * (this.deviceHeight / this.cellHeight)}px ${family}`;
     this.baseline = Math.round(this.deviceHeight * 0.8);
+    // Aksharas carry vowel signs above and below the headline, so they are drawn a little smaller than Latin.
+    const scriptPx = Math.round(this.deviceHeight * 0.86);
+    this.scriptBaseline = Math.round(this.deviceHeight * 0.75);
+    this.scriptFont = `${scriptPx}px ${options.scriptFontFamily ? `${options.scriptFontFamily}, ` : ''}${family}`;
     canvas.width = buffer.cols * this.deviceWidth;
     canvas.height = buffer.rows * this.deviceHeight;
     canvas.style.width = `${canvas.width / dpr}px`;
@@ -118,6 +130,7 @@ export class Canvas2DRenderer implements Renderer {
         ctx.fillStyle = toCss(fg);
         lastFill = fg;
         if (drawBlock(ctx, glyph, x, y, cw, ch)) continue;
+        if (glyph >= 0xf0000 && this.drawWide(glyph, x, y)) continue;
         if (!this.overflows(glyph)) ctx.fillText(String.fromCodePoint(glyph), x, y + this.baseline);
         else {
           ctx.save();
@@ -132,6 +145,43 @@ export class Canvas2DRenderer implements Renderer {
     previous.copyFrom(buffer);
     this.forceFull = false;
     this.lastDirtyCount = dirty;
+  }
+
+  /** Width and ink of each wide cluster in the script font, measured once. */
+  private readonly wideMetrics = new Map<string, { width: number }>();
+
+  /**
+   * One half of a wide cluster: the whole cluster drawn across its two
+   * cells, scaled to their width, and clipped to this half's cell so
+   * either half redraws alone.
+   */
+  private drawWide(glyph: number, x: number, y: number): boolean {
+    const part = widePart(glyph);
+    if (!part) return false;
+    const { ctx, deviceWidth: cw, deviceHeight: ch } = this;
+    ctx.font = this.scriptFont;
+    let m = this.wideMetrics.get(part.text);
+    if (!m) {
+      const t = ctx.measureText(part.text);
+      m = { width: t.width };
+      this.wideMetrics.set(part.text, m);
+    }
+    // Stretch or squeeze each cluster to fill both cells, so the headline (shirorekha) runs
+    // unbroken along a word, as on a fixed-pitch Devanagari terminal font.
+    const sx = Math.min(1.6, Math.max(0.5, (cw * 2) / m.width));
+    // One baseline for every cluster, so headlines line up along a word.
+    const base = y + this.scriptBaseline;
+    const left = x - part.half * cw + (cw * 2 - m.width * sx) / 2;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x, y, cw, ch);
+    ctx.clip();
+    ctx.translate(left, base);
+    ctx.scale(sx, 1);
+    ctx.fillText(part.text, 0, 0);
+    ctx.restore();
+    ctx.font = this.font;
+    return true;
   }
 }
 
