@@ -246,3 +246,5 @@ button.tool-button { font: inherit; font-size: 13px; cursor: pointer; }
 .crt-value { text-align: right; font-variant-numeric: tabular-nums; }
 .crt-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; color: var(--muted); font-size: 11px; }
 @media (prefers-reduced-motion: reduce) { .crt-toggle button { transition: none; } }
+/* Unlisted lab pages (counterfactual prototypes): a small tag in the header. */
+.lab-tag { margin-left: 10px; padding: 1px 6px; border: 1px solid var(--muted); color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }

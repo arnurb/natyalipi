@@ -150,6 +150,7 @@ functions. The rest of the engine is plain TypeScript that also runs in Node.
 | `Canvas2DRenderer` | Browser backend with dirty-cell redraw |
 | `TextRenderer` | Headless backend; `text` is the last frame as plain text |
 | `AnsiRenderer` | Terminal backend: dirty cells as cursor moves, glyphs and 24-bit, 256 or 16 colors (`sgr`, `xterm256`), one synchronized write per frame. Double-width glyphs get a one-cell stand-in (`narrow`) so rows stay aligned |
+| `aksharaText`, `aksharas`, `aksharaWidth`, `wideGlyph` | Devanagari on the grid: each akshara (conjunct, vowel sign and nasal included) is split out and drawn across two cells as a wide glyph; the canvas backend shapes it with `scriptFontFamily` |
 | `bufferToSvg(buf, { cell, background, radius })` | A frame as an SVG of real text glyphs, for icons and print (the favicon is one) |
 | `renderImage(buf, { fontSize })` | Draw a buffer once onto an offscreen canvas, to save or share as a PNG (browser only) |
 | `CrtDisplay`, `crtCss`, `CRT_PRESETS` | CRT look over the browser canvas: WebGL2 two-pass post-process (phosphor tint and afterglow, then curvature, bloom, scanlines, aperture grille, hum, vignette), or CSS where WebGL2 is missing. Phosphors `green` (P1), `amber` (P3), `white` (P4), `color` (TV). Never touches the CellBuffer, so headless runs and golden frames are unchanged. Saved choice: `loadCrtPreference`, `saveCrtPreference` (key `natyalipi.crt`); URL form `crtToParam`, `crtFromParam` |

@@ -1,4 +1,5 @@
 import { type Color, named } from '../core/color';
+import { widePart } from './akshara';
 
 const SPACE = 32;
 
@@ -151,7 +152,12 @@ export class CellBuffer {
     const lines: string[] = [];
     for (let y = 0; y < this.rows; y++) {
       let line = '';
-      for (let x = 0; x < this.cols; x++) line += String.fromCodePoint(this.glyph[y * this.cols + x]!);
+      for (let x = 0; x < this.cols; x++) {
+        const code = this.glyph[y * this.cols + x]!;
+        // A wide cluster (see akshara.ts) reads as its text in the left half and nothing in the right.
+        const wide = widePart(code);
+        line += wide ? (wide.half === 0 ? wide.text : '') : String.fromCodePoint(code);
+      }
       lines.push(line);
     }
     return lines.join('\n');
