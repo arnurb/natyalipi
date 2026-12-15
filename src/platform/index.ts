@@ -13,3 +13,4 @@ export { listenPointer, type PointerSink } from './pointer';
 export { canvasToBlob, downloadBlob, openTab, shareFile } from './share';
 export { defaultStore, type KeyValueStore, MemoryStore } from './storage';
 export { every, exitProcess, isTerminal, later, openTerminal, type TerminalColors, terminalColors, type TerminalIO } from './terminal';
+export { announcePreference, createLayerCanvas, createLayerElement, prefersReducedMotion, watchPreference, watchReducedMotion, wrapCanvas } from './display';

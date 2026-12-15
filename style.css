@@ -229,3 +229,20 @@ button.tool-button { font: inherit; font-size: 13px; cursor: pointer; }
 .learn-strip strong { color: var(--accent); }
 .learn-strip span { color: var(--muted); }
 .landing .demos .tile-credits a { display: inline; padding: 0; color: inherit; font-weight: 400; text-decoration: underline dotted; }
+
+/* CRT display switch (examples/site/crt-toggle.ts), top right on every page. */
+.crt-toggle { position: absolute; top: 10px; right: 16px; z-index: 20; display: flex; align-items: flex-start; gap: 2px; font-family: ui-monospace, Menlo, Consolas, monospace; }
+.crt-toggle button { font: inherit; font-size: 12px; color: var(--muted); background: #0f1216; border: 1px solid #1c222b; border-radius: 4px; padding: 3px 8px; cursor: pointer; transition: color 0.15s, border-color 0.15s; }
+.crt-toggle button:hover, .crt-toggle button:focus-visible { color: var(--accent); border-color: var(--accent); outline: none; }
+.crt-toggle.on .crt-button { color: var(--accent); border-color: #2a3a2e; }
+.crt-panel { position: absolute; top: 30px; right: 0; width: 290px; padding: 10px 12px; background: #0b0d10; border: 1px solid #1c222b; border-radius: 6px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); font-size: 12px; color: var(--fg); }
+.crt-panel[hidden] { display: none; }
+.crt-phosphors { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 10px; }
+.crt-phosphors button { padding: 2px 6px; }
+.crt-phosphors button.active { color: var(--accent); border-color: var(--accent); }
+.crt-row { display: grid; grid-template-columns: 74px 1fr 36px; align-items: center; gap: 8px; margin: 4px 0; color: var(--muted); }
+.crt-row[hidden] { display: none; }
+.crt-row input { width: 100%; accent-color: var(--accent); }
+.crt-value { text-align: right; font-variant-numeric: tabular-nums; }
+.crt-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; color: var(--muted); font-size: 11px; }
+@media (prefers-reduced-motion: reduce) { .crt-toggle button { transition: none; } }

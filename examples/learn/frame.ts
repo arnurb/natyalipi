@@ -1,4 +1,4 @@
-import { type SketchHandle, sketch } from '../../src';
+import { type SketchHandle, crtFromParam, sketch } from '../../src';
 import { isSandboxed } from '../community/protocol';
 import { type FromFrame, readToFrame } from './protocol';
 import { LEARN_COLS, LEARN_ROWS, type LearnerError, compile, runCheck } from './run';
@@ -37,7 +37,7 @@ function run(code: string, tutorialId: string, stepIndex: number, runId: number)
     report(runId, e as LearnerError);
     return;
   }
-  handle = sketch({ cols: LEARN_COLS, rows: LEARN_ROWS, fontSize: 16, splash: false }, setup, stage);
+  handle = sketch({ cols: LEARN_COLS, rows: LEARN_ROWS, fontSize: 16, splash: false, crt: crtFromParam(new URLSearchParams(location.search).get('crt')) }, setup, stage);
   fit();
   const step = findTutorial(tutorialId)?.steps[stepIndex];
   if (step) {
