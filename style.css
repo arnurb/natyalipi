@@ -25,6 +25,12 @@ canvas.natyalipi { display: block; image-rendering: pixelated; }
 .banner { max-width: 980px; margin: 0 auto; }
 .tagline { color: var(--muted); margin: 6px 0 0; letter-spacing: 0.04em; }
 .tool-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 18px 0 0; }
+/* Landing menu: three labeled rows (play / make / engage) */
+.menu-rows { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 8px; width: fit-content; max-width: 100%; margin: 18px auto 0; }
+.menu-row { display: grid; grid-template-columns: 64px 1fr; align-items: center; gap: 12px; }
+.menu-label { color: var(--muted); opacity: 0.7; font-size: 12px; letter-spacing: 0.1em; text-align: right; }
+.menu-items { display: flex; flex-wrap: wrap; gap: 10px; }
+@media (max-width: 560px) { .menu-row { grid-template-columns: 1fr; gap: 4px; } .menu-label { text-align: left; } }
 .tile-section { scroll-margin-top: 16px; }
 .section-note { color: var(--muted); font-size: 12px; text-align: center; margin: -8px 0 14px; opacity: 0.8; }
 .tool-button { color: var(--accent); font-size: 13px; text-decoration: none; padding: 4px 10px; border: 1px solid #1c222b; border-radius: 4px; background: #0f1216; transition: border-color 0.15s; }
@@ -246,3 +252,12 @@ button.tool-button { font: inherit; font-size: 13px; cursor: pointer; }
 .crt-value { text-align: right; font-variant-numeric: tabular-nums; }
 .crt-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; color: var(--muted); font-size: 11px; }
 @media (prefers-reduced-motion: reduce) { .crt-toggle button { transition: none; } }
+
+/* History page */
+.history-page main { max-width: 860px; margin: 0 auto; padding: 0 20px 40px; font-size: 14px; line-height: 1.6; color: #c3cad3; }
+.history-intro { text-align: center; margin: 18px auto 8px; }
+.history-intro h1.section { margin-top: 8px; }
+.history-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.history-list li { background: #0f1216; border: 1px solid #1c222b; border-radius: 6px; padding: 10px 14px; }
+.history-list a { color: var(--accent); }
+.history-list .history-empty { color: var(--muted); font-style: italic; text-align: center; }

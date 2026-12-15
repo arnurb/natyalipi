@@ -151,7 +151,7 @@ describe('icons', () => {
   });
 
   it('every page links the favicon', () => {
-    for (const page of ['index.html', 'examples/play.html', 'examples/editor.html', 'examples/docs.html', 'examples/community.html', 'examples/learn.html', 'examples/tutorial.html']) {
+    for (const page of ['index.html', 'examples/play.html', 'examples/editor.html', 'examples/docs.html', 'examples/community.html', 'examples/learn.html', 'examples/tutorial.html', 'examples/history.html']) {
       expect(readFileSync(resolve(__dirname, '..', page), 'utf8'), page).toContain('href="/favicon.svg"');
     }
   });
@@ -163,7 +163,7 @@ describe('site footer', () => {
     const landing = footer('index.html');
     expect(landing).toContain('Natyalipi');
     expect(landing).toContain('github.com/arnurb/Natyalipi');
-    for (const page of ['examples/play.html', 'examples/editor.html', 'examples/docs.html', 'examples/community.html', 'examples/community-play.html', 'examples/gallery.html', 'examples/learn.html', 'examples/tutorial.html']) {
+    for (const page of ['examples/play.html', 'examples/editor.html', 'examples/docs.html', 'examples/community.html', 'examples/community-play.html', 'examples/gallery.html', 'examples/learn.html', 'examples/tutorial.html', 'examples/history.html']) {
       expect(footer(page), page).toBe(landing);
     }
   });
