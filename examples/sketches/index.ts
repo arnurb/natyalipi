@@ -1,6 +1,7 @@
 import type { Bindings, Credits, SketchSetup } from '../../src';
 import { gameCredits, techCredits } from './credits';
 import { afterglyph, makeAfterglyph } from './afterglyph';
+import { brimswing } from './brimswing';
 import { bricksmith } from './bricksmith';
 import { CALCULATORS } from './calculator';
 import { CLASSICS } from './classic';
@@ -80,6 +81,7 @@ export const demos: Demo[] = [
     screen: { cols: 160, rows: 64, fontSize: 9 } },
   { id: 'akshar-varsha', section: 'games', credits: gameCredits({ role: 'Counterfactual for', names: ['the GIST Devanagari terminal (IIT Kanpur, C-DAC, 1980s); no game for it is known'] }), title: 'Akshar Varsha', blurb: 'Counterfactual: a typing game imagined for India\'s GIST Devanagari terminal, which is real but has no known games. Hindi words fall; key them on INSCRIPT in spoken order while the screen draws some vowel signs first, fold conjuncts with the virama, and press TAB for Roman words.', setup: akshar,
     screen: { cols: 80, rows: 45, fontSize: 18 }, bindings: VARSHA_BINDINGS, scriptFont: '"Noto Sans Devanagari"', browserOnly: true },
+  { id: 'brimswing', section: 'games', credits: gameCredits(), title: 'Brimswing', blurb: 'Fluid puzzle in a floating glass cistern, seen in 3D: a spring pours heavy, glowing solution that sinks, pools and runs left to right. Catch swinging pendulum cranes so their paddles cork drains or dam the flow, mix two springs by color, and fill the flasks before the springs run dry.', setup: brimswing },
   { id: 'turnstone', section: 'games', credits: gameCredits(), title: 'Turnstone', blurb: 'Perspective puzzle in 3D: roll a marble through floating towers you only ever see flat. Turn the world a quarter at a time so far ledges line up and join, and set off domino and seesaw machines that only move while you face their plane.', setup: turnstone },
   { id: 'typecast', section: 'games', credits: gameCredits(), title: 'Typecast', blurb: 'Starship card duel for two captains, online: host a duel and send the 6-letter hail code, or drill against a drone. Deploy crew and ships to three sectors, then print the captain\'s log of the battle on dot-matrix green-bar paper.', setup: typecast },
   { id: 'liars-compass', section: 'games', credits: gameCredits({ role: 'Based on', names: ['On Bullshit by Harry G. Frankfurt'] }), title: "Liar's Compass", blurb: 'Comic-panel visual novel on Harry Frankfurt\'s On Bullshit: a night-shift fact-checker learns why a liar tracks the truth and a bullshitter ignores it, then sorts the town\'s claims into true, lie and the third bin.', setup: compass },
