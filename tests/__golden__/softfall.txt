@@ -1,0 +1,46 @@
+hash 74b21b35
+.-----------------------------.  SOFTFALL                                       
+| NATYALIPI         POCKET-20 |  244/1680 STEPS                                 
+|   .----------------------.  |                                                 
+|   |                      |  |  10 REM SOFTFALL                                
+|   | H395.V-5.F180:?_.... |  |  20 H=400:V=0:F=180:T=0                         
+|   |                      |  |  30 PRINT "SOFTFALL  LAND SLOW"                 
+|   '----------------------'  |  40 PRINT "H";INT(H);" V";INT(V);" F";F;":";    
+|  INPUT                DEMO  |  50 INPUT B                                     
+|                             |  60 IF B<0 THEN B=0                             
+| Q W E R T Y U I O P 7 8 9 / |  70 IF B>F THEN B=F                             
+|                             |  80 IF B>30 THEN B=30                           
+| A S D F G H J K L = 4 5 6 * |  90 F=F-B:T=T+1                                 
+|                             |  100 V=V-5+B/2:H=H+V                            
+| Z X C V B N M ; , $ 1 2 3 - |  110 IF H>0 THEN 40                             
+|                             |  120 IF V>=-6 THEN 150                          
+| < > SPC DEL AC    0 . EXE + |  130 PRINT "CRASH AT ";-INT(V);" M/S"           
+|                             |  140 GOTO 20                                    
+'-----------------------------'  150 PRINT "DOWN SAFE. FUEL ";F                 
+                                 160 GOTO 20                                    
+ like the FX-702P                                                               
+ 20 x 1 characters                                                              
+ 220 statements a second                                                        
+                                                                                
+ Enter (EXE) to play                                                            
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+demo playing  -  Enter: play   Esc: menu                                        
