@@ -1,0 +1,46 @@
+hash 3c921412
+ THORNFORD                                                              moves 0 
+                                                                                
+  A shallow ford where a brown stream runs over flat stones. Thorn hedges       
+  crowd the bank. Above the slope to the north, the mountain shows a dark gate  
+  cut into its face.                                                            
+                                                                                
+  Ways: to the orchard; to the charcoal hut; up the scree slope.                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+--------------------------------------------------------------------------------
+  The old wardens hid the Dawnstone under the mountain, and the mountain        
+                                                                                
+                                                                                
+                    H H  O  L   L    O  W W M M EEE RR  EEE                     
+                    H H O O L   L   O O W W MMM E   R R E                       
+                    HHH O O L   L   O O WWW MMM EE  RR  EE                      
+                    H H O O L   L   O O WWW M M E   R R E                       
+                    H H  O  LLL LLL  O  W W M M EEE R R EEE                     
+                                                                                
+                                                                                
+                        a text adventure without typing                         
+                                                                                
+                                 [Enter]  begin                                 
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+--------------------------------------------------------------------------------
+  PACK 0/5: empty                                                               
+                                                                                
+  +--------+   +--------+   +--------+   +--------+   +--------+   +--------+   
+  |   >>   |   |   /\   |   |   \/   |   |   <>   |   |   ()   |   |   ??   |   
+  |   GO   |   |  TAKE  |   |  DROP  |   |  USE   |   |  LOOK  |   |  HELP  |   
+  +--------+   +--------+   +--------+   +--------+   +--------+   +--------+   
+                                                                                
+  arrows choose   Enter picks   Esc backs out   Esc again for the menu          
