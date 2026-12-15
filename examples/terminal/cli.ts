@@ -1,6 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { type AnsiColors, type Sketch, platform, terminalSketch, wrapText } from '../../src';
-import { type Demo, demos } from '../sketches';
+import { type Demo, demos as allDemos } from '../sketches';
+
+/** Games a terminal can show: Devanagari games are browser only. */
+const demos = allDemos.filter((d) => !d.browserOnly);
 
 /**
  * Natyalipi in a terminal: `npx natyalipi` (or `npm run terminal` in the repo)

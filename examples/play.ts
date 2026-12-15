@@ -3,6 +3,7 @@ import { mountCrtToggle } from './site/crt-toggle';
 import { likes, startAnalytics, trackPlay } from './site/analytics';
 import { likeButton } from './site/likes';
 import { demos } from './sketches';
+import '@fontsource/noto-sans-devanagari/devanagari-500.css';
 
 /** Old ids that games were renamed from, so shared links keep working. */
 const RENAMED: Record<string, string> = { glyphotype: 'shutterbyte' };
@@ -36,7 +37,9 @@ const size = demo.screen ?? { cols: 80, rows: 45, fontSize: 14 };
 // The CRT look follows the site-wide switch; ?crt=amber (or amber,0.35,0.5,...) pins one for a demo or a link, ?crt=off turns it off.
 const pinned = params.get('crt');
 const crt = pinned === 'off' ? null : (crtFromParam(pinned) ?? 'saved');
-const handle = sketch({ ...size, credits: demo.credits, splash: params.get('splash') !== '0', crt }, setup, document.getElementById('stage')!);
+// A game that draws Devanagari needs its font ready before the canvas measures aksharas.
+if (demo.scriptFont) await loadFont(demo.scriptFont);
+const handle = sketch({ ...size, bindings: demo.bindings, scriptFontFamily: demo.scriptFont, credits: demo.credits, splash: params.get('splash') !== '0', crt }, setup, document.getElementById('stage')!);
 mountCrtToggle();
 // A pinned look gives way once the visitor uses the switch.
 if (crt !== 'saved') handle.crt.followSavedLater();
@@ -67,3 +70,8 @@ const tick = () => {
   requestAnimationFrame(tick);
 };
 requestAnimationFrame(tick);
+
+/** Wait for a web font (at most three seconds, then go on with the fallback). */
+async function loadFont(family: string): Promise<void> {
+  await Promise.race([document.fonts.load(`20px ${family}`, 'अक्षर'), new Promise((r) => setTimeout(r, 3000))]);
+}

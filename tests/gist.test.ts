@@ -5,6 +5,7 @@ import { inscriptBytes, keyForByte, shiftOf } from '../examples/sketches/gist/in
 import { LEVELS } from '../examples/sketches/gist/words';
 import { newVarsha, stepVarsha, toggleScript, typeKey, type VarshaState } from '../examples/sketches/gist';
 import { readFileSync } from 'node:fs';
+import { demos } from '../examples/sketches';
 
 describe('aksharas', () => {
   it('keeps conjuncts, vowel signs and nasal signs with their letter', () => {
@@ -106,10 +107,15 @@ describe('Akshar Varsha', () => {
   });
 });
 
-describe('unlisted page', () => {
-  it('asks search engines not to index it and stays out of the demo lists', () => {
-    expect(readFileSync('examples/gist-lab.html', 'utf8')).toContain('name="robots" content="noindex, nofollow"');
-    expect(readFileSync('examples/sketches/index.ts', 'utf8')).not.toContain('gist');
-    expect(readFileSync('index.html', 'utf8')).not.toContain('gist-lab');
+describe('listing', () => {
+  it('is an original game in the browser, kept out of the terminal', () => {
+    const d = demos.find((x) => x.id === 'akshar-varsha')!;
+    expect(d.section).toBe('games');
+    expect(d.browserOnly).toBe(true);
+    expect(d.blurb).toMatch(/^Counterfactual/);
+  });
+
+  it('sends the old prototype URL to the game', () => {
+    expect(readFileSync('examples/gist-lab.html', 'utf8')).toContain('play.html?demo=akshar-varsha');
   });
 });
