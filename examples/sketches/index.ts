@@ -28,7 +28,7 @@ import { makeUnspell, unspell } from './unspell';
 import { makeWickrun, wickrun } from './wickrun';
 
 /** Where a demo is listed on the landing page. */
-export type DemoSection = 'games' | 'tech' | 'classic' | 'calculator';
+export type DemoSection = 'games' | 'atari' | 'tech' | 'classic' | 'calculator';
 
 /** For a classic terminal game: the game it reconstructs, and where the notes on it are. */
 export interface ClassicOrigin {
@@ -84,9 +84,9 @@ export const demos: Demo[] = [
     load: (map, art) => makeRunestead({ map, art: art as Partial<Record<BuildingType, string[]>> }) },
   { id: 'driftchord', section: 'games', credits: gameCredits(), title: 'Driftchord', blurb: 'Particle-flow music puzzle: drag arrows and wells to steer thousands of motes into jars; each full jar brings a layer of the song in.', setup: driftchord },
   { id: 'orbkeep', section: 'games', credits: gameCredits(), title: 'Orbkeep', blurb: 'First-person raycaster: glyph-shaded walls, ASCII-art Husks that shrink with distance, six orbs to gather across four rooms.', setup: orbkeep, mapKind: 'orbkeep-map', load: (map) => makeOrbkeep({ map }) },
-  { id: 'bricksmith', section: 'games', credits: gameCredits(), title: 'Bricksmith', blurb: 'Brick breaker: bracketed bricks that wear down, a paddle that grows D\'s, power-up capsules, five forge-themed levels.', setup: bricksmith },
+  { id: 'bricksmith', section: 'atari', credits: gameCredits(), title: 'Bricksmith', blurb: 'Brick breaker: bracketed bricks that wear down, a paddle that grows D\'s, power-up capsules, five forge-themed levels.', setup: bricksmith },
   { id: 'glyph-raid', section: 'games', credits: gameCredits(), title: 'Glyph Raid', blurb: 'Fixed shooter: a marching formation of two-pose raiders, bunkers that erode # % : ., a bonus courier.', setup: glyphRaid },
-  { id: 'pong', section: 'games', credits: gameCredits(), title: 'Pong', blurb: 'All-character Pong: lettered paddles, O ball, # banner scores, chiptune beeps. 1P vs CPU or 2P.', setup: pong },
+  { id: 'pong', section: 'atari', credits: gameCredits(), title: 'Pong', blurb: 'All-character Pong: lettered paddles, O ball, # banner scores, chiptune beeps. 1P vs CPU or 2P.', setup: pong },
   ...CLASSICS,
   ...CALCULATORS,
   { id: 'physics-testbed', section: 'tech', credits: techCredits(), title: 'Physics testbed', blurb: 'A bench of nine rigid body scenes: stacks, a pyramid, dominoes, friction and bounce side by side, a pinned bridge, a chain, a seesaw and a pile. Drag, bomb, single step and tune the solver.', setup: physicsTestbed },
