@@ -5,7 +5,8 @@ The list comes from Bryan Lunduke's article
 [The best command-line only video games](https://lunduke.locals.com/post/5338589/the-best-command-line-only-video-games),
 which picks seven: AsciiPatrol, Cataclysm: Dark Days Ahead, SSHTron, DRL,
 Ascii Sector, Dwarf Fortress and the Frotz interpreter. All seven are here:
-the first batch rebuilt four, the second batch the last three.
+the first batch rebuilt four, the second batch the last three. Hollowmere goes past the list, to
+a Czech text adventure from 1989.
 
 ## Method: rational reconstruction
 
@@ -39,6 +40,7 @@ the rest of Natyalipi.
 | Ashfall | [Cataclysm: Dark Days Ahead](https://cataclysmdda.org/) | Whales (2010), then the CleverRaven community | CC BY-SA 3.0 |
 | Farhaul | [Ascii Sector](https://www.asciisector.net/) | Christian Knudsen (2007 on) | Freeware, closed source |
 | Deepholt | [Dwarf Fortress](http://www.bay12games.com/dwarves/) | Tarn and Zach Adams, Bay 12 Games (2006 on) | Proprietary; the classic version is free of charge |
+| Hollowmere | [Belegost](https://worldofspectrum.org/software?id=0006003) (beyond Lunduke's list) | Miroslav Fídler, František Fuka, Tomáš Rylek (Golden Triangle), Cybexlab, 1989 | Public domain per World of Spectrum; freeware per the Lysator Tolkien games list |
 
 ---
 
@@ -336,8 +338,77 @@ simulation, history or personalities.
 
 ---
 
+<a id="hollowmere"></a>
+## Hollowmere (after Belegost)
+
+`examples/sketches/classic/hollowmere.ts`
+
+**The original.** Belegost is a 1989 Czech text adventure (a *textovka*)
+for the ZX Spectrum 128K, by the Golden Triangle group: Miroslav Fídler,
+František Fuka (who also wrote its AY music) and Tomáš Rylek, published under
+the Cybexlab label. It was later ported to the Atari ST, DOS, Psion,
+NeXTSTEP, Mac OS X and iPhone. It is the first game here from beyond
+Lunduke's list, picked from our research on text games written for
+non-English keyboards; Czechoslovak textovky are the best documented case
+(Švelch, *Game Studies* 13(2), 2013).
+
+**License.** World of Spectrum lists it as "Free (Public Domain)", and the
+English Wikipedia cites that. The Lysator Tolkien games list calls it
+freeware. We record both. It does not matter for the code, since nothing is
+reused, but it matters for the setting: Belegost is set in Tolkien's world (a
+dwarf city taken by orcs, a gem called Alqualamír). Those names and that
+world are not the game authors' to give away, so Hollowmere has its own
+world, story, puzzles and text.
+
+Sources: World of Spectrum entry; Lysator's Tolkien games list; Wikipedia
+(en, cs); the Herní Archeolog review "Hra 300: Belegost (1989)";
+zx-spectrum.cz. We did not play the original for this build; everything
+below is from those descriptions.
+
+**Reconstructed**
+- No parser. A row of icons for the verbs (go, take, drop, use, examine,
+  help), moved with a cursor, and pop-up menus listing only what makes sense
+  in the current room. USE takes two picks: the thing, then what to use it on.
+- Ways out named by where they lead ("to the orchard", "up the scree slope"),
+  not compass points.
+- A pack limit of five things, with useless objects mixed in among the useful
+  ones, so carrying is a real decision.
+- Help answers with a short rhyme for the current room.
+- Two parts: outdoors first, gathering things and finding the way in; then
+  inside the mountain, where the door shuts behind you and there is no going
+  back.
+- Puzzles solved with the right item rather than with stats: a creature you
+  help pays you back, a hungry guard is bought off, a creature driven out,
+  something burned, and an escape by riding down an underground route.
+- Timed pressure that can make the game unwinnable if you act late, and dead
+  ends you walk into yourself (eating the food that was meant for someone else).
+- Save and restore.
+
+**Inferred**
+- The cursor keys. The original moved its cursor with Y, U, I, O and picked
+  with P; we use the arrows and Enter.
+- The screen layout: status line, room text, a story log, the pack line and
+  the icon bar. We have only seen screenshots described, not studied.
+- The timer is a lantern that burns down, with one refill; the original's
+  timed event was different (burning moss going out).
+- Darkness: three blind moves in an unlit room and you fall.
+
+**Changed**
+- A new world and story: Hollowmere, the Dawnstone, a freed badger, a
+  starving hound, a bat gallery smoked out with damp moss, a cistern drained
+  with a sluice wheel, a web burned off, and an ore cart ride out. No names,
+  places or lines come from Belegost or from Tolkien.
+- English text. The original is Czech; a Czech text set would need the
+  engine's font to carry diacritics (á, č, ě, ř, š, ž, ů), which is on the list.
+- Saves are kept after every move, and R on the title resumes, instead of
+  saving to tape or RAM.
+- No music.
+
+---
+
 ## Still open
 
 Networked Lightwake over `src/net`, mines and the second course in
 Craterline, a second Saltmark-sized story to test the fiction kit, ground
-combat in Farhaul, and z-levels in Deepholt.
+combat in Farhaul, z-levels in Deepholt, and a Czech text set for Hollowmere
+once the font carries diacritics.
