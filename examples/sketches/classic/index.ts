@@ -5,6 +5,7 @@ import { craterline } from './craterline';
 import { deepholt } from './deepholt';
 import { farhaul } from './farhaul';
 import { gatecrawl } from './gatecrawl';
+import { hollowmere } from './hollowmere';
 import { lightwake } from './lightwake';
 import { saltmark } from './saltmark';
 
@@ -57,5 +58,11 @@ export const CLASSICS: Demo[] = [
     credits: gameCredits({ role: 'Reconstructed from', names: ['Dwarf Fortress'] }),
     blurb: 'Colony sim under a hill: mark rock to dig, trees to fell and fields to farm, place workshops and queue orders, and seven dwarves take the jobs themselves. Keep them fed and watered, and be ready for the raid on day 8.',
     origin: { after: 'Dwarf Fortress', by: 'Tarn and Zach Adams, Bay 12 Games (2006 on)', license: 'Proprietary, free of charge (classic version)', url: 'http://www.bay12games.com/dwarves/', notes: 'deepholt' },
+  },
+  {
+    id: 'hollowmere', section: 'classic', title: 'Hollowmere', setup: hollowmere,
+    credits: gameCredits({ role: 'Reconstructed from', names: ['Belegost'] }),
+    blurb: 'A text adventure without typing, the Czech textovka way: pick a verb from the icon bar and a choice from its pop-up. Five things in your pack, a lantern burning down, and a door that shuts behind you. Bring the Dawnstone out from under the mountain.',
+    origin: { after: 'Belegost (Czechoslovakia, 1989)', by: 'Miroslav Fídler, František Fuka and Tomáš Rylek (Golden Triangle), published by Cybexlab', license: 'Public domain per World of Spectrum ("Free (Public Domain)"); listed as freeware elsewhere', url: 'https://worldofspectrum.org/software?id=0006003', notes: 'hollowmere' },
   },
 ];

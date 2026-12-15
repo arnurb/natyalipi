@@ -5,6 +5,7 @@ import { CLASSICS } from '../examples/sketches/classic';
 import * as Ash from '../examples/sketches/classic/ashfall';
 import * as Holt from '../examples/sketches/classic/deepholt';
 import * as Haul from '../examples/sketches/classic/farhaul';
+import * as Mere from '../examples/sketches/classic/hollowmere';
 import { COURSE, GROUND, LEG, autopilot, newCraterline, stepCraterline } from '../examples/sketches/classic/craterline';
 import { ARENA, blocked, newLightwake, steer, stepLightwake } from '../examples/sketches/classic/lightwake';
 import { FLOORS, KINDS, MAP_W, act, botAct, chooseTrait, lineCells, newGatecrawl, tileAt, visibleMonsters } from '../examples/sketches/classic/gatecrawl';
@@ -246,5 +247,67 @@ describe('Deepholt', () => {
     expect(s.raided).toBe(true);
     expect(s.over).toBe(false);
     expect(Holt.wealth(s)).toBeGreaterThan(300);
+  });
+});
+
+describe('Hollowmere', () => {
+  const play = (s: Mere.MereState, a: Mere.Action) => {
+    const m = Mere.newMenu();
+    let got: Mere.Action | undefined;
+    for (const k of Mere.keysFor(s, m, a)) got = Mere.menuKey(s, m, k);
+    expect(got).toEqual(a);
+    Mere.act(s, got!);
+  };
+
+  it('the walkthrough wins, picking every step from the menus', () => {
+    const s = Mere.newMere();
+    for (const a of Mere.WALKTHROUGH) play(s, a);
+    expect(s.over).toBe('won');
+  });
+
+  it('the pack holds five things', () => {
+    const s = Mere.newMere();
+    play(s, { verb: 'go', exit: 1 });
+    for (const t of ['knife', 'lantern', 'tinderbox', 'boot', 'pipe']) Mere.act(s, { verb: 'take', thing: t });
+    expect(Mere.pack(s)).toHaveLength(Mere.PACK_LIMIT);
+    Mere.act(s, { verb: 'go', exit: 0 });
+    Mere.act(s, { verb: 'go', exit: 0 });
+    Mere.act(s, { verb: 'take', thing: 'pears' });
+    expect(s.where.pears).toBe('orchard');
+    expect(s.log.at(-1)).toMatch(/full/);
+  });
+
+  it('the gate shuts behind you, and the menus only offer what is here', () => {
+    const s = Mere.newMere();
+    for (const a of Mere.WALKTHROUGH.slice(0, 17)) play(s, a);
+    expect(s.at).toBe('gatehall');
+    expect(Mere.exits(s).some((e) => e.to === 'gate')).toBe(false);
+    expect(Mere.choices(s, 'take').map((c) => c.label)).toEqual(['iron bar']);
+  });
+
+  it('eating the pears leaves the hound unpassable', () => {
+    const s = Mere.newMere();
+    for (const a of Mere.WALKTHROUGH.slice(0, 21)) play(s, a);
+    Mere.act(s, { verb: 'use', thing: 'pears' });
+    Mere.act(s, { verb: 'go', exit: 1 });
+    Mere.act(s, { verb: 'go', exit: 1 });
+    expect(s.at).toBe('guardpost');
+    expect(Mere.choices(s, 'use').some((c) => c.label === 'windfall pears')).toBe(false);
+  });
+
+  it('three blind moves in the dark are fatal', () => {
+    const s = Mere.newMere();
+    for (const a of Mere.WALKTHROUGH.slice(0, 15)) play(s, a);
+    Mere.act(s, { verb: 'go', exit: 1 }); // in, unlit
+    for (let i = 0; i < 4 && !s.over; i++) Mere.act(s, { verb: 'go', exit: i % 2 });
+    expect(s.over).toBe('lost');
+  });
+
+  it('a save restores the same place', () => {
+    const s = Mere.newMere();
+    for (const a of Mere.WALKTHROUGH.slice(0, 10)) play(s, a);
+    const r = Mere.restore(Mere.serialize(s))!;
+    expect(r.at).toBe(s.at);
+    expect(Mere.pack(r).map((t) => t.id)).toEqual(Mere.pack(s).map((t) => t.id));
   });
 });

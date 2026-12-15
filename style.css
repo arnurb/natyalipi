@@ -261,3 +261,5 @@ button.tool-button { font: inherit; font-size: 13px; cursor: pointer; }
 .history-list li { background: #0f1216; border: 1px solid #1c222b; border-radius: 6px; padding: 10px 14px; }
 .history-list a { color: var(--accent); }
 .history-list .history-empty { color: var(--muted); font-style: italic; text-align: center; }
+/* Unlisted lab pages (counterfactual prototypes): a small tag in the header. */
+.lab-tag { margin-left: 10px; padding: 1px 6px; border: 1px solid var(--muted); color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
