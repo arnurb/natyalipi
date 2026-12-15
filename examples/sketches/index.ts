@@ -2,6 +2,7 @@ import type { Credits, SketchSetup } from '../../src';
 import { gameCredits, techCredits } from './credits';
 import { afterglyph, makeAfterglyph } from './afterglyph';
 import { bricksmith } from './bricksmith';
+import { CALCULATORS } from './calculator';
 import { CLASSICS } from './classic';
 import { compass } from './compass';
 import { cube } from './cube';
@@ -27,7 +28,7 @@ import { makeUnspell, unspell } from './unspell';
 import { makeWickrun, wickrun } from './wickrun';
 
 /** Where a demo is listed on the landing page. */
-export type DemoSection = 'games' | 'tech' | 'classic';
+export type DemoSection = 'games' | 'tech' | 'classic' | 'calculator';
 
 /** For a classic terminal game: the game it reconstructs, and where the notes on it are. */
 export interface ClassicOrigin {
@@ -39,8 +40,12 @@ export interface ClassicOrigin {
   license: string;
   /** Link to the original. */
   url: string;
-  /** Anchor in docs/classic/README.md with what we kept, inferred and changed. */
+  /** Anchor in the notes (docs/classic/README.md, or docs/<doc>/README.md) with what we kept, inferred and changed. */
   notes: string;
+  /** Which notes: 'classic' (the default) or 'calculator'. */
+  doc?: 'classic' | 'calculator';
+  /** Calculator games: the machines the program is written for. */
+  platform?: string;
 }
 
 export interface Demo {
@@ -83,6 +88,7 @@ export const demos: Demo[] = [
   { id: 'glyph-raid', section: 'games', credits: gameCredits(), title: 'Glyph Raid', blurb: 'Fixed shooter: a marching formation of two-pose raiders, bunkers that erode # % : ., a bonus courier.', setup: glyphRaid },
   { id: 'pong', section: 'games', credits: gameCredits(), title: 'Pong', blurb: 'All-character Pong: lettered paddles, O ball, # banner scores, chiptune beeps. 1P vs CPU or 2P.', setup: pong },
   ...CLASSICS,
+  ...CALCULATORS,
   { id: 'physics-testbed', section: 'tech', credits: techCredits(), title: 'Physics testbed', blurb: 'A bench of nine rigid body scenes: stacks, a pyramid, dominoes, friction and bounce side by side, a pinned bridge, a chain, a seesaw and a pile. Drag, bomb, single step and tune the solver.', setup: physicsTestbed },
   { id: 'torch-cellar', section: 'tech', credits: techCredits(), title: 'Torch cellar', blurb: 'Colored point lights in a dark cellar: flickering torches, a drifting wisp and your lantern fall off through the glyph ramp, mix where they overlap and are blocked by walls. Click to place more.', setup: torchCellar },
   { id: 'shadow-caster', section: 'tech', credits: techCredits(), title: 'Shadow caster', blurb: 'Drag a lamp around a room and watch hard shadows swing behind every wall. Sentries spot it only by clear line of sight; Tab turns the lamp into an eye with fog of war.', setup: shadowCaster },

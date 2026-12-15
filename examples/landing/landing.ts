@@ -33,7 +33,7 @@ function mount(
 const header = mount(document.getElementById('banner')!, BANNER_COLS, BANNER_ROWS, 16, lipiBanner, 100, hex('#0b0d10'));
 
 // Tiles: each game runs its own attract mode as a live thumbnail, in its section.
-const lists = { games: document.getElementById('games-list')!, tech: document.getElementById('tech-list')!, classic: document.getElementById('classic-list')! };
+const lists = { games: document.getElementById('games-list')!, tech: document.getElementById('tech-list')!, classic: document.getElementById('classic-list')!, calculator: document.getElementById('calculator-list')! };
 const previews = new Map<Element, SketchHandle>();
 for (const d of demos) {
   const list = lists[d.section];
@@ -69,9 +69,9 @@ function tileOrigin(o: NonNullable<(typeof demos)[number]['origin']>): HTMLEleme
   orig.rel = 'noopener';
   orig.textContent = o.after;
   const notes = document.createElement('a');
-  notes.href = `https://github.com/arnurb/Natyalipi/blob/main/docs/classic/README.md#${o.notes}`;
+  notes.href = `https://github.com/arnurb/Natyalipi/blob/main/docs/${o.doc ?? 'classic'}/README.md#${o.notes}`;
   notes.textContent = 'notes';
-  el.append('after ', orig, ` (${o.license}) · `, notes);
+  el.append(...(o.platform ? [`${o.platform} · `] : []), 'after ', orig, ` (${o.license}) · `, notes);
   el.title = `Rebuilt by Arnav and Claude from ${o.after} by ${o.by}. No code, art or text from the original is used.`;
   return el;
 }

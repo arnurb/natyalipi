@@ -42,7 +42,7 @@ if (flag('help') || flag('h') || args.includes('-h')) {
   process.exit(0);
 }
 if (flag('list')) {
-  for (const d of demos) console.log(`${d.id.padEnd(16)} ${{ games: 'game   ', tech: 'tech   ', classic: 'classic' }[d.section]}  ${size(d).cols}x${size(d).rows}  ${d.title}`);
+  for (const d of demos) console.log(`${d.id.padEnd(16)} ${{ games: 'game   ', tech: 'tech   ', classic: 'classic', calculator: 'calc   ' }[d.section]}  ${size(d).cols}x${size(d).rows}  ${d.title}`);
   process.exit(0);
 }
 
@@ -91,7 +91,7 @@ const quit = () => {
 if (wanted) play(find(wanted)!, quit);
 else picker(0, true);
 
-/** The game menu: a small sketch of its own, sized to fit an 80 x 24 terminal. Three columns: games, classics, tech demos. */
+/** The game menu: a small sketch of its own, sized to fit an 80 x 24 terminal. Three columns: games, classics (with calculator BASIC under them), tech demos. */
 function picker(start: number, intro: boolean): void {
   const games = demos.filter((d) => d.section === 'games');
   const classics = demos.filter((d) => d.section === 'classic');
@@ -104,11 +104,13 @@ function picker(start: number, intro: boolean): void {
   const order: Demo[] = [];
   const spots: { x: number; y: number }[] = [];
   const headers: { x: number; y: number; text: string }[] = [];
-  ([['GAMES', games], ['CLASSIC TERMINAL', classics], ['TECH DEMOS', tech]] as const).forEach(([title, list], c) => {
-    headers.push({ x: COLS[c]!, y: TOP - 1, text: title });
+  // Calculator BASIC games sit under the classics, in the same column.
+  const calcs = demos.filter((d) => d.section === 'calculator');
+  ([['GAMES', games, 0, TOP], ['CLASSIC TERMINAL', classics, 1, TOP], ['CALCULATOR BASIC', calcs, 1, TOP + classics.length + 2], ['TECH DEMOS', tech, 2, TOP]] as const).forEach(([title, list, c, top]) => {
+    headers.push({ x: COLS[c]!, y: top - 1, text: title });
     list.forEach((d, i) => {
       order.push(d);
-      spots.push({ x: COLS[c]!, y: TOP + i });
+      spots.push({ x: COLS[c]!, y: top + i });
     });
   });
   let selected = Math.min(start, order.length - 1);
