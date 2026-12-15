@@ -44,6 +44,7 @@ The same stack as text:
 |   FOUNDATIONS World,|fields,  |widgets|flow |Inven-  |LightMap|view,   |3D,  |
 |               pools |Debris   |pause  |paths|tory    |shadows |bodies  |views|
 |               brand: the Natyalipi logo and "Made with Natyalipi" intro      |
+|               fluid: grid fluids, ink and smoke  |  flock: boids, predators  |
 +----------------------------------------------------------------------------+
 | 3 LOW-LEVEL      render             | input       | audio      | physics     |
 |   SUBSYSTEMS     CellBuffer, text,  | actions,    | Beeper,    | joints,     |
@@ -65,7 +66,7 @@ The same stack as text:
 | 1 | Core systems | `core` | Plain building blocks with no dependencies: the game loop, math, color and random numbers. |
 | 2 | Resources | `assets` | Data the engine loads and saves: documents (maps, sprites, saves) and glyph ramps. |
 | 3 | Low-level subsystems | `render`, `input`, `audio`, `physics`, `net`, `print` | One subsystem per kind of hardware or simulation: pixels, keys and mouse, sound, collision and dynamics, the network, and paper. |
-| 4 | Gameplay foundations | `scene`, `particles`, `ui`, `nav`, `gameplay`, `light`, `physdraw`, `voxel`, `brand` | Genre-neutral machinery most games need: entities, effects, menus, pathfinding, inventories, lighting, drawing physics, voxel worlds in 3D, and the engine's own logo and intro. |
+| 4 | Gameplay foundations | `scene`, `particles`, `ui`, `nav`, `gameplay`, `light`, `physdraw`, `voxel`, `brand`, `fluid`, `flock` | Genre-neutral machinery most games need: entities, effects, menus, pathfinding, inventories, lighting, drawing physics, voxel worlds in 3D, fluids, flocks, and the engine's own logo and intro. |
 | 5 | Genre kits | `kits/platformer`, `kits/raycast` | Complete ways to make one kind of game, assembled from the layers below. |
 | 6 | Application | `app`, `tools` | The API a game is written against, and building blocks for editors. |
 | | Games and tools | `examples/` | Games, demos, the editor and the landing page. They use only the public API in `src/index.ts`. |
@@ -362,6 +363,81 @@ const c = newShapeCell();
 shapeCell(stag, wx, wy, cellW, cellH, c);
 if (c.coverage >= 0.9) fillInterior();
 else if (c.glyph) buf.set(x, y, c.glyph, rim);
+```
+
+### fluid (layer 4)
+
+Grid fluids in the stable-fluids style (Stam 1999) on a staggered grid:
+colored dye at cell centres, velocity on cell faces. Each step carries the
+flow along itself, adds forces (vorticity confinement, buoyancy, viscosity)
+and solves for pressure once, so the flow stays divergence free and swirls
+round walls instead of piling up. Use it for ink, smoke, wind, water
+currents, or anything a game wants carried by a flow. The Fluid tank demo
+shows it.
+
+| API | What |
+| --- | --- |
+| `new Fluid({ width, height, ... })` | A grid of square cells. Options: `viscosity`, `diffusion`, `fade` (dye lost per second), `damping`, `vorticity`, `buoyancy`, `iterations` (pressure passes), `edges` |
+| `edges`, `setEdges({ left: 'open' })` | Each side is a `'wall'` (default) or `'open'`: flow may enter and leave there. Wind tunnels open left and right, chimneys top and bottom |
+| `addDye(x, y, r, color, amount)`, `clearDye` | Pour or wipe colored dye in a soft disc. Dye mixes as RGB |
+| `addForce(x, y, r, vx, vy)`, `setVelocity(...)` | Push the flow, or steer it toward a velocity (jets, fans, inflows that hold their speed) |
+| `setSolid`, `solidCircle`, `solidRect`, `clearSolids`, `isSolid` | Walls inside the grid; flow goes round them |
+| `velocity(x, y)`, `cellVelocity`, `speed`, `curl`, `pressure`, `dye`, `density` | Read the flow. Positions are in cells, `(0.5, 0.5)` is the centre of cell 0, 0 |
+| `advect(point, dt)` | Carry a point (a leaf, a boat, a spark) along the flow; it never enters a solid |
+| `step(dt)` | Advance. `time`, `totalDye`, `kineticEnergy` and `maxDivergence` help tests |
+| `drawFluid(buffer, fluid, { view })` | Draw two fluid cells per screen row: `'dye'` (glyph ramp colored by the dye, with a glow), `'velocity'` (a dash, bar or slash along the flow, colored by heading), `'curl'` (red clockwise, blue counter) or `'pressure'`. Solids draw as `#` |
+| `flowGlyph(vx, vy)` | The dash, bar or slash for a flow direction |
+
+Screen cells are about twice as tall as wide, so make the grid `cols` x
+`rows * 2`: each fluid cell is then square on screen. A 55 x 90 grid steps in
+about 3 to 5 ms. Only `+ - * /`, `Math.sqrt` and `Math.floor` are used, in a
+fixed order, so a run replays bit for bit anywhere.
+
+```ts
+const fluid = new Fluid({ width: g.cols, height: g.rows * 2, vorticity: 4, fade: 0.2, edges: { top: 'open' } });
+fluid.solidCircle(30, 50, 6);
+g.update = (dt) => {
+  fluid.setVelocity(10, 80, 3, 0, -30); // a jet
+  fluid.addDye(10, 80, 3, rgb(255, 140, 40), 0.4);
+  fluid.step(dt);
+  fluid.advect(boat, dt);
+};
+g.draw = () => drawFluid(g.buffer, fluid);
+```
+
+### flock (layer 4)
+
+Boids (Reynolds 1987): each boid steers by separation, alignment and
+cohesion with the neighbours inside its view, plus fleeing predators,
+swerving round obstacles and solid cells, and seeking or avoiding goals.
+Predators chase the nearest boid in sight and catch it on contact.
+Neighbours come from a spatial hash, so a step costs about the number of
+boids times their neighbours (150 boids take well under a millisecond).
+Positions are in square world units (a column is 1, a row is 2). The
+Flocking demo shows it.
+
+| API | What |
+| --- | --- |
+| `new Flock({ width, height, ... })` | Options (all live, change them any time): `edges` (`'wrap'`, `'bounce'`, `'steer'`), `perception`, `viewAngle`, `separationDistance`, `separation`, `alignment`, `cohesion`, `maxSpeed`, `minSpeed`, `maxForce`, `jitter`, `flee`, `fleeDistance`, `avoid`, `margin`, `solid`, predator `predatorSpeed`, `predatorSight`, `catchDistance`, `predatorRest`, `eat`, `seed` |
+| `add(x, y, vx, vy, species)`, `spawn(n, { species, x, y, w, h })`, `remove` | Boids flock with their own `species` and give the others room |
+| `addPredator`, `removePredator`, `caught` | Predators and who they caught on the last step (removed when `eat` is true) |
+| `obstacles`, `goals`, `solid` | Round obstacles `{ x, y, r }`; goals `{ x, y, strength, radius, species }` pull (positive) or push (negative); `solid(x, y)` for walls such as a `GridMap` |
+| `step(dt)`, `neighborsOf(b)`, `nearest(x, y)`, `polarization()`, `delta` | Advance; query what a boid sees; how aligned the flock is (0..1) |
+| `drawFlock(buffer, flock, { colors, glyph, obstacle })` | Boids as heading glyphs (`> < ^ v / \`) in species colors, brighter when fast, predators as `@` |
+| `headingGlyph(vx, vy)` | The glyph for a heading |
+| `Trail` | Fading trails on the cell grid: `markFlock` or `mark`, `fade`, `draw`. Works for anything that moves |
+
+All math is `+ - * /` and `Math.sqrt`, steering is worked out for every boid
+before any moves, and jitter comes from the seeded `random`, so a flock
+replays exactly.
+
+```ts
+const flock = new Flock({ width: g.cols, height: g.rows * 2, edges: 'steer', seed: 1 });
+flock.spawn(120);
+flock.addPredator(10, 10);
+flock.obstacles.push({ x: 30, y: 40, r: 5 });
+g.update = (dt) => flock.step(dt);
+g.draw = () => drawFlock(g.buffer, flock, { obstacle: { glyph: '#', fg: rgb(120, 140, 160) } });
 ```
 
 ### brand (layer 4)
