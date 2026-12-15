@@ -1,32 +1,39 @@
-hash 05988baa
-.-----------------------------.  CIPHERLOCK                                     
-| NATYALIPI         POCKET-20 |  359/1680 STEPS                                 
-|   .----------------------.  |                                                 
-|   |                      |  |  10 REM CIPHERLOCK                              
-|   | TRY1?9_............. |  |  20 C$="":T=0                                   
-|   |                      |  |  30 FOR I=1 TO 4                                
-|   '----------------------'  |  40 D$=STR$(INT(RAN#*10))                       
-|  INPUT                DEMO  |  50 FOR J=1 TO LEN(C$)                          
-|                             |  60 IF MID(C$,J,1)=D$ THEN 40                   
-| Q W E R T Y U I O P 7 8 9 / |  70 NEXT J                                      
-|                             |  80 C$=C$+D$:NEXT I                             
-| A S D F G H J K L = 4 5 6 * |  90 PRINT "CIPHERLOCK  4 DIGITS"                
-|                             |  100 T=T+1                                      
-| Z X C V B N M ; , $ 1 2 3 - |  110 PRINT "TRY";T;:INPUT G$                    
-|                             |  120 IF LEN(G$)<>4 THEN 110                     
-| < > SPC DEL AC    0 . EXE + |  130 H=0:B=0                                    
-|                             |  140 FOR I=1 TO 4:FOR J=1 TO 4                  
-'-----------------------------'  150 IF MID(G$,I,1)<>MID(C$,J,1) THEN 180       
-                                 160 IF I=J THEN H=H+1:GOTO 180                 
- like the FX-702P                170 B=B+1                                      
- 20 x 1 characters               180 NEXT J:NEXT I                              
- 220 statements a second         190 PRINT G$;"  ";H;" HIT ";B;" BLOW"          
-                                 200 IF H=4 THEN 250                            
- Enter (EXE) to play             210 IF T<10 THEN 100                           
-                                 220 PRINT "JAMMED. CODE ";C$                   
-                                 230 GOTO 20                                    
-                                 250 PRINT "OPENED: ";T;" TRIES"                
-                                 260 GOTO 20                                    
+hash 6ac179cf
+                                                                                
+ .-----------------------------.  POCKET-20: like the FX-702P                   
+ | NATYALIPI         POCKET-20 |  20 x 1 characters, 220 statements a second    
+ |   .----------------------.  |                                                
+ |   |                      |  |  PROGRAM: CIPHERLOCK                           
+ |   | TRY1?9_............. |  |  359/1680 STEPS                                
+ |   |                      |  |                                                
+ |   '----------------------'  |  10 REM CIPHERLOCK                             
+ |  INPUT                DEMO  |  20 C$="":T=0                                  
+ |                             |  30 FOR I=1 TO 4                               
+ | Q W E R T Y U I O P 7 8 9 / |  40 D$=STR$(INT(RAN#*10))                      
+ |                             |  50 FOR J=1 TO LEN(C$)                         
+ | A S D F G H J K L = 4 5 6 * |  60 IF MID(C$,J,1)=D$ THEN 40                  
+ |                             |  70 NEXT J                                     
+ | Z X C V B N M ; , $ 1 2 3 - |  80 C$=C$+D$:NEXT I                            
+ |                             |  90 PRINT "CIPHERLOCK  4 DIGITS"               
+ | < > SPC DEL AC    0 . EXE + |  100 T=T+1                                     
+ |                             |  110 PRINT "TRY";T;:INPUT G$                   
+ '-----------------------------'  120 IF LEN(G$)<>4 THEN 110                    
+                                  130 H=0:B=0                                   
+ HOW TO PLAY                      140 FOR I=1 TO 4:FOR J=1 TO 4                 
+ The lock holds four different    150 IF MID(G$,I,1)<>MID(C$,J,1) THEN 180      
+ digits. At TRY?, type four       160 IF I=J THEN H=H+1:GOTO 180                
+ digits and press EXE. The        170 B=B+1                                     
+ answer: HIT is a right digit in  180 NEXT J:NEXT I                             
+ the right place, BLOW a right    190 PRINT G$;"  ";H;" HIT ";B;" BLOW"         
+ digit in the wrong place. Press  200 IF H=4 THEN 250                           
+ EXE to try again. Open it        210 IF T<10 THEN 100                          
+ within ten tries.                220 PRINT "JAMMED. CODE ";C$                  
+                                  230 GOTO 20                                   
+ 0 to 9     type a digit          250 PRINT "OPENED: ";T;" TRIES"               
+ Backspace  DEL: rub one out      260 GOTO 20                                   
+ Enter      EXE: enter, or go on                                                
+ Tab        six times faster                                                    
+ Esc        menu                                                                
                                                                                 
                                                                                 
                                                                                 
@@ -36,11 +43,4 @@ hash 05988baa
                                                                                 
                                                                                 
                                                                                 
-                                                                                
-                                                                                
-                                                                                
-                                                                                
-                                                                                
-                                                                                
-                                                                                
-demo playing  -  Enter: play   Esc: menu                                        
+ demo playing  -  Enter: play   Esc: menu                                       

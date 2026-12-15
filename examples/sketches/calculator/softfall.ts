@@ -65,7 +65,9 @@ export const softfallGame: CalcGame = {
   title: 'Softfall',
   model: POCKET_20,
   source: SOFTFALL_BAS,
-  help: 'burn 0-30, Enter: EXE, Bksp: DEL',
+  help: 'type a burn 0-30   Bksp: DEL',
+  howTo: 'Each turn the LCD shows H height, V speed (minus is falling) and F fuel. Type a burn from 0 to 30 and press EXE. Gravity adds 5 to your fall each turn and a burn of B takes off B/2, so 10 holds you steady. Touch down at V of -6 or slower. Fuel is tight: fall free, then burn hard late.',
+  controls: [['0 to 9', 'type the burn'], ['Backspace', 'DEL: rub one out'], ['Enter', 'EXE: burn, or go on']],
   bot,
 };
 

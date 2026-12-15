@@ -73,6 +73,8 @@ export const digitSiegeGame: CalcGame = {
   source: DIGIT_SIEGE_BAS,
   keys: [['ArrowUp', '.'], ['ArrowRight', '.'], ['Space', '+'], ['ArrowLeft', '+']],
   help: '. or Up: aim   + or Space: fire',
+  howTo: 'Digits march in from the right toward your wall ]. The first LCD cell is your aim, the second your lives. Step your aim until it matches the nearest digit, then fire. Shoot digits that add up to a multiple of ten and a saucer n comes next: aim at n for 300. Each wave is 16 digits and 30 shots; a row that reaches the wall costs a life.',
+  controls: [['. or Up', 'step the aim'], ['+ or Space', 'fire'], ['Enter', 'EXE: go on']],
   bot,
 };
 

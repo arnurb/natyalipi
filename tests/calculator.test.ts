@@ -181,13 +181,16 @@ describe('calculator games', () => {
     }
   });
 
-  it('every game runs headless in its screen size', () => {
+  it('every game runs headless in 80 x 45, with its how-to-play card', () => {
     for (const c of CALCULATORS) {
-      const { g, loop } = headless({ cols: c.screen!.cols, rows: c.screen!.rows, seed: 1 }, c.setup);
+      expect(c.screen).toBeUndefined();
+      const { g, loop } = headless({ cols: 80, rows: 45, seed: 1 }, c.setup);
       loop.step(600);
       const text = g.buffer.toText();
       expect(text).toContain('NATYALIPI');
       expect(text).toContain(c.title.toUpperCase());
+      expect(text).toContain('HOW TO PLAY');
+      expect(text).toContain('Esc');
     }
   });
 

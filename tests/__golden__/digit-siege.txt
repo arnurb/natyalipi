@@ -1,46 +1,46 @@
-hash d25a8e0a
-.-----------------------------.  DIGIT SIEGE                                    
-| NATYALIPI         POCKET-12 |  656/1568 STEPS                                 
-|       .--------------.      |                                                 
-|       |              |      |  10 REM DIGIT SIEGE                             
-|       | 53]........6 |      |  20 S=0:L=3:V=1:Z=0                             
-|       |              |      |  30 Q$="":G=0:N=16:R=16:M=30:U=0:T=0            
-|       '--------------'      |  40 D=24-2*V:IF D<8 THEN D=8                    
-|  RUN                  DEMO  |  50 A$=MID("0123456789n",G+1,1)                 
-|                             |  60 PRINT CSR 0;A$;L;"]";MID("         ",1,9-LE>
-| Q W E R T Y U I O P 7 8 9 / |  70 K$=KEY                                      
-|                             |  80 IF K$="." THEN G=G+1:IF G>10 THEN G=0       
-| A S D F G H J K L = 4 5 6 * |  90 IF K$="+" THEN GOSUB 300                    
-|                             |  100 IF R=0 THEN 400                            
-| Z X C V B N M ; , $ 1 2 3 - |  110 IF M=0 THEN 500                            
-|                             |  120 T=T+1:IF T<D THEN 50                       
-| < > SPC DEL AC    0 . EXE + |  130 T=0:IF LEN(Q$)=9 THEN 200                  
-|                             |  140 B$=" ":IF N=0 THEN 170                     
-'-----------------------------'  150 N=N-1:B$=STR$(INT(RAN#*10))                
-                                 160 IF U=1 THEN B$="n":U=0                     
- like the PB-100, FX-700P        170 Q$=Q$+B$:GOTO 50                           
- 12 x 1 characters               200 L=L-1:BEEP 1                               
- 180 statements a second         210 FOR I=1 TO 9:IF MID(Q$,I,1)<>" " THEN R=R-1
-                                 220 NEXT I                                     
- Enter (EXE) to play             230 Q$="":CLS:PRINT "  WALL HIT"               
-                                 240 IF L=0 THEN 500                            
-                                 250 GOTO 40                                    
-                                 300 M=M-1:BEEP 0                               
-                                 310 FOR I=1 TO LEN(Q$)                         
-                                 320 IF MID(Q$,I,1)=A$ THEN 350                 
-                                 330 NEXT I                                     
-                                 340 RETURN                                     
-                                 350 Q$=MID(Q$,1,I-1)+MID(Q$,I+1):R=R-1         
-                                 360 IF A$="n" THEN S=S+300:RETURN              
-                                 370 S=S+10*(9-LEN(Q$)+I):Z=Z+VAL(A$)           
-                                 380 IF Z-10*INT(Z/10)=0 THEN IF VAL(A$)>0 THEN>
-                                 390 RETURN                                     
-                                 400 S=S+10*M:V=V+1                             
-                                 410 CLS:PRINT "WAVE ";V-1;" CLEAR"             
-                                 420 GOTO 30                                    
-                                 500 CLS:PRINT "END ";S                         
-                                 510 GOTO 20                                    
+hash 46f2f59d
                                                                                 
+ .-----------------------------.  POCKET-12: like the PB-100, FX-700P           
+ | NATYALIPI         POCKET-12 |  12 x 1 characters, 180 statements a second    
+ |       .--------------.      |                                                
+ |       |              |      |  PROGRAM: DIGIT SIEGE                          
+ |       | 53]........6 |      |  656/1568 STEPS                                
+ |       |              |      |                                                
+ |       '--------------'      |  10 REM DIGIT SIEGE                            
+ |  RUN                  DEMO  |  20 S=0:L=3:V=1:Z=0                            
+ |                             |  30 Q$="":G=0:N=16:R=16:M=30:U=0:T=0           
+ | Q W E R T Y U I O P 7 8 9 / |  40 D=24-2*V:IF D<8 THEN D=8                   
+ |                             |  50 A$=MID("0123456789n",G+1,1)                
+ | A S D F G H J K L = 4 5 6 * |  60 PRINT CSR 0;A$;L;"]";MID("         ",1,9-> 
+ |                             |  70 K$=KEY                                     
+ | Z X C V B N M ; , $ 1 2 3 - |  80 IF K$="." THEN G=G+1:IF G>10 THEN G=0      
+ |                             |  90 IF K$="+" THEN GOSUB 300                   
+ | < > SPC DEL AC    0 . EXE + |  100 IF R=0 THEN 400                           
+ |                             |  110 IF M=0 THEN 500                           
+ '-----------------------------'  120 T=T+1:IF T<D THEN 50                      
+                                  130 T=0:IF LEN(Q$)=9 THEN 200                 
+ HOW TO PLAY                      140 B$=" ":IF N=0 THEN 170                    
+ Digits march in from the right   150 N=N-1:B$=STR$(INT(RAN#*10))               
+ toward your wall ]. The first    160 IF U=1 THEN B$="n":U=0                    
+ LCD cell is your aim, the        170 Q$=Q$+B$:GOTO 50                          
+ second your lives. Step your     200 L=L-1:BEEP 1                              
+ aim until it matches the         210 FOR I=1 TO 9:IF MID(Q$,I,1)<>" " THEN R=> 
+ nearest digit, then fire. Shoot  220 NEXT I                                    
+ digits that add up to a          230 Q$="":CLS:PRINT "  WALL HIT"              
+ multiple of ten and a saucer n   240 IF L=0 THEN 500                           
+ comes next: aim at n for 300.    250 GOTO 40                                   
+ Each wave is 16 digits and 30    300 M=M-1:BEEP 0                              
+ shots; a row that reaches the    310 FOR I=1 TO LEN(Q$)                        
+ wall costs a life.               320 IF MID(Q$,I,1)=A$ THEN 350                
+                                  330 NEXT I                                    
+ . or Up     step the aim         340 RETURN                                    
+ + or Space  fire                 350 Q$=MID(Q$,1,I-1)+MID(Q$,I+1):R=R-1        
+ Enter       EXE: go on           360 IF A$="n" THEN S=S+300:RETURN             
+ Tab         six times faster     370 S=S+10*(9-LEN(Q$)+I):Z=Z+VAL(A$)          
+ Esc         menu                 380 IF Z-10*INT(Z/10)=0 THEN IF VAL(A$)>0 TH> 
+                                  390 RETURN                                    
+                                  400 S=S+10*M:V=V+1                            
+                                  410 CLS:PRINT "WAVE ";V-1;" CLEAR"            
+                                  420 GOTO 30                                   
                                                                                 
-                                                                                
-demo playing  -  Enter: play   Esc: menu                                        
+ demo playing  -  Enter: play   Esc: menu                                       
