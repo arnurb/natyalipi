@@ -1,5 +1,6 @@
 import { type SketchHandle, creditsSummary, formatCredits, hex, sketch } from '../../src';
 import { demos } from '../sketches';
+import '@fontsource/noto-sans-devanagari/devanagari-500.css';
 import { likes, startAnalytics } from '../site/analytics';
 import { likeButton } from '../site/likes';
 import { mountCrtToggle } from '../site/crt-toggle';
@@ -21,8 +22,9 @@ function mount(
   setup: Parameters<typeof sketch>[1],
   warmup: number,
   clearColor = hex('#000000'),
+  scriptFontFamily?: string,
 ): SketchHandle {
-  const handle = sketch({ cols, rows, fontSize, clearColor, interactive: false, autostart: false, crtMode: 'css' }, setup, parent);
+  const handle = sketch({ cols, rows, fontSize, clearColor, scriptFontFamily, interactive: false, autostart: false, crtMode: 'css' }, setup, parent);
   const canvas = handle.renderer.canvas;
   canvas.style.width = '100%';
   canvas.style.height = 'auto';
@@ -61,7 +63,16 @@ for (const d of demos) {
   list.append(li);
   // Finer games shrink their font so every tile is the same width.
   const size = d.screen ?? { cols: 80, rows: 45 };
-  previews.set(screen, mount(screen, size.cols, size.rows, (8 * 80) / size.cols, d.setup, 240));
+  const fontSize = (8 * 80) / size.cols;
+  if (d.scriptFont) {
+    // Devanagari tiles wait for their font, so aksharas are measured in it, then join the others.
+    const family = d.scriptFont;
+    void Promise.race([document.fonts.load(`20px ${family}`, 'अक्षर'), new Promise((r) => setTimeout(r, 3000))]).then(() => {
+      const h = mount(screen, size.cols, size.rows, fontSize, d.setup, 240, undefined, family);
+      previews.set(screen, h);
+      if (!reducedMotion) seen?.observe(screen);
+    });
+  } else previews.set(screen, mount(screen, size.cols, size.rows, fontSize, d.setup, 240));
 }
 
 /** A classic's tile says what it rebuilds, with the original's license, and links the notes. */
@@ -91,9 +102,10 @@ function tileCredits(credits: (typeof demos)[number]['credits']): HTMLElement {
 }
 
 // Only animate what is on screen, and nothing at all for reduced motion.
+let seen: IntersectionObserver | undefined;
 if (!reducedMotion) {
   header.loop.start();
-  const seen = new IntersectionObserver((entries) => {
+  seen = new IntersectionObserver((entries) => {
     for (const e of entries) {
       const loop = previews.get(e.target)?.loop;
       if (e.isIntersecting) loop?.start();

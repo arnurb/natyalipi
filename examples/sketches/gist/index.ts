@@ -1,4 +1,4 @@
-import { type Color, Random, type Sketch, type SketchSetup, aksharaText, aksharaWidth, hex, shade } from '../../../src';
+import { type Color, PauseMenu, Random, type Sketch, type SketchSetup, aksharaText, aksharaWidth, hex, shade } from '../../../src';
 import { decode, encode, hex2, isciiChar } from './iscii';
 import { CHART_ROWS, baseKey, inscriptBytes, inscriptChar, keyForByte, shiftOf } from './inscript';
 import { LEVELS, type Word, isRoman } from './words';
@@ -81,6 +81,7 @@ export const VARSHA_BINDINGS = {
   script: ['Tab'],
   erase: ['Backspace'],
   ok: ['Enter', 'Space'],
+  fire: ['Enter', 'Space'],
   up: ['ArrowUp'],
   down: ['ArrowDown'],
   typing: ['Quote', 'Slash', 'Backquote', 'BracketLeft', 'BracketRight', 'Backslash'],
@@ -235,6 +236,7 @@ export const akshar: SketchSetup = (g: Sketch) => {
   let chartBytes: number[] = [];
   let chartScript: Script = 'dev';
   let blink = 0;
+  const pause = new PauseMenu({ cols: g.cols, rows: g.rows, credits: g.credits });
 
   const keys = (codes: string[]) => codes.some((c) => g.input.pressed(c));
 
@@ -253,7 +255,15 @@ export const akshar: SketchSetup = (g: Sketch) => {
       else if (pick === 2) screen = 'about';
       return;
     }
-    if (keys(['Escape'])) {
+    if (screen === 'play') {
+      if (pause.open) {
+        const a = pause.update(g);
+        if (a === 'restart') s = newVarsha(Math.floor(Math.random() * 1e6));
+        else if (a === 'title') screen = 'title';
+        return;
+      }
+      if (keys(['Escape'])) return pause.show();
+    } else if (keys(['Escape'])) {
       screen = 'title';
       return;
     }
@@ -296,7 +306,10 @@ export const akshar: SketchSetup = (g: Sketch) => {
     if (screen === 'title') drawTitle();
     else if (screen === 'about') drawAbout();
     else if (screen === 'chart') drawChart();
-    else drawPlay();
+    else {
+      drawPlay();
+      if (pause.open) pause.draw(g.buffer);
+    }
     // Always say what this is.
     const label = ' COUNTERFACTUAL PROTOTYPE · imagined, not reconstructed · no GIST game known ';
     g.text(Math.floor((g.cols - label.length) / 2), g.rows - 1, label, hex('#1a0e00'), DIM);
@@ -389,7 +402,7 @@ export const akshar: SketchSetup = (g: Sketch) => {
       }
     }
     drawKeyboard(s.ground + 5, hintKey, s.script);
-    g.text(1, g.rows - 2, 'TAB script  ·  BACKSPACE un-key  ·  ESC menu', FAINT);
+    g.text(1, g.rows - 2, 'TAB script  ·  BACKSPACE un-key  ·  ESC pause', FAINT);
 
     if (s.over) {
       const bx = 20;

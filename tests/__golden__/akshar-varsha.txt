@@ -1,0 +1,46 @@
+hash 6ccdcf83
+ GIST-86  अक्षर वर्षा                                      C-DAC style terminal 
+                                                                                
+                                                                                
+                                                                                
+                #  # #  ## # #  #  ##      # #  #  ##   ## # #  #               
+               # # # # #   # # # # # #     # # # # # # #   # # # #              
+               ### ##   #  ### ### ##      # # ### ##   #  ### ###              
+               # # # #   # # # # # # #     # # # # # #   # # # # #              
+               # # # # ##  # # # # # #      #  # # # # ##  # # # #              
+                                                                                
+                                                                                
+                                  अक्षर वर्षा                                   
+                                                                                
+         rain of letters  ·  a typing game for the Devanagari terminal          
+                                                                                
+                                                                                
+                                                                                
+                       >> १ खेलें         PLAY                                  
+                                                                                
+                          २ कोड चार्ट    ISCII CODE CHART                      
+                                                                                
+                          ३ परिचय     ABOUT THIS PROTOTYPE                  
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+    A game that might have shipped with a GIST card around 1986, to show off    
+    Devanagari on an ordinary terminal. The terminal, keyboard and code page    
+           are real. No game for them is known: this one is imagined.           
+                                                                                
+                                                                                
+                  1 2 3 or arrows + ENTER  ·  ESC back to this menu             
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+      औ    ऐ    आ    ई    ऊ    भ    ङ    घ    ध    झ    ढ    ञ      
+    q ौ  w ै  e ा  r ी  t ू  y ब  u ह  i ग  o द  p ज  [ ड  ] ़      
+                                                                                
+        ओ    ए    अ    इ    उ    फ    ऱ    ख    थ    छ    ठ          
+      a ो  s े  d ्  f ि  g ु  h प  j र  k क  l त  ; च  ' ट          
+                                                                                
+          ऎ    ँ    ण    ऩ    ऴ    ळ    श    ष    ।    य़              
+        z ॆ  x ं  c म  v न  b व  n ल  m स  ,     .     / य              
+  COUNTERFACTUAL PROTOTYPE · imagined, not reconstructed · no GIST game known   
