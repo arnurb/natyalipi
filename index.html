@@ -17,20 +17,36 @@
       <p class="tagline">a 3D ASCII game engine for the browser and the terminal</p>
     </header>
     <main>
-      <nav class="tool-links" aria-label="Sections and tools">
-        <a class="tool-button" href="#games" title="Playable games made with the engine">[ games ]</a>
-        <a class="tool-button" href="#atari" title="Pong and Bricksmith: Atari-era arcade games redrawn in characters">[ atari ]</a>
-        <a class="tool-button" href="#classic" title="Command-line classics rebuilt in the engine, with notes on how">[ classic terminal ]</a>
-        <a class="tool-button" href="#calculator" title="Games written in calculator BASIC, run on emulated Casio-style programmable calculators">[ calculator basic ]</a>
-        <a class="tool-button" href="#tech" title="Demos of engine features: lighting, shadows, 3D, particles">[ tech showcase ]</a>
-        <a class="tool-button" href="#community" title="Games made by players, reviewed before they appear">[ community ]</a>
-        <a class="tool-button" href="./examples/learn.html" title="Ten minute interactive tutorials, and game design video ideas">[ learn ]</a>
-        <a class="tool-button" href="./examples/editor.html" title="Paint maps and levels, draw glyph sprites, play test them">[ editor ]</a>
-        <a class="tool-button" href="./examples/docs.html" title="How the engine is built: layers, modules and APIs">[ engine docs ]</a>
-        <a class="tool-button" href="./examples/replay.html" title="Watch recorded games step by step: trained AI agents for now, with what they see and why they act">[ replays ]</a>
+      <nav class="tool-links menu-rows" aria-label="Sections and tools">
+        <div class="menu-row" role="group" aria-labelledby="menu-play">
+          <span id="menu-play" class="menu-label">play</span>
+          <div class="menu-items">
+            <a class="tool-button" href="#games" title="Original games made with the engine">[ original ]</a>
+            <a class="tool-button" href="#atari" title="Pong and Bricksmith: Atari-era arcade games redrawn in characters">[ atari ]</a>
+            <a class="tool-button" href="#classic" title="Command-line classics rebuilt in the engine, with notes on how">[ terminal ]</a>
+            <a class="tool-button" href="#calculator" title="Games written in calculator BASIC, run on emulated Casio-style programmable calculators">[ calculator ]</a>
+          </div>
+        </div>
+        <div class="menu-row" role="group" aria-labelledby="menu-make">
+          <span id="menu-make" class="menu-label">make</span>
+          <div class="menu-items">
+            <a class="tool-button" href="./examples/learn.html" title="Ten minute interactive tutorials, and game design video ideas">[ learn ]</a>
+            <a class="tool-button" href="./examples/docs.html" title="How the engine is built: layers, modules and APIs">[ docs ]</a>
+            <a class="tool-button" href="./examples/editor.html" title="Paint maps and levels, draw glyph sprites, play test them">[ editor ]</a>
+            <a class="tool-button" href="#tech" title="Demos of engine features: lighting, shadows, 3D, particles">[ tech showcase ]</a>
+            <a class="tool-button" href="./examples/replay.html" title="Watch recorded games step by step: trained AI agents for now, with what they see and why they act">[ replays ]</a>
+          </div>
+        </div>
+        <div class="menu-row" role="group" aria-labelledby="menu-engage">
+          <span id="menu-engage" class="menu-label">engage</span>
+          <div class="menu-items">
+            <a class="tool-button" href="#community" title="Games made by players, reviewed before they appear">[ community ]</a>
+            <a class="tool-button" href="./examples/history.html" title="The platforms and games behind this site, and writing about them">[ history ]</a>
+          </div>
+        </div>
       </nav>
       <section id="games" class="tile-section" aria-labelledby="games-title">
-        <h2 id="games-title" class="section">-- games --</h2>
+        <h2 id="games-title" class="section">-- original games --</h2>
         <ul id="games-list" class="demos"></ul>
       </section>
       <section id="atari" class="tile-section" aria-labelledby="atari-title">
@@ -48,6 +64,11 @@
         <p class="section-note">games for Casio-style programmable calculators, written in their own BASIC and run on an emulated machine: the same tiny LCD, keys and speed &middot; <a href="https://github.com/arnurb/Natyalipi/blob/main/docs/calculator/README.md">reconstruction notes</a></p>
         <ul id="calculator-list" class="demos"></ul>
       </section>
+      <section id="learn" class="tile-section" aria-labelledby="learn-title">
+        <h2 id="learn-title" class="section">-- learn --</h2>
+        <p class="section-note">ten minute tutorials: edit the code, watch the stage change &middot; <a href="./examples/learn.html#shorts">game design short video ideas</a></p>
+        <ul id="learn-list" class="learn-strip"></ul>
+      </section>
       <section id="tech" class="tile-section" aria-labelledby="tech-title">
         <h2 id="tech-title" class="section">-- tech showcase --</h2>
         <p class="section-note">engine features on their own: lighting, shadows, 3D shading, particles</p>
@@ -57,11 +78,6 @@
         <h2 id="community-title" class="section">-- community games --</h2>
         <p class="section-note">made by players with the engine, reviewed before they appear &middot; <a href="./examples/community.html#submit">submit your game</a></p>
         <ul id="community-list" class="demos"></ul>
-      </section>
-      <section id="learn" class="tile-section" aria-labelledby="learn-title">
-        <h2 id="learn-title" class="section">-- learn --</h2>
-        <p class="section-note">ten minute tutorials: edit the code, watch the stage change &middot; <a href="./examples/learn.html#shorts">game design short video ideas</a></p>
-        <ul id="learn-list" class="learn-strip"></ul>
       </section>
     </main>
     <footer class="site-footer">
