@@ -1,4 +1,5 @@
 import { sketch } from '../../src';
+import { mountCrtToggle } from '../site/crt-toggle';
 import { bricksmithView } from '../sketches/bricksmith';
 import type { BrickState, BrickEvent } from '../sketches/bricksmith';
 import { pongView } from '../sketches/pong';
@@ -31,7 +32,8 @@ const policyEl = $<HTMLDivElement>('policy');
 const obsEl = $<HTMLDivElement>('obs');
 const sampleSel = $<HTMLSelectElement>('sample');
 
-const handle = sketch({ cols: 80, rows: 45, fontSize: 14, interactive: false, splash: false }, () => {}, $('stage'));
+const handle = sketch({ cols: 80, rows: 45, fontSize: 14, interactive: false, splash: false, crt: 'saved' }, () => {}, $('stage'));
+mountCrtToggle();
 const g = handle.g;
 const canvas = $('stage').querySelector('canvas')!;
 const drawPong = pongView(g);

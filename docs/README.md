@@ -115,6 +115,7 @@ functions. The rest of the engine is plain TypeScript that also runs in Node.
 | `listenPointer(element, cols, rows, sink)` | Mouse, pen and touch mapped to cell coordinates |
 | `createAudioContext()`, `onUserGesture(target, fn)` | Web Audio, unlocked on the first key or click |
 | `defaultStore()`, `MemoryStore` | localStorage where allowed, memory elsewhere |
+| `prefersReducedMotion()`, `watchReducedMotion(fn)`, `watchPreference(key, fn)`, `announcePreference(key)`, `wrapCanvas`, `createLayerCanvas`, `createLayerElement` | The reduced-motion setting, notice of a saved preference changing in any tab, and layers stacked over a canvas (the CRT look) |
 | `createCanvas(parent)`, `createOffscreenCanvas(w, h)`, `pixelRatio()` | Canvas mounting, hidden canvases for images, and device pixel ratio |
 | `openSocket(url)`, `openBroadcast(name)`, `createPeer(config)` | WebSocket, BroadcastChannel and WebRTC; undefined where missing |
 | `canvasToBlob(canvas)`, `downloadBlob(blob, name)`, `shareFile(blob, name, text)` | Save a picture, or open the system share sheet with it (falls back to a download) |
@@ -151,6 +152,7 @@ functions. The rest of the engine is plain TypeScript that also runs in Node.
 | `AnsiRenderer` | Terminal backend: dirty cells as cursor moves, glyphs and 24-bit, 256 or 16 colors (`sgr`, `xterm256`), one synchronized write per frame. Double-width glyphs get a one-cell stand-in (`narrow`) so rows stay aligned |
 | `bufferToSvg(buf, { cell, background, radius })` | A frame as an SVG of real text glyphs, for icons and print (the favicon is one) |
 | `renderImage(buf, { fontSize })` | Draw a buffer once onto an offscreen canvas, to save or share as a PNG (browser only) |
+| `CrtDisplay`, `crtCss`, `CRT_PRESETS` | CRT look over the browser canvas: WebGL2 two-pass post-process (phosphor tint and afterglow, then curvature, bloom, scanlines, aperture grille, hum, vignette), or CSS where WebGL2 is missing. Phosphors `green` (P1), `amber` (P3), `white` (P4), `color` (TV). Never touches the CellBuffer, so headless runs and golden frames are unchanged. Saved choice: `loadCrtPreference`, `saveCrtPreference` (key `natyalipi.crt`); URL form `crtToParam`, `crtFromParam` |
 | `takeSnapshot(buf, x, y, w, h)`, `drawSnapshot(buf, snap, x, y)`, `isSnapshot` | A region as compact text: glyphs plus 15-bit colors, run-length coded (`encodeColors`, `decodeColors`). A 160 x 54 picture is a few kB, so pictures can live in localStorage or a database as plain text |
 
 ### input (layer 3)
@@ -422,7 +424,8 @@ the panel art as rows of characters with a color per glyph. Liar's Compass
 
 | API | What |
 | --- | --- |
-| `sketch(options, setup, parent)` | Mounts a canvas and starts a game in the browser, after the "Made with Natyalipi" intro (`splash: false` to leave it out, e.g. for previews); returns `{ g, loop, renderer, stop }` |
+| `sketch(options, setup, parent)` | Mounts a canvas and starts a game in the browser, after the "Made with Natyalipi" intro (`splash: false` to leave it out, e.g. for previews); returns `{ g, loop, renderer, crt, stop }`. `crt: 'saved'` follows the site-wide CRT switch, `crt: CRT_PRESETS.amber` pins a look, `crtMode: 'css'` keeps it CSS-only for pages with many thumbnails |
+| `CrtHost` (`handle.crt`) | The CRT look on one sketch: `set(settings or null)`, `followSaved()`, `using` (`'off'`, `'webgl'` or `'css'`). The 2D canvas stays underneath and keeps taking pointer input; hum is off with reduced motion |
 | `headless(options, setup)` | The same game with no display, for tests and tools; returns `{ g, loop, renderer }` |
 | `terminalSketch(options, setup)` | The same game in a terminal under Node: centered, paused with a note while the window is too small, Ctrl+C quits, no sound. Returns `{ g, loop, renderer, keys, stop, stopped }` (see [Running in a terminal](#running-in-a-terminal)) |
 | `Sketch` (`g`) | What a game receives: `g.update` and `g.draw` callbacks; drawing (`char`, `text`, `rect`, `line`, `banner`, `color`, `rgb`, `hsl`); `g.input`, `g.pointer`, `g.beep`, `g.jingle`, `g.music`, `g.random`, `g.buffer`; `g.credits` from `SketchOptions.credits` |

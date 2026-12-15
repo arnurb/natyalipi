@@ -2,6 +2,7 @@ import { formatCredits } from '../../src';
 import { likes, startAnalytics, trackPlay } from '../site/analytics';
 import { likeButton } from '../site/likes';
 import { readFrameMessage } from './protocol';
+import { crtParam, mountCrtToggle } from '../site/crt-toggle';
 import { findCommunity, statsId } from './registry';
 
 /**
@@ -52,7 +53,10 @@ if (!entry) {
     frame.style.width = `min(100%, calc((100vh - 150px) * ${w / h}))`;
   };
   shape((m.cols ?? 80) * 0.6, (m.rows ?? 45) * 1.2);
-  frame.src = `./community-frame.html?game=${encodeURIComponent(m.id)}`;
+  // The sandboxed frame cannot read the site's storage, so the CRT choice goes in its URL (read once, on load).
+  const crt = crtParam();
+  frame.src = `./community-frame.html?game=${encodeURIComponent(m.id)}${crt ? `&crt=${encodeURIComponent(crt)}` : ''}`;
+  mountCrtToggle();
   frame.addEventListener('load', () => frame.focus());
 
   addEventListener('message', (e) => {

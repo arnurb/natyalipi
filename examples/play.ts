@@ -1,4 +1,5 @@
-import { Library, creditsSummary, sketch } from '../src';
+import { Library, crtFromParam, creditsSummary, sketch } from '../src';
+import { mountCrtToggle } from './site/crt-toggle';
 import { likes, startAnalytics, trackPlay } from './site/analytics';
 import { likeButton } from './site/likes';
 import { demos } from './sketches';
@@ -32,7 +33,13 @@ if (mapName) document.getElementById('title')!.textContent = `/ ${demo.title} / 
 const setup = demo.load && (map || art) ? demo.load(map, art) : demo.setup;
 // ?splash=0 skips the 'Made with Natyalipi' intro (for screenshots and smoke tests).
 const size = demo.screen ?? { cols: 80, rows: 45, fontSize: 14 };
-const handle = sketch({ ...size, credits: demo.credits, splash: params.get('splash') !== '0' }, setup, document.getElementById('stage')!);
+// The CRT look follows the site-wide switch; ?crt=amber (or amber,0.35,0.5,...) pins one for a demo or a link, ?crt=off turns it off.
+const pinned = params.get('crt');
+const crt = pinned === 'off' ? null : (crtFromParam(pinned) ?? 'saved');
+const handle = sketch({ ...size, credits: demo.credits, splash: params.get('splash') !== '0', crt }, setup, document.getElementById('stage')!);
+mountCrtToggle();
+// A pinned look gives way once the visitor uses the switch.
+if (crt !== 'saved') handle.crt.followSavedLater();
 // Who made it, under the game (also in the pause menu's Credits screen).
 document.getElementById('credits')!.textContent = creditsSummary(demo.credits, '  ·  ');
 // For smoke tests and debugging from the console.
@@ -53,7 +60,7 @@ const tick = () => {
   if (now - last >= 500) {
     const fps = (frames * 1000) / (now - last);
     const s = handle.loop.stats;
-    stats.textContent = `${fps.toFixed(0)} fps  update ${s.updateMs.toFixed(2)} ms  draw+present ${s.renderMs.toFixed(2)} ms  dirty ${handle.renderer.lastDirtyCount}/${handle.g.buffer.size} cells`;
+    stats.textContent = `${fps.toFixed(0)} fps${handle.crt.using === 'off' ? '' : `  crt ${handle.crt.using}`}  update ${s.updateMs.toFixed(2)} ms  draw+present ${s.renderMs.toFixed(2)} ms  dirty ${handle.renderer.lastDirtyCount}/${handle.g.buffer.size} cells`;
     frames = 0;
     last = now;
   }

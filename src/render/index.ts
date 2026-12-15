@@ -9,3 +9,4 @@ export * from './image';
 export * from './snapshot';
 export * from './svg';
 export * from './text';
+export * from './crt';

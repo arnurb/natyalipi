@@ -14,6 +14,9 @@ import { Canvas2DRenderer } from '../render/backends/canvas2d';
 import { TextRenderer } from '../render/backends/text';
 import type { Credits } from '../ui/credits';
 import { Splash } from '../brand/splash';
+import { now } from '../platform/frames';
+import type { CrtSettings } from '../render/crt';
+import { CrtHost, type CrtMode } from './crt-host';
 
 export interface SketchOptions {
   cols?: number;
@@ -42,6 +45,15 @@ export interface SketchOptions {
    * and headless runs.
    */
   splash?: boolean;
+  /**
+   * Browser only. A CRT look over the canvas: settings to turn it on, 'saved'
+   * to follow the site-wide choice saved in localStorage (and its changes), or
+   * off when unset. Never affects the cell buffer, so headless runs and
+   * golden frames are the same either way.
+   */
+  crt?: CrtSettings | 'saved' | null;
+  /** Browser only. 'css' draws the CRT look with CSS only, for pages with many small sketches. Default 'auto' (WebGL2, CSS where missing). */
+  crtMode?: CrtMode;
 }
 
 /**
@@ -248,6 +260,8 @@ export interface SketchHandle {
   g: Sketch;
   loop: FixedStepLoop;
   renderer: Canvas2DRenderer;
+  /** The CRT look: handle.crt.set(settings) or set(null), handle.crt.using. */
+  crt: CrtHost;
   stop(): void;
 }
 
@@ -266,20 +280,30 @@ export function sketch(options: SketchOptions, setup: SketchSetup, parent?: HTML
     g.sound.attach(defaultTarget());
     g.pointer.attach(canvas, g.cols, g.rows);
   }
+  const crt = new CrtHost(renderer, g.rows, options.crtMode);
+  if (options.crt === 'saved') crt.followSaved();
+  else if (options.crt) crt.set(options.crt);
   setup(g);
-  const loop = hostLoop(g, options, options.splash ?? interactive, () => renderer.present());
+  const loop = hostLoop(g, options, options.splash ?? interactive, () => {
+    renderer.present();
+    crt.afterPresent(now() / 1000);
+  });
   if (options.autostart ?? true) loop.start();
   return {
     g,
     loop,
     renderer,
+    crt,
     stop() {
       loop.stop();
+      crt.dispose();
       g.music.stop();
       g.input.dispose();
       g.pointer.dispose();
       g.sound.dispose();
-      canvas.remove();
+      const box = canvas.parentElement;
+      if (box?.dataset.natyalipiScreen === '1') box.remove();
+      else canvas.remove();
     },
   };
 }

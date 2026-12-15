@@ -2,9 +2,11 @@ import { type SketchHandle, creditsSummary, formatCredits, hex, sketch } from '.
 import { demos } from '../sketches';
 import { likes, startAnalytics } from '../site/analytics';
 import { likeButton } from '../site/likes';
+import { mountCrtToggle } from '../site/crt-toggle';
 import { BANNER_COLS, BANNER_ROWS, lipiBanner } from './banner';
 
 startAnalytics('/');
+mountCrtToggle();
 const likeStore = likes();
 void likeStore.load();
 
@@ -20,11 +22,13 @@ function mount(
   warmup: number,
   clearColor = hex('#000000'),
 ): SketchHandle {
-  const handle = sketch({ cols, rows, fontSize, clearColor, interactive: false, autostart: false }, setup, parent);
+  const handle = sketch({ cols, rows, fontSize, clearColor, interactive: false, autostart: false, crtMode: 'css' }, setup, parent);
   const canvas = handle.renderer.canvas;
   canvas.style.width = '100%';
   canvas.style.height = 'auto';
   canvas.setAttribute('aria-hidden', 'true');
+  // Thumbnails take the site's CRT look in CSS: one WebGL context per tile would run out.
+  handle.crt.followSaved();
   handle.loop.step(warmup);
   return handle;
 }

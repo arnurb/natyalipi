@@ -1,5 +1,6 @@
 import { renderMarkdown } from '../docs/markdown';
 import { startAnalytics } from '../site/analytics';
+import { crtParam, mountCrtToggle } from '../site/crt-toggle';
 import { highlight } from './highlight';
 import { Progress, browserStore } from './progress';
 import { type FromFrame, type ToFrame, readFromFrame } from './protocol';
@@ -49,7 +50,9 @@ function firstOpenStep(): number {
 frame.setAttribute('sandbox', import.meta.env.DEV ? 'allow-scripts allow-same-origin' : 'allow-scripts');
 frame.setAttribute('referrerpolicy', 'no-referrer');
 frame.setAttribute('allow', 'autoplay');
-frame.src = './learn-frame.html';
+const crt = crtParam();
+frame.src = crt ? `./learn-frame.html?crt=${encodeURIComponent(crt)}` : './learn-frame.html';
+mountCrtToggle();
 
 function run() {
   runId++;

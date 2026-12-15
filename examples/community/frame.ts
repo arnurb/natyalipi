@@ -1,4 +1,4 @@
-import { type GamePackage, gameOptions, isGamePackage, sketch } from '../../src';
+import { type GamePackage, crtFromParam, gameOptions, isGamePackage, sketch } from '../../src';
 import { findCommunity } from './registry';
 import { type FrameMessage, isSandboxed } from './protocol';
 
@@ -38,7 +38,7 @@ async function run() {
     return fail(`The game failed to load: ${(e as Error).message}`);
   }
   if (!isGamePackage(pkg)) return fail('This game does not export defineGame(...) as its default.');
-  const handle = sketch({ ...gameOptions(entry.manifest, pkg), fontSize: 14, credits: entry.manifest.credits, splash: true }, pkg.setup, stage);
+  const handle = sketch({ ...gameOptions(entry.manifest, pkg), fontSize: 14, credits: entry.manifest.credits, splash: true, crt: crtFromParam(new URLSearchParams(location.search).get('crt')) }, pkg.setup, stage);
   handle.g.onExit = () => {
     handle.stop();
     send({ type: 'natyalipi:exit' });
