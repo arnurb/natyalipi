@@ -107,7 +107,9 @@ export const backroadGame: CalcGame = {
   title: 'Backroad',
   model: GRAPH_21,
   source: BACKROAD_BAS,
-  help: 'Left/Right: steer   Enter: EXE',
+  help: 'Left/Right: steer',
+  howTo: 'Your car V drives down the road as the screen scrolls up. Steer to stay between the | walls and miss the * rocks. The road narrows every 60 rows. Your score is the rows you drive.',
+  controls: [['Left, Right', 'steer'], ['Enter', 'EXE: start']],
   bot,
 };
 

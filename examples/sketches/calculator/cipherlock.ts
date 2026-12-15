@@ -80,7 +80,9 @@ export const cipherlockGame: CalcGame = {
   title: 'Cipherlock',
   model: POCKET_20,
   source: CIPHERLOCK_BAS,
-  help: '4 digits, Enter: EXE, Bksp: DEL',
+  help: 'type 4 digits   Bksp: DEL',
+  howTo: 'The lock holds four different digits. At TRY?, type four digits and press EXE. The answer: HIT is a right digit in the right place, BLOW a right digit in the wrong place. Press EXE to try again. Open it within ten tries.',
+  controls: [['0 to 9', 'type a digit'], ['Backspace', 'DEL: rub one out'], ['Enter', 'EXE: enter, or go on']],
   bot,
 };
 

@@ -1,46 +1,46 @@
-hash 74b21b35
-.-----------------------------.  SOFTFALL                                       
-| NATYALIPI         POCKET-20 |  244/1680 STEPS                                 
-|   .----------------------.  |                                                 
-|   |                      |  |  10 REM SOFTFALL                                
-|   | H395.V-5.F180:?_.... |  |  20 H=400:V=0:F=180:T=0                         
-|   |                      |  |  30 PRINT "SOFTFALL  LAND SLOW"                 
-|   '----------------------'  |  40 PRINT "H";INT(H);" V";INT(V);" F";F;":";    
-|  INPUT                DEMO  |  50 INPUT B                                     
-|                             |  60 IF B<0 THEN B=0                             
-| Q W E R T Y U I O P 7 8 9 / |  70 IF B>F THEN B=F                             
-|                             |  80 IF B>30 THEN B=30                           
-| A S D F G H J K L = 4 5 6 * |  90 F=F-B:T=T+1                                 
-|                             |  100 V=V-5+B/2:H=H+V                            
-| Z X C V B N M ; , $ 1 2 3 - |  110 IF H>0 THEN 40                             
-|                             |  120 IF V>=-6 THEN 150                          
-| < > SPC DEL AC    0 . EXE + |  130 PRINT "CRASH AT ";-INT(V);" M/S"           
-|                             |  140 GOTO 20                                    
-'-----------------------------'  150 PRINT "DOWN SAFE. FUEL ";F                 
-                                 160 GOTO 20                                    
- like the FX-702P                                                               
- 20 x 1 characters                                                              
- 220 statements a second                                                        
+hash 6935f809
                                                                                 
- Enter (EXE) to play                                                            
+ .-----------------------------.  POCKET-20: like the FX-702P                   
+ | NATYALIPI         POCKET-20 |  20 x 1 characters, 220 statements a second    
+ |   .----------------------.  |                                                
+ |   |                      |  |  PROGRAM: SOFTFALL                             
+ |   | H395.V-5.F180:?_.... |  |  244/1680 STEPS                                
+ |   |                      |  |                                                
+ |   '----------------------'  |  10 REM SOFTFALL                               
+ |  INPUT                DEMO  |  20 H=400:V=0:F=180:T=0                        
+ |                             |  30 PRINT "SOFTFALL  LAND SLOW"                
+ | Q W E R T Y U I O P 7 8 9 / |  40 PRINT "H";INT(H);" V";INT(V);" F";F;":";   
+ |                             |  50 INPUT B                                    
+ | A S D F G H J K L = 4 5 6 * |  60 IF B<0 THEN B=0                            
+ |                             |  70 IF B>F THEN B=F                            
+ | Z X C V B N M ; , $ 1 2 3 - |  80 IF B>30 THEN B=30                          
+ |                             |  90 F=F-B:T=T+1                                
+ | < > SPC DEL AC    0 . EXE + |  100 V=V-5+B/2:H=H+V                           
+ |                             |  110 IF H>0 THEN 40                            
+ '-----------------------------'  120 IF V>=-6 THEN 150                         
+                                  130 PRINT "CRASH AT ";-INT(V);" M/S"          
+ HOW TO PLAY                      140 GOTO 20                                   
+ Each turn the LCD shows H        150 PRINT "DOWN SAFE. FUEL ";F                
+ height, V speed (minus is        160 GOTO 20                                   
+ falling) and F fuel. Type a                                                    
+ burn from 0 to 30 and press                                                    
+ EXE. Gravity adds 5 to your                                                    
+ fall each turn and a burn of B                                                 
+ takes off B/2, so 10 holds you                                                 
+ steady. Touch down at V of -6                                                  
+ or slower. Fuel is tight: fall                                                 
+ free, then burn hard late.                                                     
                                                                                 
-                                                                                
-                                                                                
-                                                                                
-                                                                                
-                                                                                
-                                                                                
-                                                                                
-                                                                                
-                                                                                
-                                                                                
-                                                                                
-                                                                                
-                                                                                
-                                                                                
+ 0 to 9     type the burn                                                       
+ Backspace  DEL: rub one out                                                    
+ Enter      EXE: burn, or go on                                                 
+ Tab        six times faster                                                    
+ Esc        menu                                                                
                                                                                 
                                                                                 
                                                                                 
                                                                                 
                                                                                 
-demo playing  -  Enter: play   Esc: menu                                        
+                                                                                
+                                                                                
+ demo playing  -  Enter: play   Esc: menu                                       
