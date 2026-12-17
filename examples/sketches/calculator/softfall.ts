@@ -2,14 +2,14 @@ import { POCKET_20, type PocketMachine } from '../../../src';
 import { type CalcGame, calcSketch, readAndGoOn, typeLine } from './shell';
 
 /**
- * Softfall: the turn-based moon landing that programmable calculators made
+ * Six or Slower (id softfall): the turn-based moon landing that programmable calculators made
  * famous. Each turn the LCD shows height, speed (negative is down) and fuel;
  * you type a burn from 0 to 30. Gravity takes 5 off your speed a turn and a
  * burn of B adds B/2, so 10 holds you steady. Touch down at 6 or slower.
  */
-export const SOFTFALL_BAS = `10 REM SOFTFALL
+export const SOFTFALL_BAS = `10 REM SIX OR SLOWER
 20 H=400:V=0:F=180:T=0
-30 PRINT "SOFTFALL  LAND SLOW"
+30 PRINT "SIX OR SLOWER: LAND"
 40 PRINT "H";INT(H);" V";INT(V);" F";F;":";
 50 INPUT B
 60 IF B<0 THEN B=0
@@ -62,7 +62,7 @@ function bot(m: PocketMachine, dt: number, memo: Record<string, unknown>): void 
 }
 
 export const softfallGame: CalcGame = {
-  title: 'Softfall',
+  title: 'Six or Slower',
   model: POCKET_20,
   source: SOFTFALL_BAS,
   help: 'type a burn 0-30   Bksp: DEL',

@@ -31,21 +31,25 @@ The original's license is listed for the record. Since no code or assets are
 reused, the reconstruction does not inherit it. Everything here is MIT, like
 the rest of Natyalipi.
 
+The games were renamed in December 2026 (Craterline, Lightwake, Gatecrawl,
+Saltmark, Farhaul and Deepholt became Sea of Rains, Trace, Floor Eight,
+Fresnel, Manifest and Delve). Their ids, file names and links are unchanged.
+
 | Natyalipi game | Reconstructs | Original by | Original's license |
 | --- | --- | --- | --- |
-| Craterline | [AsciiPatrol](https://github.com/msokalski/ascii-patrol) | msokalski (2017 on), after the arcade moon-buggy genre | GPL-3.0-or-later (per Debian's copyright file) |
-| Lightwake | [SSHTron](https://github.com/zachlatta/sshtron) | Zach Latta | MIT |
-| Gatecrawl | [DRL](https://drl.chaosforge.org/) (DoomRL) | Kornel Kisielewicz, ChaosForge | GPL-2.0-or-later code, CC BY-SA 4.0 art |
-| Saltmark | [Frotz](https://gitlab.com/DavidGriffith/frotz) | Stefan Jokisch (1995), David Griffith and others | GPL-2.0-or-later |
+| Sea of Rains | [AsciiPatrol](https://github.com/msokalski/ascii-patrol) | msokalski (2017 on), after the arcade moon-buggy genre | GPL-3.0-or-later (per Debian's copyright file) |
+| Trace | [SSHTron](https://github.com/zachlatta/sshtron) | Zach Latta | MIT |
+| Floor Eight | [DRL](https://drl.chaosforge.org/) (DoomRL) | Kornel Kisielewicz, ChaosForge | GPL-2.0-or-later code, CC BY-SA 4.0 art |
+| Fresnel | [Frotz](https://gitlab.com/DavidGriffith/frotz) | Stefan Jokisch (1995), David Griffith and others | GPL-2.0-or-later |
 | Ashfall | [Cataclysm: Dark Days Ahead](https://cataclysmdda.org/) | Whales (2010), then the CleverRaven community | CC BY-SA 3.0 |
-| Farhaul | [Ascii Sector](https://www.asciisector.net/) | Christian Knudsen (2007 on) | Freeware, closed source |
-| Deepholt | [Dwarf Fortress](http://www.bay12games.com/dwarves/) | Tarn and Zach Adams, Bay 12 Games (2006 on) | Proprietary; the classic version is free of charge |
+| Manifest | [Ascii Sector](https://www.asciisector.net/) | Christian Knudsen (2007 on) | Freeware, closed source |
+| Delve | [Dwarf Fortress](http://www.bay12games.com/dwarves/) | Tarn and Zach Adams, Bay 12 Games (2006 on) | Proprietary; the classic version is free of charge |
 | Hollowmere | [Belegost](https://worldofspectrum.org/software?id=0006003) (beyond Lunduke's list) | Miroslav Fídler, František Fuka, Tomáš Rylek (Golden Triangle), Cybexlab, 1989 | Public domain per World of Spectrum; freeware per the Lysator Tolkien games list |
 
 ---
 
 <a id="craterline"></a>
-## Craterline (after AsciiPatrol)
+## Sea of Rains (after AsciiPatrol)
 
 `examples/sketches/classic/craterline.ts`
 
@@ -87,7 +91,7 @@ parallax backgrounds, animated enemies and sound.
 ---
 
 <a id="lightwake"></a>
-## Lightwake (after SSHTron)
+## Trace (after SSHTron)
 
 `examples/sketches/classic/lightwake.ts`
 
@@ -103,10 +107,10 @@ gives WASD or vim keys to steer and says not to use the arrows.
 
 **Inferred**
 - **Respawning and scoring.** We did not find the original's scoring rules
-  documented. Lightwake uses: a wrecked rider's wall crumbles after 0.7 s, the
+  documented. Trace uses: a wrecked rider's wall crumbles after 0.7 s, the
   rider respawns after 1.6 s at a spot with a clear run ahead, one point per
   second alive, ten for each rider who hits your wall, and a two-minute match.
-- **Bots.** The original fills with real people. Lightwake fills empty seats
+- **Bots.** The original fills with real people. Trace fills empty seats
   with bots that look ahead 2 to 5 cells, check the room each turn leaves (a
   capped flood fill), wander a little and sometimes cut across the nearest
   rider's path.
@@ -126,7 +130,7 @@ gives WASD or vim keys to steer and says not to use the arrows.
 ---
 
 <a id="gatecrawl"></a>
-## Gatecrawl (after DRL)
+## Floor Eight (after DRL)
 
 `examples/sketches/classic/gatecrawl.ts`
 
@@ -170,7 +174,7 @@ was open-sourced in December 2016.
 ---
 
 <a id="saltmark"></a>
-## Saltmark (after Frotz)
+## Fresnel (after Frotz)
 
 `src/kits/fiction/`, `examples/sketches/classic/saltmark/`
 
@@ -258,7 +262,7 @@ nights: scavenge, craft, fortify, survive.
 ---
 
 <a id="farhaul"></a>
-## Farhaul (after Ascii Sector)
+## Manifest (after Ascii Sector)
 
 `examples/sketches/classic/farhaul.ts`
 
@@ -294,7 +298,7 @@ foot. It is freeware and closed source.
 ---
 
 <a id="deepholt"></a>
-## Deepholt (after Dwarf Fortress)
+## Delve (after Dwarf Fortress)
 
 `examples/sketches/classic/deepholt.ts`
 
@@ -408,7 +412,7 @@ below is from those descriptions.
 
 ## Still open
 
-Networked Lightwake over `src/net`, mines and the second course in
-Craterline, a second Saltmark-sized story to test the fiction kit, ground
-combat in Farhaul, z-levels in Deepholt, and a Czech text set for Hollowmere
+Networked Trace over `src/net`, mines and the second course in
+Sea of Rains, a second Fresnel-sized story to test the fiction kit, ground
+combat in Manifest, z-levels in Delve, and a Czech text set for Hollowmere
 once the font carries diacritics.

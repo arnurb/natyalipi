@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { FictionWorld } from '../src';
 import { saltmarkStory } from '../examples/sketches/classic/saltmark/story';
 
-describe('fiction kit + Saltmark', () => {
+describe('fiction kit + Fresnel (saltmark)', () => {
   it('the walkthrough wins with full score', () => {
     const w = new FictionWorld(saltmarkStory);
     w.opening();

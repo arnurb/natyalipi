@@ -1,14 +1,14 @@
-hash 6935f809
+hash 248932f8
                                                                                 
  .-----------------------------.  POCKET-20: like the FX-702P                   
  | NATYALIPI         POCKET-20 |  20 x 1 characters, 220 statements a second    
  |   .----------------------.  |                                                
- |   |                      |  |  PROGRAM: SOFTFALL                             
+ |   |                      |  |  PROGRAM: SIX OR SLOWER                        
  |   | H395.V-5.F180:?_.... |  |  244/1680 STEPS                                
  |   |                      |  |                                                
- |   '----------------------'  |  10 REM SOFTFALL                               
+ |   '----------------------'  |  10 REM SIX OR SLOWER                          
  |  INPUT                DEMO  |  20 H=400:V=0:F=180:T=0                        
- |                             |  30 PRINT "SOFTFALL  LAND SLOW"                
+ |                             |  30 PRINT "SIX OR SLOWER: LAND"                
  | Q W E R T Y U I O P 7 8 9 / |  40 PRINT "H";INT(H);" V";INT(V);" F";F;":";   
  |                             |  50 INPUT B                                    
  | A S D F G H J K L = 4 5 6 * |  60 IF B<0 THEN B=0                            

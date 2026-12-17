@@ -1,5 +1,5 @@
-hash cf4c158f
- FARHAUL   Harrow (port)                                        1500 / 20000 cr 
+hash 4eb042b4
+ MANIFEST   Harrow (port)                                       1500 / 20000 cr 
 !                                           .                                   
 !                                                                               
                                                                                 
@@ -7,11 +7,11 @@ hash cf4c158f
                                                                                 
                                                                                 
                                                                                 
-                          FFF  A  RR  H H. A  U U L                             
-                          F   A A R R H H A A U U L                             
-                          FF  AAA RR  HHH AAA U U L                             
-                          F   A A R R H H A A U U L                             
-                          F   A A R R H H A A UUU LLL                           
+                        M M  A  NN  III FFF EEE  SS TTT                         
+                        MMM A A N N  I  F   E   S    T                          
+                        MMM AAA N N  I  FF  EE   S   T                          
+                        M M A A N N  I  F   E     S  T                          
+                        M M A A N N III F   EEE SS   T                          
                                                                                 
                                                                                 
                                 [Enter]  launch                                 

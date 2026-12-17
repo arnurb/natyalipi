@@ -1,11 +1,11 @@
-hash d3867a70
+hash e820de00
  Lighthouse Yard                                            Score: 0   Moves: 1 
  The relief boat is three days late, the keeper rowed out for the doctor and    
  has not come back, and the Saltmark light has been dark since dusk. Somewhere  
  past the bar a ship's bell is ringing. You came out along the causeway to find 
  out why.                                                                       
                                                                                 
- SALTMARK                                                                       
+ FRESNEL                                                                        
  An interactive fragment. Natyalipi classic terminal series, release 1.         
  Type HELP if you are stuck.                                                    
                                                                                 

@@ -1,4 +1,4 @@
-hash 1a75ba1c
+hash caf02b44
  CYAN 1   ORANGE 1   VIOLET 1   LIME 1                                          
 +------------------------------------------------------------------------------+
 |+     +     +     +     +     +     +     +     +     +     +     +     +     |
@@ -11,11 +11,11 @@ hash 1a75ba1c
 |        │                                                            │ │      |
 |+     + │   +     +     +     +     +     +     +     +     +     +  │ │+     |
 |        │                                                            │ └─┐    |
-|        │            L   III  GG H H TTT W W  A  K K EEE             │   │    |
-|        │            L    I  G   H H  T  W W A A K K E               └───┘    |
-|+     + │   +     +  L  + I  G+G HHH+ T  WWW AAA+KK  EE     +     +     +     |
-|        │            L    I  G G H H  T  WWW A A K K E                        |
-|        │            LLL III  GG H H  T  W W A A K K EEE                      |
+|        │                    TTT RR   A   CC EEE                     │   │    |
+|        │                     T  R R A A C   E                       └───┘    |
+|+     + │   +     +     +     T  RR +AAA C+  EE +     +     +     +     +     |
+|        │                     T  R R A A C   E                                |
+|        │                     T  R R A A  CC EEE                              |
 |        │                                                                     |
 |+     + │   +     +     +     +     +     +     +     +     +     +     +     |
 |        │                                                                     |

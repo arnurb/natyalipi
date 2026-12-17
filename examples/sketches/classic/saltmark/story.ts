@@ -1,7 +1,7 @@
 import type { FictionWorld, FictionStory, FictionThing } from '../../../../src';
 
 /**
- * Saltmark: a short original text adventure for the fiction kit, written to
+ * Fresnel (id saltmark; the lighthouse in it is still the Saltmark): a short original text adventure for the fiction kit, written to
  * exercise what a classic interpreter is for: rooms, a locked door, a dark
  * cellar, a light source, containers, a timed threat, score and undo.
  */
@@ -167,7 +167,7 @@ function windClockwork(w: FictionWorld): string {
 }
 
 export const saltmarkStory: FictionStory = {
-  title: 'Saltmark',
+  title: 'Fresnel',
   intro:
     'The relief boat is three days late, the keeper rowed out for the doctor and has not come back, and the Saltmark light has been dark since dusk. Somewhere past the bar a ship\'s bell is ringing. You came out along the causeway to find out why.',
   byline: 'An interactive fragment. Natyalipi classic terminal series, release 1.\nType HELP if you are stuck.',

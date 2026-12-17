@@ -1,7 +1,7 @@
 import { type Color, PauseMenu, Random, type Sketch, type SketchSetup, bannerWidth, fieldOfView } from '../../../src';
 
 /**
- * Gatecrawl: a turn-based shooter roguelike, rebuilt from the DRL genre (a
+ * Floor Eight (id gatecrawl): a turn-based shooter roguelike, rebuilt from the DRL genre (a
  * fast action shooter retold as a classic top-down roguelike). Eight floors of
  * a breached research base, guns with magazines and three kinds of ammo,
  * monsters that shoot back, traits on each level-up, a warden at the bottom.
@@ -808,7 +808,7 @@ export function crawlView(g: Sketch): (s: CrawlState, prompts: boolean) => void 
     }
 
     // Header and status.
-    g.text(1, 0, `GATECRAWL   floor ${s.floor}/${FLOORS}   turn ${s.turns}   kills ${p.kills}`, dim);
+    g.text(1, 0, `FLOOR EIGHT   floor ${s.floor}/${FLOORS}   turn ${s.turns}   kills ${p.kills}`, dim);
     const y0 = MAP_Y + MAP_H + 1;
     g.text(0, y0 - 1, '-'.repeat(g.cols), g.rgb(40, 40, 46));
     const bar = Math.round((p.hp / p.maxHp) * 10);
@@ -834,7 +834,7 @@ export function crawlView(g: Sketch): (s: CrawlState, prompts: boolean) => void 
       s.choices.forEach((t, i) => center(12 + i * 2, `  [${i + 1}] ${t.name.padEnd(16)} ${t.text.padEnd(30)}  `));
     }
     if (s.mode === 'attract') {
-      const title = 'GATECRAWL';
+      const title = 'FLOOR EIGHT';
       const opts = { ink: 'self', scaleX: 1 };
       g.banner(Math.floor((g.cols - bannerWidth(title, opts)) / 2), 8, title, hp, opts);
       if (prompts) {
