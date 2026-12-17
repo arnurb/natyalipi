@@ -33,7 +33,7 @@ the rest of Natyalipi.
 
 The games were renamed in December 2026 (Craterline, Lightwake, Gatecrawl,
 Saltmark, Farhaul and Deepholt became Sea of Rains, Trace, Floor Eight,
-Fresnel, Parsec and Delve). Their ids, file names and links are unchanged.
+Fresnel, Manifest and Delve). Their ids, file names and links are unchanged.
 
 | Natyalipi game | Reconstructs | Original by | Original's license |
 | --- | --- | --- | --- |
@@ -42,7 +42,7 @@ Fresnel, Parsec and Delve). Their ids, file names and links are unchanged.
 | Floor Eight | [DRL](https://drl.chaosforge.org/) (DoomRL) | Kornel Kisielewicz, ChaosForge | GPL-2.0-or-later code, CC BY-SA 4.0 art |
 | Fresnel | [Frotz](https://gitlab.com/DavidGriffith/frotz) | Stefan Jokisch (1995), David Griffith and others | GPL-2.0-or-later |
 | Ashfall | [Cataclysm: Dark Days Ahead](https://cataclysmdda.org/) | Whales (2010), then the CleverRaven community | CC BY-SA 3.0 |
-| Parsec | [Ascii Sector](https://www.asciisector.net/) | Christian Knudsen (2007 on) | Freeware, closed source |
+| Manifest | [Ascii Sector](https://www.asciisector.net/) | Christian Knudsen (2007 on) | Freeware, closed source |
 | Delve | [Dwarf Fortress](http://www.bay12games.com/dwarves/) | Tarn and Zach Adams, Bay 12 Games (2006 on) | Proprietary; the classic version is free of charge |
 | Hollowmere | [Belegost](https://worldofspectrum.org/software?id=0006003) (beyond Lunduke's list) | Miroslav Fídler, František Fuka, Tomáš Rylek (Golden Triangle), Cybexlab, 1989 | Public domain per World of Spectrum; freeware per the Lysator Tolkien games list |
 
@@ -262,7 +262,7 @@ nights: scavenge, craft, fortify, survive.
 ---
 
 <a id="farhaul"></a>
-## Parsec (after Ascii Sector)
+## Manifest (after Ascii Sector)
 
 `examples/sketches/classic/farhaul.ts`
 
@@ -414,5 +414,5 @@ below is from those descriptions.
 
 Networked Trace over `src/net`, mines and the second course in
 Sea of Rains, a second Fresnel-sized story to test the fiction kit, ground
-combat in Parsec, z-levels in Delve, and a Czech text set for Hollowmere
+combat in Manifest, z-levels in Delve, and a Czech text set for Hollowmere
 once the font carries diacritics.

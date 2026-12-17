@@ -192,7 +192,7 @@ describe('Ashfall', () => {
   });
 });
 
-describe('Parsec (farhaul)', () => {
+describe('Manifest (farhaul)', () => {
   it('trading moves credits and cargo, and jumps cost fuel', () => {
     const s = Haul.newFarhaul('play');
     const c0 = s.credits;

@@ -48,7 +48,7 @@ export const CLASSICS: Demo[] = [
     origin: { after: 'Cataclysm: Dark Days Ahead', by: 'Whales (2010), then the CleverRaven community', license: 'CC BY-SA 3.0', url: 'https://cataclysmdda.org/', notes: 'ashfall' },
   },
   {
-    id: 'farhaul', section: 'classic', title: 'Parsec', setup: farhaul,
+    id: 'farhaul', section: 'classic', title: 'Manifest', setup: farhaul,
     credits: gameCredits({ role: 'Reconstructed from', names: ['Ascii Sector'] }),
     blurb: 'Space trading and dogfights: jump between 24 sectors, buy low and sell high at farms, mines and labs, take contracts, refit the ship, and shoot it out with pirates in real time. Pay off the 20,000 credit loan.',
     origin: { after: 'Ascii Sector', by: 'Christian Knudsen (2007 on)', license: 'Freeware, closed source', url: 'https://www.asciisector.net/', notes: 'farhaul' },
