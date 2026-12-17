@@ -1,7 +1,7 @@
 import { type Box, bannerWidth, clamp, dcos, dsin, type Random, type Sketch, type SketchSetup, sweep, PauseMenu } from '../../src';
 
 /**
- * Pong, the first Phase 1 game, drawn entirely with characters: lettered
+ * PongNL, the first Phase 1 game, drawn entirely with characters: lettered
  * paddles, an 'O' ball, '#' banner scores and '=' walls.
  *
  * Physics runs in "half-rows": x in columns, y in units of half a row, so a
@@ -353,7 +353,7 @@ export function pongView(g: Sketch): (s: PongState, o?: PongViewOptions) => void
     });
 
     if (attract) {
-      const title = 'PONG';
+      const title = 'PONGNL';
       const big = { ink: 'self', scaleX: 3, scaleY: 2 };
       g.banner(Math.floor((W - bannerWidth(title, big)) / 2), TITLE_ROW, title, white, big);
       if (o.prompts) {

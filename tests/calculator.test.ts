@@ -213,7 +213,7 @@ describe('calculator games', () => {
     expect(opened).toBeLessThanOrEqual(10);
   });
 
-  it('Softfall: a landing is possible, and the demo pilot makes it', () => {
+  it('Six or Slower: a landing is possible, and the demo pilot makes it', () => {
     let [h, v, f] = [400, 0, 180];
     while (h > 0) [h, v, f] = fallTurn(h, v, f, pilotBurn(h, v, f));
     expect(v).toBeGreaterThanOrEqual(-6);

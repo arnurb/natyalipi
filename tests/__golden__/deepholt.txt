@@ -1,5 +1,5 @@
-hash 57cde589
- DEEPHOLT   day 1   dwarves 7   wealth 16   raid on day 8                       
+hash cd394096
+ DELVE   day 1   dwarves 7   wealth 16   raid on day 8                          
 .,,,.,,,T,:::::::::::,,,T,,T.TT,.,,,.,,T.,,,.,,T.T,,.T,,.,,T.,,,.,,,.,,,.,,,.,,T
 ,.,,,.,T,.:T:::::::::.,T~~~~~~T,,.,,T~~~,.,,,T,,,.,,,.,TT.,,,T,,,.~~~~~~~~~~~~~~
 ~~~,T,.,,TT,,,.,,,T~~~~~,,.T,,@,,,.@,,.,~~~~~,.,T,.TT,T,,,T,~~~~~~.,T,.,,T.,,,.,
@@ -22,11 +22,11 @@ hash 57cde589
   .        .        .        .        .        .        *        .        . *   
     .        .        .        .        .        .      * .        .        .   
       .        .        .        .        .        .     ***.        .        . 
-        .        .      DD. EEE EEE.PPP H H .O  L   TTT    *  .        .        
- .        .        .    D D E   E   P.P*H H O O L    T .        .        .      
-   .        .        .  D D EE. EE  PPP.HHH O O L    T   .        .        .    
-     .        .**      .D D E***E   P   H.H O O L .  T     .        .        .  
-       .       *** *    DD  EEE*EEE P   H H. O  LLL .T       .        .        .
+        .        .        .   DD  EEE*L   V V EEE    .     *  .        .        
+ .        .        .        . D D E  .L*  V V E        .        .        .      
+   .        .        .        D D EE *L.  V V EE.        .        .        .    
+     .        .**      .     *D*D E * L  .V V E   .        .        .        .  
+       .       *** *     .    DD  EEE LLL  V  EEE   .        .        .        .
 .        .    **  *        .  **   *.*       .        .        .        .       
   .        .  *     .        .*     * .        .        .        .        .     
     .        .        .      [Enter]  found a hold        .        .        .   

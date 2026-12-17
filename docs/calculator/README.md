@@ -28,7 +28,7 @@ license is recorded and not inherited. Everything here is MIT.
 | --- | --- | --- | --- | --- |
 | Digit Siege | POCKET-12 (PB-100, FX-700P) | The MG-880 digit invader game | Casio (1980), built into a game calculator | Proprietary firmware |
 | Cipherlock | POCKET-20 (FX-702P) | Hit and Blow (Bulls and Cows) | Traditional pencil game | Public domain |
-| Softfall | POCKET-20 (FX-702P) | Lunar Lander | Jim Storer (1969), then many calculator versions | Genre, no code reused |
+| Six or Slower | POCKET-20 (FX-702P) | Lunar Lander | Jim Storer (1969), then many calculator versions | Genre, no code reused |
 | Backroad | GRAPH-21 (fx-9860G) | Calculator racing games | Students and hobbyists, fx-7000G onward | Genre, no code reused |
 
 ---
@@ -153,7 +153,7 @@ lists alongside a guessing game shown on the printer.
 ---
 
 <a id="softfall"></a>
-## Softfall (after Lunar Lander)
+## Six or Slower (after Lunar Lander)
 
 `examples/sketches/calculator/softfall.ts`
 

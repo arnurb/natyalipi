@@ -1,7 +1,7 @@
 import { type Color, PauseMenu, Random, type Sketch, type SketchSetup, bannerWidth, clamp } from '../../../src';
 
 /**
- * Craterline: a moon-buggy side scroller, rebuilt from the AsciiPatrol /
+ * Sea of Rains (id craterline): a moon-buggy side scroller, rebuilt from the AsciiPatrol /
  * arcade moon-patrol genre. The buggy rolls right on its own; the player
  * sets its speed, jumps craters and rocks, and one fire button shoots both
  * forward (rocks) and straight up (saucers). A lettered course A to Z, a
@@ -475,7 +475,7 @@ export function craterView(g: Sketch): (s: CraterState, prompts: boolean) => voi
       g.text(Math.floor((W - t.length) / 2), 5, t, hud, sky);
     }
     if (s.mode === 'attract') {
-      const title = 'CRATERLINE';
+      const title = 'SEA OF RAINS';
       const opts = { ink: 'self', scaleX: 1 };
       g.banner(Math.floor((W - bannerWidth(title, opts)) / 2), 6, title, hud, opts);
       if (prompts) {

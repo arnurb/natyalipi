@@ -1,5 +1,5 @@
-hash cf4c158f
- FARHAUL   Harrow (port)                                        1500 / 20000 cr 
+hash c5181e57
+ PARSEC   Harrow (port)                                         1500 / 20000 cr 
 !                                           .                                   
 !                                                                               
                                                                                 
@@ -7,11 +7,11 @@ hash cf4c158f
                                                                                 
                                                                                 
                                                                                 
-                          FFF  A  RR  H H. A  U U L                             
-                          F   A A R R H H A A U U L                             
-                          FF  AAA RR  HHH AAA U U L                             
-                          F   A A R R H H A A U U L                             
-                          F   A A R R H H A A UUU LLL                           
+                            PPP  A  RR   SS EEE  CC                             
+                            P P A A R R S   E   C                               
+                            PPP AAA RR   S  EE  C                               
+                            P   A A R R   S E   C                               
+                            P   A A R R SS  EEE  CC                             
                                                                                 
                                                                                 
                                 [Enter]  launch                                 

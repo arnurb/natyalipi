@@ -1,7 +1,7 @@
 import { type Color, Inventory, PauseMenu, Random, type Sketch, type SketchSetup, bannerWidth, clamp } from '../../../src';
 
 /**
- * Deepholt: a small colony sim, rebuilt from the Dwarf Fortress genre. You
+ * Delve (id deepholt): a small colony sim, rebuilt from the Dwarf Fortress genre. You
  * never steer a dwarf. You mark rock to dig, trees to fell and ground to farm,
  * place workshops and queue orders, and seven dwarves pick the jobs up
  * themselves, walking there, working, eating and drinking from the stocks.
@@ -419,11 +419,11 @@ export function step(s: HoltState): void {
   }
   if (s.raided && !s.raiders.length && !s.broke) {
     s.broke = true;
-    say(s, 'The raid is broken. Deepholt endures; dig deeper.');
+    say(s, 'The raid is broken. The hold endures; delve deeper.');
   }
   if (s.dwarves.every((d) => !d.alive)) {
     s.over = true;
-    say(s, 'The hall falls silent. Deepholt is lost.');
+    say(s, 'The hall falls silent. The hold is lost.');
   }
 }
 
@@ -524,7 +524,7 @@ export function holtView(g: Sketch): (s: HoltState, prompts: boolean) => void {
       g.buffer.set(s.cx, s.cy + MAP_Y, g.buffer.getGlyph(s.cx, s.cy + MAP_Y), bg, amber);
     }
 
-    g.text(1, 0, `DEEPHOLT   day ${day(s)}${s.paused ? '   PAUSED' : ''}   dwarves ${s.dwarves.filter((d) => d.alive).length}   wealth ${wealth(s)}${day(s) < RAID_DAY ? `   raid on day ${RAID_DAY}` : ''}`, s.paused ? amber : dim);
+    g.text(1, 0, `DELVE   day ${day(s)}${s.paused ? '   PAUSED' : ''}   dwarves ${s.dwarves.filter((d) => d.alive).length}   wealth ${wealth(s)}${day(s) < RAID_DAY ? `   raid on day ${RAID_DAY}` : ''}`, s.paused ? amber : dim);
     const y0 = MAP_Y + MAP_H + 1;
     g.text(0, y0 - 1, '-'.repeat(g.cols), g.rgb(40, 38, 36));
     STOCKS.forEach((st, i) => {
@@ -557,14 +557,14 @@ export function holtView(g: Sketch): (s: HoltState, prompts: boolean) => void {
     const center = (yy: number, str: string, fg = white) => g.text(Math.floor((g.cols - str.length) / 2), yy, str, fg, bg);
     const opts = { ink: 'self', scaleX: 1 };
     if (s.mode === 'attract') {
-      g.banner(Math.floor((g.cols - bannerWidth('DEEPHOLT', opts)) / 2), 23, 'DEEPHOLT', amber, opts);
+      g.banner(Math.floor((g.cols - bannerWidth('DELVE', opts)) / 2), 23, 'DELVE', amber, opts);
       if (prompts) {
         center(30, '  [Enter]  found a hold  ');
         center(32, '  mark the rock, place workshops, keep seven dwarves fed  ', dim);
       }
     } else if (s.over) {
       g.banner(Math.floor((g.cols - bannerWidth('LOST', opts)) / 2), 23, 'LOST', red, opts);
-      if (prompts) center(30, `  Deepholt lasted ${day(s)} days, wealth ${wealth(s)}.  [Enter] again  `);
+      if (prompts) center(30, `  The hold lasted ${day(s)} days, wealth ${wealth(s)}.  [Enter] again  `);
     }
   };
 }

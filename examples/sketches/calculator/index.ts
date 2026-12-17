@@ -25,7 +25,7 @@ export const CALCULATORS: Demo[] = [
     origin: { after: 'Hit and Blow (Bulls and Cows)', by: 'a traditional pencil game, a program library favourite', license: 'Traditional, public domain', url: 'https://en.wikipedia.org/wiki/Bulls_and_cows', notes: 'cipherlock', doc: 'calculator', platform: 'FX-702P class' },
   },
   {
-    id: 'softfall', section: 'calculator', title: 'Softfall', setup: softfall,
+    id: 'softfall', section: 'calculator', title: 'Six or Slower', setup: softfall,
     credits: gameCredits({ role: 'Reconstructed from', names: ['Lunar Lander (calculator game)'] }),
     blurb: 'Turn-based moon landing, the classic programmable calculator game: read height, speed and fuel off the LCD, type a burn, and touch down at 6 or slower.',
     origin: { after: 'Lunar Lander', by: 'Jim Storer (1969), then countless calculator versions', license: 'Genre; no code reused', url: 'https://en.wikipedia.org/wiki/Lunar_Lander_(video_game_genre)', notes: 'softfall', doc: 'calculator', platform: 'FX-702P class' },

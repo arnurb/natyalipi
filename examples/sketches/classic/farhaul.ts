@@ -1,7 +1,7 @@
 import { type Color, PauseMenu, Random, type Sketch, type SketchSetup, bannerWidth, clamp } from '../../../src';
 
 /**
- * Farhaul: space trading and dogfights, rebuilt from the Ascii Sector genre
+ * Parsec (id farhaul): space trading and dogfights, rebuilt from the Ascii Sector genre
  * (itself after the privateer and trader games). Fly a ship that is still on
  * loan through a map of sectors: dock at stations to buy low and sell high,
  * take delivery contracts, refit lasers, shields, hull and hold, and fight off
@@ -561,7 +561,7 @@ export function haulView(g: Sketch): (s: HaulState, prompts: boolean) => void {
     else if (s.view === 'map') map(s);
     else dockView(s);
     const sec = s.sectors[s.at]!;
-    g.text(1, 0, `FARHAUL   ${sec.name}${sec.station ? ` (${sec.station})` : ''}`, dim);
+    g.text(1, 0, `PARSEC   ${sec.name}${sec.station ? ` (${sec.station})` : ''}`, dim);
     const debt = `${s.credits} / ${GOAL} cr`;
     g.text(W - debt.length - 1, 0, debt, s.credits >= GOAL ? green : amber);
     const y0 = 40;
@@ -577,7 +577,7 @@ export function haulView(g: Sketch): (s: HaulState, prompts: boolean) => void {
     const center = (y: number, str: string, fg = white) => g.text(Math.floor((W - str.length) / 2), y, str, fg, bg);
     const opts = { ink: 'self', scaleX: 1 };
     if (s.mode === 'attract') {
-      g.banner(Math.floor((W - bannerWidth('FARHAUL', opts)) / 2), 8, 'FARHAUL', amber, opts);
+      g.banner(Math.floor((W - bannerWidth('PARSEC', opts)) / 2), 8, 'PARSEC', amber, opts);
       if (prompts) {
         center(15, '  [Enter]  launch  ');
         center(17, '  trade, take contracts, fight pirates, pay off the 20,000 credit loan  ', dim);

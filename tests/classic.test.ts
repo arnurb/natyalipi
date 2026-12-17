@@ -32,7 +32,7 @@ describe('classic terminal games', () => {
   });
 });
 
-describe('Craterline', () => {
+describe('Sea of Rains (craterline)', () => {
   it('a buggy that never jumps drives into the first crater', () => {
     const s = newCraterline('play');
     const first = s.craters[0]!;
@@ -66,7 +66,7 @@ describe('Craterline', () => {
   });
 });
 
-describe('Lightwake', () => {
+describe('Trace (lightwake)', () => {
   it('riders leave walls and the arena edge is solid', () => {
     const s = newLightwake('two');
     for (let i = 0; i < 30; i++) stepLightwake(s, DT);
@@ -102,7 +102,7 @@ describe('Lightwake', () => {
   });
 });
 
-describe('Gatecrawl', () => {
+describe('Floor Eight (gatecrawl)', () => {
   it('floors have a way down and are connected', () => {
     const s = newGatecrawl('play', 5);
     const stairs = s.map.indexOf('>');
@@ -192,7 +192,7 @@ describe('Ashfall', () => {
   });
 });
 
-describe('Farhaul', () => {
+describe('Parsec (farhaul)', () => {
   it('trading moves credits and cargo, and jumps cost fuel', () => {
     const s = Haul.newFarhaul('play');
     const c0 = s.credits;
@@ -217,7 +217,7 @@ describe('Farhaul', () => {
   });
 });
 
-describe('Deepholt', () => {
+describe('Delve (deepholt)', () => {
   it('dwarves dig marked rock and bring back stone', () => {
     const s = Holt.newDeepholt('play');
     expect(Holt.mark(s, 'dig', 38, 9, 42, 10)).toBe(10);

@@ -4,7 +4,7 @@ import { saltmarkStory } from './story';
 const SAVE_KEY = 'natyalipi.saltmark.save';
 
 /**
- * Saltmark in the fiction kit's interpreter screen. Until a key is pressed it
+ * Fresnel (id saltmark) in the fiction kit's interpreter screen. Until a key is pressed it
  * plays its own walkthrough, typing one command at a time (the landing tile and
  * attract mode); the first key starts a fresh game for the player.
  */

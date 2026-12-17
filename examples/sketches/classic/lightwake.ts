@@ -1,7 +1,7 @@
 import { type Color, PauseMenu, Random, type Sketch, type SketchSetup, bannerWidth } from '../../../src';
 
 /**
- * Lightwake: a light-cycle arena for up to four riders, rebuilt from the
+ * Trace (id lightwake): a light-cycle arena for up to four riders, rebuilt from the
  * multiplayer SSH game SSHTron and the light-cycle genre. Every rider leaves a
  * solid wall behind; touching any wall ends that run. A wrecked rider's wall
  * crumbles away and it drops back in after a moment, as in a server that
@@ -321,7 +321,7 @@ export function lightwakeView(g: Sketch): (s: WakeState, prompts: boolean) => vo
 
     const center = (y: number, str: string, fg = white) => g.text(Math.floor((W - str.length) / 2), y, str, fg, bg);
     if (s.mode === 'attract') {
-      const title = 'LIGHTWAKE';
+      const title = 'TRACE';
       const opts = { ink: 'self', scaleX: 1 };
       g.banner(Math.floor((W - bannerWidth(title, opts)) / 2), 12, title, colors[0]!, opts);
       if (prompts) {

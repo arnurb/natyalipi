@@ -1,5 +1,5 @@
-hash e2ca019a
- GATECRAWL   floor 1/8   turn 15   kills 0                                      
+hash 37a3f145
+ FLOOR EIGHT   floor 1/8   turn 15   kills 0                                    
                                                                                 
                                                                                 
                                                                                 
@@ -7,11 +7,11 @@ hash e2ca019a
                                                                                 
                                                                                 
                                                                                 
-                       GG  A  TTT EEE  CC RR   A  W W L                         
-                      G   A A  T  E   C   R R A A W W L                         
-                      G G AAA  T  EE  C   RR  AAA WWW L                         
-                      G G A A  T  E   C   R R A A WWW L                         
-                       GG A A  T  EEE  CC R R A A W W LLL                       
+                  FFF L    O   O  RR      EEE III  GG H H TTT                   
+                  F   L   O O O O R R     E    I  G   H H  T                    
+                  FF  L   O O O O RR      EE   I  G G HHH  T                    
+                  F   L   O O O O R R     E    I  G G H H  T                    
+                  F   LLL  O   O  R R     EEE III  GG H H  T                    
                                                                                 
       #############                                                             
      #.............#      [Space] or [Enter]  descend                           

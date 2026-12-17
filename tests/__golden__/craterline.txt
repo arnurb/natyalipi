@@ -1,15 +1,15 @@
-hash 1c696cd8
+hash 47fc1943
  SCORE 000050     POINT A    TIME  2s                              =o= =o= =o=  
   A..B..C..D..E..F..G..H..I..J..K..L..M..N..O..P..Q..R..S..T..U..V..W..X..Y..Z  
   ^                                                                             
                                                                              *  
                                           *                                     
                  .                                                              
-                     CC RR   A  TTT EEE RR  L   III NN  EEE           *         
-                    C   R R A A  T *E   R R L    I  N N E                       
-          .         C   RR  AAA  T  EE  RR  L    I  N N EE                      
-                    C   R R A A  T  E   R R L    I  N N E      *                
-                     CC R R A A  T  EEE R R LLL III N N EEE                     
+                 SS EEE  A       O  FFF     RR   A  III NN   SS       *         
+                S   E   A A     O O*F       R R A A  I  N N S                   
+          .      S  EE  AAA     O O FF      RR  AAA  I  N N  S                  
+                  S E   A A     O O F       R R A A  I  N N   S*                
+                SS  EEE A A      O  F .     R R A A III N N SS                  
    .                                                                            
                                                         *                       
                            [Space] or [Enter]  start                            
