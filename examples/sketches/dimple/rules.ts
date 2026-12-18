@@ -481,7 +481,7 @@ export function playShots(def: HoleDef, shots: readonly Shot[] = def.solution, l
   const s = newHole(def);
   for (const [deg, power, wait = 0] of shots) {
     if (s.phase === 'sunk' || s.phase === 'picked') break;
-    for (let t = 0; t < wait; t += TICK) stepHole(s);
+    for (let n = Math.round(wait / TICK); n > 0; n--) stepHole(s);
     shoot(s, (deg * Math.PI) / 180, power);
     let n = 0;
     while ((s.phase === 'roll' || s.phase === 'penalty') && n++ < limit / TICK) stepHole(s);

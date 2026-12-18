@@ -1,6 +1,7 @@
 import { defaultTheme, drawFrame, Menu, PauseMenu, rgb, type Sketch, type SketchSetup, type Song } from '../../../src';
 import { C, drawHole, drawSky, fitHole, unproject, type View } from './draw';
 import { HOLES } from './holes';
+import { WINDING } from './winding';
 import { aimAtCup, type GEvent, type GState, type HoleDef, MAX_STROKES, newHole, scoreName, shoot, type Shot, stepHole, TICK } from './rules';
 
 /**
@@ -14,7 +15,16 @@ import { aimAtCup, type GEvent, type GState, type HoleDef, MAX_STROKES, newHole,
  * Arnav iterates on it.
  */
 
+/** The courses: the first six holes, and the winding prototypes. */
+export const COURSES = {
+  classic: { name: 'Classic', holes: HOLES },
+  winding: { name: 'Winding (prototype)', holes: WINDING },
+} as const;
+export type CourseId = keyof typeof COURSES;
+
 export interface DimpleOptions {
+  /** Which course (default classic). */
+  course?: CourseId;
   /** Start straight into this hole (index), skipping the title. */
   hole?: number;
   /** Called with the state every step, for staging screenshots. */
@@ -40,7 +50,11 @@ export const SONG: Song = {
 const YAW = -0.35;
 const PITCH = 0.62;
 
-type Mode = 'attract' | 'play' | 'howto' | 'done' | 'card' | 'holes';
+/** Below this fitted scale a hole is too big to show whole: the camera follows the ball. */
+const FOLLOW_BELOW = 3.6;
+const FOLLOW_SCALE = 4.4;
+
+type Mode = 'attract' | 'play' | 'howto' | 'done' | 'card' | 'holes' | 'replay';
 
 export const HOW_TO_PLAY = [
   'Minigolf on floating greens. Sink the ball in each cup in',
@@ -59,11 +73,13 @@ export const HOW_TO_PLAY = [
   '  Q / E            orbit the camera',
   '  W / S            tilt the camera',
   '  Z                zoom in on the ball',
+  '  V (hold)         see the whole hole',
   '  R  restart hole     Esc  pause',
 ];
 
 function setup(g: Sketch, options: DimpleOptions): void {
-  const holes: HoleDef[] = HOLES;
+  let courseId: CourseId = options.course ?? 'classic';
+  let holes: readonly HoleDef[] = COURSES[courseId].holes;
   g.input.bind('left', ['ArrowLeft', 'KeyA']);
   g.input.bind('right', ['ArrowRight', 'KeyD']);
   g.input.bind('fine', ['ShiftLeft', 'ShiftRight']);
@@ -73,6 +89,7 @@ function setup(g: Sketch, options: DimpleOptions): void {
   g.input.bind('tiltUp', ['KeyW', 'ArrowUp']);
   g.input.bind('tiltDown', ['KeyS', 'ArrowDown']);
   g.input.bind('zoom', ['KeyZ']);
+  g.input.bind('overview', ['KeyV']);
   g.input.bind('start', ['Enter']);
   g.input.bind('restart', ['KeyR']);
   g.input.bind('help', ['Slash']);
@@ -92,22 +109,31 @@ function setup(g: Sketch, options: DimpleOptions): void {
       { label: 'Restart hole', action: 'restart', hint: 'R' },
       { label: 'How to play', action: 'howto', hint: '?' },
       { label: 'Holes', action: 'holes' },
+      { label: 'Watch the solver', action: 'replay' },
       { label: 'Scorecard', action: 'card' },
     ],
   });
-  const holeMenu = new Menu<number>({
-    x: 0,
-    y: 0,
-    w: 34,
-    title: 'Holes',
-    theme,
-    items: holes.map((h, i) => ({ label: `${i + 1}  ${h.name}`, action: i, hint: () => `par ${h.par}` })),
-  }).centerOn(W / 2, H / 2);
+  /** Holes of this course, then a switch to the other course (action -1). */
+  const makeHoleMenu = () => {
+    const other = courseId === 'classic' ? 'winding' : 'classic';
+    return new Menu<number>({
+      x: 0,
+      y: 0,
+      w: 40,
+      title: COURSES[courseId].name,
+      theme,
+      items: [
+        ...holes.map((h, i) => ({ label: `${i + 1}  ${h.name}`, action: i, hint: () => `par ${h.par}` })),
+        { label: `${COURSES[other].name} course`, action: -1 },
+      ],
+    }).centerOn(W / 2, H / 2);
+  };
+  let holeMenu = makeHoleMenu();
 
   let mode: Mode = options.hole !== undefined ? 'play' : 'attract';
   let hole = options.hole ?? 0;
   let s = newHole(holes[hole]!);
-  const scores: (number | undefined)[] = holes.map(() => undefined);
+  let scores: (number | undefined)[] = holes.map(() => undefined);
   let aim = aimAtCup(s);
   let charging = false;
   let charge = 0;
@@ -123,9 +149,12 @@ function setup(g: Sketch, options: DimpleOptions): void {
   let lastPointer = { x: NaN, y: NaN };
   let message = '';
   let messageTime = 0;
-  // Title screen: replay each hole's solution.
+  // Title screen and "watch the solver": replay a hole's solution.
   let demoShots: Shot[] = [];
   let demoTimer = 0;
+  /** Simulation ticks the ball has sat ready for the next demo shot. */
+  let demoTicks = 0;
+  let demoShot = 0;
 
   const snapView = () => {
     const fit = fitHole(s.course, yaw, pitch, W);
@@ -145,11 +174,24 @@ function setup(g: Sketch, options: DimpleOptions): void {
     snapView();
   };
 
+  const switchCourse = (id: CourseId) => {
+    courseId = id;
+    holes = COURSES[id].holes;
+    scores = holes.map(() => undefined);
+    holeMenu = makeHoleMenu();
+  };
+
+  const startReplay = (i: number) => {
+    load(i);
+    demoShots = [...holes[i]!.solution];
+    demoTimer = 0;
+    demoTicks = 0;
+    demoShot = 0;
+  };
+
   const startDemo = () => {
     mode = 'attract';
-    load(0);
-    demoShots = [...holes[0]!.solution];
-    demoTimer = 0;
+    startReplay(0);
   };
 
   const play = (i: number) => {
@@ -185,14 +227,54 @@ function setup(g: Sketch, options: DimpleOptions): void {
   };
 
   /** Run the rules by real time. */
-  const advance = (dt: number) => {
+  const advance = (dt: number, beforeTick?: () => void) => {
     acc += dt;
     let ev: GEvent[] = [];
     while (acc >= TICK - 1e-9) {
       acc -= TICK;
+      beforeTick?.();
       ev = ev.concat(stepHole(s));
     }
     return ev;
+  };
+
+  /**
+   * Play the demo shots on simulation ticks, so a shot leaves exactly
+   * `wait` seconds after the ball settles, as the solver timed it (the
+   * sweepers depend on it). Holes without sweepers pause a moment to show
+   * the aim. Returns true once the replay has ended.
+   */
+  const driveDemo = (dt: number): boolean => {
+    const next = demoShots[0];
+    if (s.phase === 'aim' && next) {
+      const [deg, p, wait = 0] = next;
+      const delay = s.course.spinners.length ? wait : Math.max(wait, 1.2);
+      const target = (deg * Math.PI) / 180;
+      let d = target - aim;
+      d = Math.atan2(Math.sin(d), Math.cos(d));
+      aim += d * Math.min(1, dt * 5);
+      power = delay > 0 ? p * Math.min(1, (demoTicks * TICK) / delay) : p;
+    }
+    const ev = advance(dt, () => {
+      const shot = demoShots[0];
+      if (s.phase !== 'aim' || !shot) return;
+      const [deg, p, wait = 0] = shot;
+      const delay = s.course.spinners.length ? wait : Math.max(wait, 1.2);
+      if (demoTicks >= Math.round(delay / TICK)) {
+        aim = (deg * Math.PI) / 180;
+        shoot(s, aim, p);
+        demoShots.shift();
+        demoShot++;
+        demoTicks = 0;
+        power = 0;
+      } else demoTicks++;
+    });
+    if (mode === 'replay') sounds(ev);
+    if (s.phase === 'sunk' || s.phase === 'picked' || (s.phase === 'aim' && !demoShots.length)) {
+      demoTimer += dt;
+      return demoTimer > 2;
+    }
+    return false;
   };
 
   const camControls = (dt: number) => {
@@ -202,6 +284,8 @@ function setup(g: Sketch, options: DimpleOptions): void {
     if (g.down('tiltDown')) pitch = Math.max(0.35, pitch - dt * 0.9);
     if (g.pressed('zoom')) zoom = !zoom;
   };
+  /** The camera follows the ball on holes too big to show whole (V shows them whole). */
+  const following = () => !zoom && !g.down('overview') && fitHole(s.course, view.yaw, view.pitch, W).scale < FOLLOW_BELOW;
 
   const easeView = (dt: number) => {
     const k = Math.min(1, dt * 6);
@@ -209,8 +293,11 @@ function setup(g: Sketch, options: DimpleOptions): void {
     view.pitch += (pitch - view.pitch) * k;
     const fit = fitHole(s.course, view.yaw, view.pitch, W);
     const b = s.ball;
-    const scale = zoom ? Math.max(fit.scale, 7) : fit.scale;
-    const pivot: [number, number, number] = zoom ? [b.x, b.y, b.z] : fit.pivot;
+    const follow = mode !== 'attract' && following();
+    const scale = zoom ? Math.max(fit.scale, 7) : follow ? FOLLOW_SCALE : fit.scale;
+    // Following, look a little past the ball so more of the course ahead is on screen.
+    const ahead = follow ? 3 : 0;
+    const pivot: [number, number, number] = zoom || follow ? [b.x - Math.sin(view.yaw) * ahead, b.y, b.z + Math.cos(view.yaw) * ahead] : fit.pivot;
     view.scale += (scale - view.scale) * k;
     for (let i = 0; i < 3; i++) view.pivot[i] = view.pivot[i]! + (pivot[i]! - view.pivot[i]!) * k;
   };
@@ -249,6 +336,9 @@ function setup(g: Sketch, options: DimpleOptions): void {
       } else if (a === 'holes') {
         mode = 'holes';
         holeMenu.index = hole;
+      } else if (a === 'replay') {
+        startReplay(hole);
+        mode = 'replay';
       } else if (a === 'card') {
         afterHelp = mode;
         mode = 'card';
@@ -265,38 +355,28 @@ function setup(g: Sketch, options: DimpleOptions): void {
         play(0);
         return;
       }
-      if (s.phase === 'aim' && demoShots.length) {
-        const [deg, p, wait = 0] = demoShots[0]!;
-        const target = (deg * Math.PI) / 180;
-        aim += (target - aim) * Math.min(1, dt * 4);
-        demoTimer += dt;
-        power = Math.min(p, Math.max(0, (demoTimer - 1 - wait) * 0.8));
-        if (demoTimer > 1 + wait + p / 0.8) {
-          aim = target;
-          shoot(s, target, p);
-          demoShots.shift();
-          demoTimer = 0;
-          power = 0;
-        }
-      }
-      advance(dt);
-      if (s.phase === 'sunk' || (s.phase === 'aim' && !demoShots.length)) {
-        demoTimer += dt;
-        if (demoTimer > 2.5) {
-          const next = (hole + 1) % holes.length;
-          load(next);
-          yaw = view.yaw;
-          demoShots = [...holes[next]!.solution];
-          demoTimer = 0;
-        }
+      if (driveDemo(dt)) {
+        const next = (hole + 1) % holes.length;
+        startReplay(next);
+        yaw = view.yaw;
       }
       options.onState?.(s, mode);
       return;
     }
     if (mode === 'holes') {
       const pick = holeMenu.update(g);
-      if (pick !== undefined) play(pick);
+      if (pick === -1) {
+        switchCourse(courseId === 'classic' ? 'winding' : 'classic');
+        holeMenu.index = 0;
+      } else if (pick !== undefined) play(pick);
       else if (g.pressed('pause')) mode = 'play';
+      return;
+    }
+    if (mode === 'replay') {
+      camControls(dt);
+      easeView(dt);
+      if (g.pressed('pause') || g.pressed('start') || g.pressed('restart') || driveDemo(dt)) play(hole);
+      options.onState?.(s, mode);
       return;
     }
     if (mode === 'howto' || mode === 'card') {
@@ -404,7 +484,7 @@ function setup(g: Sketch, options: DimpleOptions): void {
   g.draw = () => {
     g.clear(' ', C.star, C.sky);
     drawSky(g.buffer);
-    const showAim = s.phase === 'aim' && (mode === 'play' || mode === 'attract');
+    const showAim = s.phase === 'aim' && (mode === 'play' || mode === 'attract' || mode === 'replay');
     lastCam = drawHole(g.buffer, s, view, g.time, showAim ? { angle: aim, length: 2.4 + power * 6 } : undefined);
     const def = holes[hole]!;
 
@@ -423,7 +503,7 @@ function setup(g: Sketch, options: DimpleOptions): void {
       center(H - 1, '[arrows/mouse] aim   [Space] putt   [Q/E W/S] camera   [?] how to play', C.dim);
     } else {
       hud(0);
-      g.text(1, 0, `DIMPLE  hole ${hole + 1}/${holes.length}  ${def.name}  par ${def.par}`, C.title, C.hudBg);
+      g.text(1, 0, `DIMPLE  ${courseId === 'winding' ? 'winding ' : ''}hole ${hole + 1}/${holes.length}  ${def.name}  par ${def.par}`, C.title, C.hudBg);
       const right = `stroke ${s.strokes}   total ${relPar(total() - parPlayed())}`;
       g.text(W - 1 - right.length, 0, right, C.accent, C.hudBg);
       for (let y = H - 3; y < H; y++) hud(y);
@@ -432,14 +512,17 @@ function setup(g: Sketch, options: DimpleOptions): void {
         center(H - 3, `${name}  ${s.strokes} stroke${s.strokes === 1 ? '' : 's'} on a par ${def.par}`, s.strokes <= def.par ? C.good : C.title);
         center(H - 2, hole + 1 < holes.length ? 'Enter: next hole    R: replay this hole' : 'Enter: scorecard', C.title);
       } else {
-        if (messageTime > 0) g.text(2, H - 3, message, s.phase === 'penalty' ? C.bad : C.title, C.hudBg);
+        if (mode === 'replay') {
+          const n = holes[hole]!.solution.length;
+          g.text(2, H - 3, `Watching the solver: shot ${Math.min(n, demoShot + (s.phase === 'aim' ? 1 : 0))} of ${n}.  Esc: stop`, C.accent, C.hudBg);
+        } else if (messageTime > 0) g.text(2, H - 3, message, s.phase === 'penalty' ? C.bad : C.title, C.hudBg);
         else g.text(2, H - 3, def.motto, C.dim, C.hudBg);
         if (s.phase === 'aim') meter(H - 2);
         else g.text(2, H - 2, s.phase === 'penalty' ? 'placing the ball back...' : 'rolling...', C.dim, C.hudBg);
         const zoomTag = zoom ? 'zoom on ' : '';
         if (zoomTag) g.text(W - 2 - zoomTag.length, H - 2, zoomTag, C.accent, C.hudBg);
       }
-      const keys = '[<- ->] aim [Space] putt [Q/E W/S] camera [Z] zoom [?] help [Esc] pause';
+      const keys = '[<- ->] aim [Space] putt [Q/E W/S] camera [Z/V] zoom [?] help [Esc] pause';
       g.text(W - 1 - keys.length, H - 1, keys, C.dim, C.hudBg);
     }
     if (mode === 'holes') holeMenu.draw(g.buffer);
