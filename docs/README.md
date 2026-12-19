@@ -248,6 +248,7 @@ Printouts in the style of a 9-pin dot-matrix printer on fanfold paper.
 | `drawFrame`, `drawBar`, `drawWrapped`, `drawCentered`, `dimBuffer` | Interface chrome from characters, in ascii, single, double, round and heavy box styles |
 | `Menu`, `Button`, `TextField` | Widgets driven by keyboard and mouse: arrows and Enter, hover and click, hotkeys, disabled items |
 | `ScreenStack` | Title, game, pause and dialog screens: `push`, `pop`, `replace`, overlays that draw over a frozen screen, dissolve transitions |
+| `MenuBar` | A DOS-style menu bar across the top: titles with hotkeys (the first letter by default) that drop down a `Menu` each, rebuilt when opened so costs and checks stay current; left and right switch menus, Escape or a click outside closes |
 | `PauseMenu` | The shared pause menu every game uses: Resume, Restart, Sound, Credits, Main menu, Exit game. Pass `credits: g.credits` to get the Credits item |
 | `Credits`, `CreditLine`, `CreditsPanel` | Who made a game, as roles with names (`{ role: 'Made by', names: ['Arnav', 'Claude'] }`, shown as "Made by Arnav and Claude"; `joinNames` writes the names), and the framed panel the pause menu opens, played on the stage when there is room |
 | `drawStage(buf, x, y, w, h, { time })`, `STAGE_MARGIN` | The rangamanch: a proscenium arch around a rectangle whose crimson curtains part over its first second, with a spotlight star and two glyph dancers in the wings. The credits play on it |
