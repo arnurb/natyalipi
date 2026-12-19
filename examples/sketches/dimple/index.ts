@@ -8,17 +8,15 @@ import { aimAtCup, type GEvent, type GState, type HoleDef, MAX_STROKES, newHole,
  * Dimple: 3D minigolf on floating ASCII greens. Aim with the arrows or the
  * mouse, hold Space (or the mouse button) to swing the power meter and let
  * go to putt. Orbit the camera with Q/E, tilt it with W/S. Ramps, sand,
- * water, posts and a sweeper; six holes and a scorecard. The title screen
- * replays each hole's proven round.
- *
- * Prototype: served on an unlisted page (examples/dimple-lab.html) while
- * Arnav iterates on it.
+ * water, posts and sweepers on two courses of six holes: Classic, and
+ * Winding (rooms joined by twisty hallways and levels). The title screen
+ * replays each hole's proven round; the pause menu can replay the solver's.
  */
 
-/** The courses: the first six holes, and the winding prototypes. */
+/** The courses: the first six holes, and the winding ones. */
 export const COURSES = {
   classic: { name: 'Classic', holes: HOLES },
-  winding: { name: 'Winding (prototype)', holes: WINDING },
+  winding: { name: 'Winding', holes: WINDING },
 } as const;
 export type CourseId = keyof typeof COURSES;
 
@@ -54,7 +52,7 @@ const PITCH = 0.62;
 const FOLLOW_BELOW = 3.6;
 const FOLLOW_SCALE = 4.4;
 
-type Mode = 'attract' | 'play' | 'howto' | 'done' | 'card' | 'holes' | 'replay';
+type Mode = 'attract' | 'courses' | 'play' | 'howto' | 'done' | 'card' | 'holes' | 'replay';
 
 export const HOW_TO_PLAY = [
   'Minigolf on floating greens. Sink the ball in each cup in',
@@ -129,6 +127,18 @@ function setup(g: Sketch, options: DimpleOptions): void {
     }).centerOn(W / 2, H / 2);
   };
   let holeMenu = makeHoleMenu();
+  const courseMenu = new Menu<CourseId>({
+    x: 0,
+    y: 0,
+    w: 40,
+    title: 'Course',
+    theme,
+    items: (Object.keys(COURSES) as CourseId[]).map((id) => ({
+      label: COURSES[id].name,
+      action: id,
+      hint: () => `${COURSES[id].holes.length} holes, par ${COURSES[id].holes.reduce((a, h) => a + h.par, 0)}`,
+    })),
+  }).centerOn(W / 2, H / 2 + 4);
 
   let mode: Mode = options.hole !== undefined ? 'play' : 'attract';
   let hole = options.hole ?? 0;
@@ -293,7 +303,7 @@ function setup(g: Sketch, options: DimpleOptions): void {
     view.pitch += (pitch - view.pitch) * k;
     const fit = fitHole(s.course, view.yaw, view.pitch, W);
     const b = s.ball;
-    const follow = mode !== 'attract' && following();
+    const follow = mode !== 'attract' && mode !== 'courses' && following();
     const scale = zoom ? Math.max(fit.scale, 7) : follow ? FOLLOW_SCALE : fit.scale;
     // Following, look a little past the ball so more of the course ahead is on screen.
     const ahead = follow ? 3 : 0;
@@ -350,17 +360,28 @@ function setup(g: Sketch, options: DimpleOptions): void {
       yaw += dt * 0.15;
       easeView(dt);
       if (g.pressed('start') || g.pressed('putt')) {
-        scores.fill(undefined);
-        pitch = PITCH;
-        play(0);
+        mode = 'courses';
+        courseMenu.index = courseId === 'classic' ? 0 : 1;
         return;
       }
       if (driveDemo(dt)) {
-        const next = (hole + 1) % holes.length;
-        startReplay(next);
+        // On through this course, then the other one.
+        if (hole + 1 >= holes.length) switchCourse(courseId === 'classic' ? 'winding' : 'classic');
+        startReplay((hole + 1) % holes.length);
         yaw = view.yaw;
       }
       options.onState?.(s, mode);
+      return;
+    }
+    if (mode === 'courses') {
+      yaw += dt * 0.15;
+      easeView(dt);
+      const pick = courseMenu.update(g);
+      if (pick !== undefined) {
+        switchCourse(pick);
+        pitch = PITCH;
+        play(0);
+      } else if (g.pressed('pause')) mode = 'attract';
       return;
     }
     if (mode === 'holes') {
@@ -488,18 +509,18 @@ function setup(g: Sketch, options: DimpleOptions): void {
     lastCam = drawHole(g.buffer, s, view, g.time, showAim ? { angle: aim, length: 2.4 + power * 6 } : undefined);
     const def = holes[hole]!;
 
-    if (mode === 'attract') {
+    if (mode === 'attract' || mode === 'courses') {
       const title = 'DIMPLE';
       const bw = title.length * 4 - 1;
       const band = rgb(16, 40, 32);
       for (let y = 1; y < 8; y++) g.rect(0, y, W, 1, ' ', C.hud, band);
       g.banner(Math.floor((W - bw) / 2), 2, title, C.title);
-      center(7, 'minigolf on floating greens  ·  prototype', C.dim, band);
+      center(7, 'minigolf on floating greens', C.dim, band);
       hud(0);
-      g.text(1, 0, `replay: hole ${hole + 1}, ${def.name}`, C.dim, C.hudBg);
+      g.text(1, 0, `replay: ${COURSES[courseId].name.toLowerCase()} hole ${hole + 1}, ${def.name}`, C.dim, C.hudBg);
       hud(H - 2);
       hud(H - 1);
-      if (Math.floor(g.time * 2) % 2 === 0) center(H - 2, 'press Enter to play', C.title);
+      if (mode === 'attract' && Math.floor(g.time * 2) % 2 === 0) center(H - 2, 'press Enter to play', C.title);
       center(H - 1, '[arrows/mouse] aim   [Space] putt   [Q/E W/S] camera   [?] how to play', C.dim);
     } else {
       hud(0);
@@ -526,6 +547,7 @@ function setup(g: Sketch, options: DimpleOptions): void {
       g.text(W - 1 - keys.length, H - 1, keys, C.dim, C.hudBg);
     }
     if (mode === 'holes') holeMenu.draw(g.buffer);
+    if (mode === 'courses') courseMenu.draw(g.buffer);
     if (mode === 'howto') drawHowTo();
     if (mode === 'card') drawCard();
     pause.draw(g.buffer);
