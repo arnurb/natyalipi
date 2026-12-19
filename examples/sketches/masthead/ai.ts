@@ -5,6 +5,8 @@ import {
   buyHolding,
   canEnterMarkets,
   canUseVehicle,
+  checkItem,
+  nextCheck,
   type Choice,
   type DeskItem,
   enterMarket,
@@ -40,6 +42,13 @@ export interface AiStyle {
 }
 
 export function aiDesk(g: Game, style: AiStyle = {}): Choice {
+  // A careful desk spends its checks on the shakiest big stories first.
+  if (!style.sensational) {
+    const shaky = g.desk
+      .filter((i) => i.src === 'single' || i.src === 'rumor' || i.src === 'release' || storyOf(i).astro)
+      .sort((a, b) => storyOf(b).weight - storyOf(a).weight);
+    for (const i of shaky) while (g.checksLeft > 0 && nextCheck(i)) checkItem(g, i.key);
+  }
   const score = (i: DeskItem) => {
     const d = storyOf(i);
     const sure = i.src === 'verified' || i.src === 'wire' ? 1 : i.src === 'release' ? 0.8 : i.src === 'single' ? 0.45 : 0.1;

@@ -78,7 +78,12 @@ import {
   verdict,
   type Verdict,
   closePlant,
+  checkItem,
+  nextCheck,
+  overclaims,
+  rawNumber,
 } from './rules';
+import { LESSONS, LIT_IDS } from './literacy';
 import { SOURCE_NAME, TONE_NAME, type Tone } from './stories';
 import { CAT_LABEL, CATS, STARTS, TOWNS, townPop } from './world';
 
@@ -97,7 +102,7 @@ const H = 50;
 const PANEL_X = 90;
 const PANEL_W = 30;
 
-type Mode = 'title' | 'setup' | 'desk' | 'report' | 'map' | 'over' | 'replay' | 'archive' | 'howto';
+type Mode = 'title' | 'setup' | 'desk' | 'report' | 'map' | 'over' | 'replay' | 'archive' | 'howto' | 'lessons';
 type Slot = 'lead' | 'fold' | 'hold' | 'spike';
 
 const SPEEDS = [
@@ -126,6 +131,7 @@ const HOWTO = [
   '',
   'EACH TURN IS ONE EDITION.',
   '1. THE NIGHT DESK, 2 AM. Tips and wire items come in. Pick one LEAD for the top of the front page and up to two stories BELOW THE FOLD, and choose the exact headline for each. Sober headlines build trust; lurid ones sell copies and cost trust; slanted ones please one side of town and anger the other. Shaky stories (one source, rumor) can be HELD a night: they firm up or fall apart, but a rival may scoop you. Some stories anger an advertiser or an official; some come with money attached.',
+  'CHECK BEFORE YOU PRINT. Press C on a story to spend a check: first who the source is (and who benefits), then whether anyone else has it, then where the claim really starts. A few checks a night; more with reporters and a fact-check desk. The copy desk explains each trap the first time you meet it: headlines bigger than their story, press releases, numbers without a base, and fake trends.',
   '2. THE MORNING AFTER. See what the edition sold, letters from readers, who pulled their ads, and whether the story held up. Set your cover price and ad rate.',
   '3. THE MAP. The business runs week by week until the next edition (years pass between editions). Build delivery routes from your printing plants: papers must reach doorsteps by 7 AM or they lose readers. Open plants, bureaus, radio and TV stations, websites and paywalls as the eras bring them.',
   '',
@@ -1114,6 +1120,20 @@ function setupGame(g: Sketch, o: MastheadOptions): void {
   let deskRows: { key: number; y0: number; y1: number }[] = [];
 
   function updateDesk(): void {
+    const G = game!;
+    if (popup) {
+      if ((g.pressed('fire') || g.pressed('space') || g.pressed('pause') || g.pointer.pressed) && modeTime > 0.25) {
+        popup = undefined;
+        modeTime = 0;
+      }
+      return;
+    }
+    const li = G.inbox.findIndex((m) => m.kind === 'lesson');
+    if (li >= 0) {
+      popup = G.inbox.splice(li, 1)[0];
+      modeTime = 0;
+      return;
+    }
     const items = deskItems();
     if (!items.length) return;
     if (g.pressed('up')) {
@@ -1141,6 +1161,7 @@ function setupGame(g: Sketch, o: MastheadOptions): void {
     if (g.pressed('KeyF')) setSlot(it.key, 'fold');
     if (g.pressed('KeyH')) setSlot(it.key, it.held ? 'spike' : 'hold');
     if (g.pressed('KeyX')) setSlot(it.key, 'spike');
+    if (g.pressed('KeyC')) checkSelected(it.key);
     // Mouse: click an item to select it; click its tag to cycle its slot; click a headline to use it.
     const pt = g.pointer;
     if (pt.pressed) {
@@ -1161,10 +1182,23 @@ function setupGame(g: Sketch, o: MastheadOptions): void {
         if (pickOf(it.key).slot === 'spike') setSlot(it.key, 'fold');
       }
       if (pt.y >= H - 3 && pt.y < H - 2 && pt.x >= W - 26) sendToPress();
+      if (pt.y >= H - 3 && pt.y < H - 2 && pt.x >= W - 46 && pt.x < W - 28) checkSelected(it.key);
     }
     if (g.pressed('fire')) {
       if (![...picks.values()].some((q) => q.slot === 'lead')) say('Choose a lead story first (L).');
       else sendToPress();
+    }
+  }
+
+  function checkSelected(key: number): void {
+    const G = game!;
+    const it = G.desk.find((d) => d.key === key);
+    if (!it) return;
+    if (!nextCheck(it)) say('Checked all the way down: nothing more to find.');
+    else if (G.checksLeft <= 0) say('No checks left tonight. Hold it, run it carefully, or spike it.');
+    else {
+      checkItem(G, key);
+      typewriter();
     }
   }
 
@@ -1187,6 +1221,7 @@ function setupGame(g: Sketch, o: MastheadOptions): void {
       if (!sel && lines.length > 2) lines = [lines[0]!, `${lines[1]!.slice(0, 48)}...`];
       let extra: { text: string; fg: Color }[] = [];
       if (it.note) extra.push({ text: it.note, fg: it.note.startsWith('Scooped') ? EGA.lred : EGA.lcyan });
+      for (const c of it.checks ?? []) extra.push({ text: c, fg: EGA.lgreen });
       const hint = headHint(G, it, p.head);
       if (def.adv || def.power) extra.push({ text: `Touches: ${def.adv ? advName(def.adv, G.year) : ''}${def.adv && def.power ? ', ' : ''}${def.power ? (def.power === 'mayor' ? 'the mayor' : def.power === 'chief' ? 'the police chief' : 'the governor') : ''}`, fg: EGA.lred });
       if (def.pay) extra.push({ text: `Paid placement: $${def.pay.toLocaleString('en-US')} if run favorably`, fg: EGA.yellow });
@@ -1241,12 +1276,22 @@ function setupGame(g: Sketch, o: MastheadOptions): void {
       if (hint.angers) buf.text(61, hy + 1, 'This headline will anger someone named above.', EGA.lred, EGA.black);
       else if (storyOf(it).adv) buf.text(61, hy + 1, 'This wording keeps the advertiser happy.', EGA.lgreen, EGA.black);
       if (hint.pays) buf.text(61, hy + 2, `Pays $${hint.pays.toLocaleString('en-US')}.`, EGA.yellow, EGA.black);
+      let wy = hy + (hint.pays ? 3 : 2);
+      const warn = (t: string) => buf.text(61, wy++, t.slice(0, 58), EGA.lmagenta, EGA.black);
+      const met = G.met;
+      if (met.headline && overclaims(it, p.head)) warn('Copy desk: this headline claims more than the story.');
+      if (met.numbers && rawNumber(it, p.head)) warn('Copy desk: the number has no base.');
+      if (storyOf(it).src === 'release' && !(it.checks?.length) && it.heads[p.head]!.tone !== 'S') warn('Copy desk: whose words are these? Check it.');
+      const next = nextCheck(it);
+      buf.text(61, wy + 1, next ? `C  check: ${next === 'Investigate' ? 'investigate the source' : next === 'Find' ? 'find other coverage' : 'trace the claim'}` : 'Checked all the way down.', next ? EGA.lgreen : EGA.dgray, EGA.black);
     }
     buf.rect(0, H - 2, W, 2, ' ', EGA.black, EGA.lgray);
-    buf.text(1, H - 2, 'Up/Down story   Left/Right headline   L lead   F below the fold   H hold a night   X spike', EGA.black, EGA.lgray);
-    buf.text(1, H - 1, `Enter: send to press        Trust ${Math.round(G.trust)}   Readers ${num(audience(G))}   Cash ${kmoney(G.cash)}`, EGA.black, EGA.lgray);
+    buf.text(1, H - 2, 'Up/Down story   Left/Right headline   L lead   F below the fold   H hold a night   X spike   C check', EGA.black, EGA.lgray);
+    buf.text(1, H - 1, `Enter: send to press   Checks left ${G.checksLeft}   Trust ${Math.round(G.trust)}   Readers ${num(audience(G))}   Cash ${kmoney(G.cash)}`, EGA.black, EGA.lgray);
     const ready = [...picks.values()].some((q) => q.slot === 'lead');
     buf.text(W - 26, H - 3, '[ SEND TO PRESS  Enter ]', ready ? EGA.white : EGA.dgray, ready ? EGA.red : EGA.black);
+    buf.text(W - 46, H - 3, `[ CHECK  C  (${G.checksLeft}) ]`, G.checksLeft > 0 ? EGA.black : EGA.dgray, G.checksLeft > 0 ? EGA.lgreen : EGA.black);
+    if (popup) drawClipping(buf, W / 2, H / 2, 64, 'FROM THE COPY DESK', popup.title, popup.text, 'Enter');
   }
 
   function toneColor(t: Tone): Color {
@@ -1588,7 +1633,7 @@ function setupGame(g: Sketch, o: MastheadOptions): void {
 
   function drawPopup(p: NonNullable<typeof popup>): void {
     const G = game!;
-    const mast = p.kind === 'era' ? 'A NEW ERA' : p.kind === 'trade' ? 'THE PRESS & PRINT TRADE GAZETTE' : p.kind === 'award' ? 'STATE PRESS CLUB' : p.kind === 'scale' ? G.paper.toUpperCase() : p.kind === 'warn' ? 'FROM YOUR ACCOUNTANT' : 'THE VERDANCE WIRE';
+    const mast = p.kind === 'lesson' ? 'FROM THE COPY DESK' : p.kind === 'era' ? 'A NEW ERA' : p.kind === 'trade' ? 'THE PRESS & PRINT TRADE GAZETTE' : p.kind === 'award' ? 'STATE PRESS CLUB' : p.kind === 'scale' ? G.paper.toUpperCase() : p.kind === 'warn' ? 'FROM YOUR ACCOUNTANT' : 'THE VERDANCE WIRE';
     drawClipping(buf, MAP_W / 2, H / 2, 64, mast, p.title, p.text, `${shortDate(G.year)}   Enter`);
   }
 
@@ -1624,7 +1669,8 @@ function setupGame(g: Sketch, o: MastheadOptions): void {
     }
     buf.text(70, 24, 'R  watch the replay', EGA.white);
     buf.text(70, 25, 'F  front page archive', EGA.white);
-    buf.text(70, 26, 'Enter  title screen', EGA.white);
+    buf.text(70, 26, 'L  lessons from the desk', EGA.white);
+    buf.text(70, 27, 'Enter  title screen', EGA.white);
   }
 
   function updateOver(): void {
@@ -1637,6 +1683,9 @@ function setupGame(g: Sketch, o: MastheadOptions): void {
     } else if (g.pressed('KeyF')) {
       archiveScroll = 0;
       mode = 'archive';
+    } else if (g.pressed('KeyL')) {
+      mode = 'lessons';
+      modeTime = 0;
     } else if (g.pressed('fire')) toTitle();
   }
 
@@ -1709,13 +1758,61 @@ function setupGame(g: Sketch, o: MastheadOptions): void {
       buf.set(PANEL_X + 2 + c, y + 4 - r, '*', t > 60 ? EGA.green : t > 35 ? EGA.brown : EGA.red, EGA.lgray);
     }
     y += 6;
+    // Moments the desk got right (+) or was fooled (-).
+    line('DESK  + careful  - fooled', EGA.blue);
+    const marks = G.log.filter((l) => l.kind === 'lesson' || l.kind === 'slip');
+    for (let c = 0; c < cw; c++) {
+      const k = Math.floor((c / cw) * n);
+      if (k > i) continue;
+      const a = G.history[k]!.year;
+      const b = G.history[k + 1]?.year ?? G.year + 0.01;
+      const here = marks.filter((m) => m.year >= a - 0.001 && m.year < b);
+      const good = here.filter((m) => m.kind === 'lesson').length;
+      const bad = here.length - good;
+      if (bad) buf.set(PANEL_X + 2 + c, y, '-', EGA.red, EGA.lgray);
+      if (good) buf.set(PANEL_X + 2 + c, y + (bad ? 1 : 0), '+', EGA.green, EGA.lgray);
+    }
+    y += 2;
     // Ticker of what happened in this stretch.
     const y0 = s.year;
     const y1 = G.history[i + 1]?.year ?? G.year + 0.01;
-    const evs = G.log.filter((l) => l.year >= y0 - 0.001 && l.year < y1 && l.kind !== 'edition').slice(-4);
+    const span = G.log.filter((l) => l.year >= y0 - 0.001 && l.year < y1 && l.kind !== 'edition');
+    const desk = span.filter((l) => l.kind === 'lesson' || l.kind === 'slip');
+    const evs = [...span.filter((l) => l.kind !== 'lesson' && l.kind !== 'slip').slice(-3), ...desk.slice(-1)].slice(-4);
     buf.rect(0, H - 5, PANEL_X, 5, ' ', EGA.white, EGA.black);
-    evs.forEach((e, k) => buf.text(1, H - 5 + k, `${Math.floor(e.year)}  ${e.text}`.slice(0, PANEL_X - 2), e.kind === 'error' ? EGA.lred : e.kind === 'award' ? EGA.yellow : e.kind === 'era' ? EGA.lcyan : EGA.lgray, EGA.black));
+    evs.forEach((e, k) => buf.text(1, H - 5 + k, `${Math.floor(e.year)}  ${e.text}`.slice(0, PANEL_X - 2), e.kind === 'error' || e.kind === 'slip' ? EGA.lred : e.kind === 'award' ? EGA.yellow : e.kind === 'era' ? EGA.lcyan : e.kind === 'lesson' ? EGA.lgreen : EGA.lgray, EGA.black));
     buf.text(1, H - 1, `Edition ${i + 1} of ${n}`, EGA.dgray, EGA.black);
+  }
+
+  function drawLessons(): void {
+    const G = game!;
+    g.clear(' ', PAPER.ink, PAPER.bg);
+    buf.rect(0, 0, W, 1, ' ', EGA.black, EGA.lgray);
+    buf.text(1, 0, `LESSONS FROM THE DESK   ${G.paper}`, EGA.black, EGA.lgray);
+    buf.text(W - 10, 0, 'Esc back', EGA.black, EGA.lgray);
+    let y = 2;
+    for (const id of LIT_IDS) {
+      const l = LESSONS[id];
+      const r = G.lit[id];
+      const seen = G.met[id] || r.good + r.bad > 0;
+      buf.text(3, y, l.name.toUpperCase(), seen ? PAPER.ink : PAPER.faint, PAPER.bg);
+      if (!seen) {
+        buf.text(40, y, 'never came up in your years', PAPER.faint, PAPER.bg);
+        y += 2;
+        continue;
+      }
+      const total = r.good + r.bad;
+      const verdictText = !total ? 'no test yet' : r.bad === 0 ? 'never fooled' : r.good >= r.bad * 3 ? 'mostly careful' : r.good >= r.bad ? 'uneven' : 'often fooled';
+      buf.text(40, y, `${r.good} right, ${r.bad} wrong`.padEnd(22), PAPER.ink, PAPER.bg);
+      buf.text(64, y, verdictText, r.bad === 0 ? EGA.green : r.good >= r.bad ? EGA.brown : EGA.red, PAPER.bg);
+      y++;
+      for (const line of wrapText(l.skill, 110)) buf.text(5, y++, line, PAPER.faint, PAPER.bg);
+      if (r.goodEx) buf.text(5, y++, `+ ${r.goodEx}`.slice(0, 112), EGA.green, PAPER.bg);
+      if (r.badEx) buf.text(5, y++, `- ${r.badEx}`.slice(0, 112), EGA.red, PAPER.bg);
+      y++;
+    }
+    const foot = 'Every trap here is real. Newsrooms meet them every night, and so do readers.';
+    buf.text(3, H - 2, foot, PAPER.faint, PAPER.bg);
   }
 
   function drawArchive(): void {
@@ -1983,6 +2080,9 @@ function setupGame(g: Sketch, o: MastheadOptions): void {
       case 'howto':
         if (g.pressed('pause') || g.pressed('fire')) mode = howtoBack;
         break;
+      case 'lessons':
+        if ((g.pressed('pause') || g.pressed('fire')) && modeTime > 0.2) mode = 'over';
+        break;
     }
   };
 
@@ -2014,6 +2114,9 @@ function setupGame(g: Sketch, o: MastheadOptions): void {
         break;
       case 'howto':
         drawHowto();
+        break;
+      case 'lessons':
+        drawLessons();
         break;
     }
     if ((mode === 'desk' || mode === 'report') && statusTime > 0) buf.text(1, H - 3, status, EGA.yellow, EGA.black);

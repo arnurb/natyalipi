@@ -4,7 +4,7 @@ import { headless, platform } from '../src';
 import { demos } from '../examples/sketches';
 import { aiDesk, autoplay } from '../examples/sketches/masthead/ai';
 import { makeMasthead } from '../examples/sketches/masthead';
-import { addRoute, CAMPAIGNS, RANKS, deskSize, loadGame, newGame, nextEdition, publish, routePlan, saveGame, stepWeek, storyOf, verdict } from '../examples/sketches/masthead/rules';
+import { addRoute, CAMPAIGNS, checkItem, nextCheck, overclaims, rawNumber, RANKS, deskSize, loadGame, newGame, nextEdition, publish, routePlan, saveGame, stepWeek, storyOf, verdict } from '../examples/sketches/masthead/rules';
 import { STORIES } from '../examples/sketches/masthead/stories';
 import { EDGES, shortestPath, TOWNS } from '../examples/sketches/masthead/world';
 
@@ -84,6 +84,44 @@ describe('masthead rules', () => {
   });
 });
 
+describe('masthead media literacy', () => {
+  it('checks a story in three steps: the source, other coverage, then the claim', () => {
+    const g = newGame({ campaign: 'quick', home: 2, seed: 4 });
+    g.checksLeft = 9;
+    const it = g.desk[0]!;
+    expect(nextCheck(it)).toBe('Investigate');
+    expect(checkItem(g, it.key)).toMatch(/^(Source|Who benefits)/);
+    expect(checkItem(g, it.key)).toMatch(/^Find/);
+    expect(checkItem(g, it.key)).toMatch(/^Trace/);
+    expect(nextCheck(it)).toBeUndefined();
+    expect(checkItem(g, it.key)).toBeUndefined();
+    expect(g.checksLeft).toBe(6);
+  });
+
+  it('flags headlines that claim more than their evidence and numbers without a base', () => {
+    const g = newGame({ campaign: 'disruption', home: 2, seed: 4 });
+    const it = { ...g.desk[0]!, src: 'rumor' as const, heads: [{ text: 'a', tone: 'S' as const }, { text: 'b', tone: 'P' as const }, { text: 'c', tone: 'L' as const }] };
+    expect(overclaims(it, 0)).toBe(false);
+    expect(overclaims(it, 1)).toBe(true);
+    expect(overclaims({ ...it, src: 'verified' }, 1)).toBe(false);
+    expect(overclaims({ ...it, src: 'verified' }, 2)).toBe(true);
+    for (const s of STORIES.filter((x) => x.base)) {
+      expect(s.raw?.length, s.id).toBeGreaterThan(0);
+      expect(s.raw, s.id).not.toContain(0);
+    }
+    expect(rawNumber({ ...it, id: 'burglaries' }, 1)).toBe(true);
+  });
+
+  it('introduces every trap once, and a careful desk beats a sensational one at all of them', () => {
+    const careful = autoplay(newGame({ campaign: 'full', home: 2, seed: 8 }));
+    const hot = autoplay(newGame({ campaign: 'full', home: 2, seed: 8 }), { sensational: true });
+    expect(Object.keys(hot.met).sort()).toEqual(['check', 'feed', 'headline', 'numbers', 'release']);
+    for (const id of ['check', 'headline', 'numbers', 'feed'] as const) expect(careful.lit[id].bad, id).toBeLessThan(hot.lit[id].bad);
+    expect(careful.lit.check.good).toBeGreaterThan(10);
+    expect(hot.log.some((l) => l.kind === 'slip')).toBe(true);
+  }, 30_000);
+});
+
 describe('masthead game', () => {
   const tap = (run: ReturnType<typeof headless>, code: string) => {
     run.g.input.keyDown(code);
@@ -101,6 +139,12 @@ describe('masthead game', () => {
     const run = headless({ cols: 120, rows: 50 }, makeMasthead({ store, start: { campaign: 'quick', home: 2, seed: 1 } }));
     run.loop.step(5);
     expect(run.g.buffer.toText()).toContain('NIGHT DESK');
+    // The copy desk explains checking first.
+    expect(run.g.buffer.toText()).toContain('FROM THE COPY DESK');
+    tap(run, 'Enter');
+    while (run.g.buffer.toText().includes('FROM THE COPY DESK')) tap(run, 'Enter');
+    tap(run, 'KeyC');
+    expect(run.g.buffer.toText()).toMatch(/Source:|Who benefits\?/);
     tap(run, 'KeyL');
     tap(run, 'Enter');
     expect(run.g.buffer.toText()).toContain('THE MORNING AFTER');

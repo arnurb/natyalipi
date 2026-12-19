@@ -32,6 +32,7 @@ import {
   BUREAU_COST,
 } from './eras';
 import { type Power, type Sector, SOURCE_TRUTH, type Source, STORIES, type StoryDef, type Tone, TONE_FX, LETTERS } from './stories';
+import { copyChief, emptyLit, LESSONS, type LitId, type LitRecord } from './literacy';
 import { CATS, EDGES, MILES_PER_UNIT, onRail, shortestPath, TOWNS, townDistance, townPop } from './world';
 
 /**
@@ -159,6 +160,8 @@ export interface DeskItem {
   note?: string;
   /** A rival ran it while it was held. */
   scooped?: boolean;
+  /** What the desk's checks found, one line per step (Investigate, Find, Trace). */
+  checks?: string[];
 }
 
 export interface Pick {
@@ -174,7 +177,7 @@ export interface Choice {
 
 export interface LogEntry {
   year: number;
-  kind: 'edition' | 'event' | 'build' | 'money' | 'award' | 'error' | 'era' | 'scale';
+  kind: 'edition' | 'event' | 'build' | 'money' | 'award' | 'error' | 'era' | 'scale' | 'lesson' | 'slip';
   text: string;
 }
 
@@ -312,7 +315,13 @@ export interface Game {
   /** The board's demand waiting for an answer. */
   board?: { cut: number };
   /** Popups for the interface to show, oldest first. */
-  inbox: { title: string; text: string; kind: 'news' | 'era' | 'trade' | 'warn' | 'scale' | 'award' }[];
+  inbox: { title: string; text: string; kind: 'news' | 'era' | 'trade' | 'warn' | 'scale' | 'award' | 'lesson' }[];
+  /** Checks the desk can still make tonight. */
+  checksLeft: number;
+  /** How the paper handled each media literacy trap. */
+  lit: Record<LitId, LitRecord>;
+  /** Traps the copy desk has already explained. */
+  met: Partial<Record<LitId, boolean>>;
 }
 
 // ---- Names -----------------------------------------------------------------
@@ -457,6 +466,9 @@ export function newGame(o: NewGameOptions = {}): Game {
     leanSum: 0,
     editions: 0,
     inbox: [],
+    checksLeft: 0,
+    lit: emptyLit(),
+    met: {},
   };
   // Later starts begin as an established paper with a route or two.
   if (y >= 1940) {
@@ -997,6 +1009,14 @@ export function dealDesk(g: Game): void {
   }
   for (const entry of deferred) tryAdd(entry.s);
   g.desk = items;
+  g.checksLeft = checksPerNight(g);
+  meet(g, 'check');
+  for (const it of items) {
+    const def = storyOf(it);
+    if (def.src === 'release') meet(g, 'release');
+    if (def.base) meet(g, 'numbers');
+    if (def.astro) meet(g, 'feed');
+  }
 
   function tryAdd(s: StoryDef): void {
     if (items.length >= want || items.some((i) => i.id === s.id)) return;
@@ -1018,6 +1038,97 @@ export function dealDesk(g: Game): void {
   }
 }
 
+// ---- Media literacy ---------------------------------------------------------
+
+/** Checks a night: a couple, more with reporters and a fact-check desk. */
+export function checksPerNight(g: Game): number {
+  return 2 + Math.floor(g.reporters / 4) + g.factCheck;
+}
+
+/** The copy desk explains a trap the first time it shows up. */
+export function meet(g: Game, id: LitId): void {
+  if (g.met[id]) return;
+  g.met[id] = true;
+  const l = LESSONS[id];
+  g.inbox.push({ title: l.name, text: `${l.intro}  -- ${copyChief(g.year)}`, kind: 'lesson' });
+}
+
+function record(g: Game, id: LitId, good: boolean, ex: string): void {
+  const r = g.lit[id];
+  if (good) {
+    r.good++;
+    r.goodEx ??= `${Math.floor(g.year)}: ${ex}`;
+  } else {
+    r.bad++;
+    r.badEx ??= `${Math.floor(g.year)}: ${ex}`;
+  }
+  g.log.push({ year: g.year, kind: good ? 'lesson' : 'slip', text: ex });
+}
+
+/** A headline that claims more than its evidence: lurid, or loud on a weak source. */
+export function overclaims(item: DeskItem, head: number): boolean {
+  const tone = item.heads[head]!.tone;
+  if (item.src === 'release') return false;
+  return tone === 'L' || (tone !== 'S' && (item.src === 'single' || item.src === 'rumor'));
+}
+
+/** True if the headline uses a striking number without its base. */
+export function rawNumber(item: DeskItem, head: number): boolean {
+  return storyOf(item).raw?.includes(head) ?? false;
+}
+
+const CHECK_STEPS = ['Investigate', 'Find', 'Trace'];
+
+/** The next SIFT step a check on this item would take, or undefined when done. */
+export function nextCheck(item: DeskItem): string | undefined {
+  return CHECK_STEPS[item.checks?.length ?? 0];
+}
+
+/**
+ * Spend a check on a desk item. Steps go in order: who the source is, whether
+ * anyone else has it, and where the claim starts. Returns the finding.
+ */
+export function checkItem(g: Game, key: number): string | undefined {
+  const it = g.desk.find((d) => d.key === key);
+  if (!it || g.checksLeft <= 0) return undefined;
+  const step = it.checks?.length ?? 0;
+  if (step >= CHECK_STEPS.length) return undefined;
+  const def = storyOf(it);
+  const t = it.truth;
+  const sure = (p: number) => (rand(g) < p ? t : !t);
+  let line: string;
+  if (step === 0) {
+    if (def.src === 'release') line = `Who benefits? Sent by ${def.who ?? releaseSender(g, def)}.`;
+    else if (def.astro) line = sure(0.75) ? 'Source: real people, with real histories, are posting it.' : 'Source: most posts come from accounts with no history.';
+    else if (it.src === 'verified') line = 'Source: your own reporter saw it.';
+    else if (it.src === 'wire') line = 'Source: the State Wire, a careful service.';
+    else line = sure(0.7) ? pick(g, ['Source: the tipster saw it firsthand.', 'Source: the tipster has been right before.']) : pick(g, ['Source: the tipster has a grudge against them.', 'Source: the tipster heard it secondhand.']);
+  } else if (step === 1) {
+    const others = sure(0.8);
+    line = others ? 'Find: other papers are chasing it too.' : 'Find: no one else has anything on it.';
+    if (others && it.src === 'rumor') it.src = 'single';
+  } else {
+    if (def.base) line = `Trace: the number is ${def.base}.`;
+    else if (sure(0.9)) {
+      line = def.src === 'release' ? 'Trace: the claims match the public record.' : 'Trace: it goes back to a record you can see.';
+      if (it.src !== 'release') it.src = 'verified';
+    } else {
+      line = def.astro ? 'Trace: the trend was started by a few hundred new accounts.' : def.src === 'release' ? 'Trace: the figures appear nowhere but the release.' : 'Trace: it goes back to nothing anyone can show.';
+      if (it.src !== 'release') it.src = 'rumor';
+    }
+  }
+  it.checks = [...(it.checks ?? []), line];
+  g.checksLeft--;
+  return line;
+}
+
+function releaseSender(g: Game, def: StoryDef): string {
+  if (def.adv) return `${advertiserName(def.adv, Math.floor(g.year))}, which gains if you print it`;
+  if (def.power === 'governor') return `the governor's office, which gains if you print it`;
+  if (def.power) return `city hall, which gains if you print it`;
+  return 'its publicity office, which gains if you print it';
+}
+
 export function storyOf(item: DeskItem): StoryDef {
   return STORIES.find((s) => s.id === item.id)!;
 }
@@ -1031,7 +1142,7 @@ export function headHint(g: Game, item: DeskItem, head: number): { sales: number
   const angers = (def.adv !== undefined || def.power !== undefined) && (!def.angers || def.angers.includes(tone));
   return {
     sales: def.weight * 0.04 + fx.heat * heatPull(g.year) * 0.6 + (item.scooped ? -0.08 : 0),
-    trust: (tone === 'S' ? 0.8 : tone === 'P' ? 0.3 : tone === 'L' ? -1.5 : -0.8) - (1 - p) * (4 + 6 * fx.heat),
+    trust: (tone === 'S' ? 0.8 : tone === 'P' ? 0.3 : tone === 'L' ? -1.5 : -0.8) - (1 - p) * (4 + 6 * fx.heat) - (overclaims(item, head) ? 0.7 : 0) - (rawNumber(item, head) ? 0.9 : 0),
     slant: fx.slant,
     angers,
     pays: def.pay && !angers ? def.pay : 0,
@@ -1078,6 +1189,50 @@ export function publish(g: Game, c: Choice): Reaction {
     // Tone itself.
     let dt = tone === 'S' ? 0.8 : tone === 'P' ? 0.3 : tone === 'L' ? -1.5 : -0.8;
     dt *= w;
+    const headText = item.heads[head]!.text;
+    const checked = (item.checks?.length ?? 0) > 0;
+    // Headline versus story: claiming more than the evidence costs trust even when true.
+    if (overclaims(item, head)) {
+      dt -= 0.7 * w;
+      letter('overclaim', item.town);
+      meet(g, 'headline');
+      record(g, 'headline', false, `"${headText}" claimed more than its story.`);
+    } else if (tone === 'S' && (item.src === 'single' || item.src === 'rumor')) record(g, 'headline', true, `"${headText}" kept to what was known.`);
+    // Press releases: a flattering headline on an unchecked release is copying, not reporting.
+    if (def.src === 'release') {
+      if (tone !== 'S' && !checked) {
+        dt -= 0.6 * w;
+        letter('release', item.town);
+        notes.push('Readers recognize the press release behind your story.');
+        record(g, 'release', false, `Ran a release as news: "${headText}".`);
+      } else record(g, 'release', true, `Asked who benefits before "${headText}".`);
+    }
+    // Numbers without a base.
+    if (def.base) {
+      if (rawNumber(item, head)) {
+        dt -= 0.9 * w;
+        salesK += 0.02 * w;
+        letter('numbers', item.town);
+        notes.push(`The statistics office points out the base: ${def.base}.`);
+        record(g, 'numbers', false, `"${headText}" left out the base.`);
+      } else record(g, 'numbers', true, `"${headText}" gave the base.`);
+    }
+    // The feed: fake trends and outrage bait.
+    if (def.astro && !item.truth) record(g, 'feed', false, `Fell for a fake trend: "${headText}".`);
+    if (y >= 2008 && tone === 'L') {
+      g.modifiers.push({ kind: 'referral', k: 1 + 0.15 * w, until: y + 0.5 });
+      let lost = 0;
+      for (const t of g.towns) {
+        const n = Math.round(t.digital * 0.03 * w);
+        t.digital -= n;
+        lost += n;
+      }
+      dt -= 0.4 * w;
+      letter('bait');
+      notes.push(`Outrage travels: ${shareCount(g, w)} shares, but ${lost.toLocaleString('en-US')} paying readers cancel.`);
+      meet(g, 'feed');
+      record(g, 'feed', false, `Outrage bait: "${headText}".`);
+    }
     if (item.truth) {
       if (def.ifTrue && (item.src === 'single' || item.src === 'rumor' || def.truth !== undefined)) outcomes.push(fill(g, def.ifTrue, item.town));
       if (def.quill && lead && (tone === 'S' || tone === 'P') && item.src !== 'release') {
@@ -1138,6 +1293,21 @@ export function publish(g: Game, c: Choice): Reaction {
     if (lead && def.scope === 'local' && item.town !== g.home) letter('local', item.town);
   }
 
+  // Checks that kept a false story off the front page, or a fake trend out of the paper.
+  for (const item of g.desk) {
+    if (run.some((r) => r.item === item) || c.hold.includes(item.key)) continue;
+    const def = storyOf(item);
+    if (!item.truth && (item.checks?.length ?? 0) >= 2) {
+      record(g, def.astro ? 'feed' : 'check', true, `Checked and spiked: "${item.heads[0]!.text}".`);
+      if (def.weight >= 3) {
+        notes.push(`${fill(g, '{rival}', item.town)} runs the story you checked and spiked. It falls apart by noon.`);
+        g.trust = clamp(g.trust + 1.2, 0, 100);
+        letter('checked', item.town);
+      }
+    }
+  }
+  for (const { item } of run) if (item && !item.truth && !(item.checks?.length) && item.src !== 'verified' && item.src !== 'wire') record(g, 'check', false, `Ran unchecked: "${item.heads[0]!.text}".`);
+
   // Big true stories that were spiked can turn up in a rival's paper.
   for (const item of g.desk) {
     if (run.some((r) => r.item === item) || c.hold.includes(item.key)) continue;
@@ -1178,6 +1348,10 @@ export function publish(g: Game, c: Choice): Reaction {
   g.periodWeeks = g.weeksLeft;
   g.period = emptyLedger();
   return r;
+}
+
+function shareCount(g: Game, w: number): string {
+  return Math.round(digitalTotal(g) * (0.05 + 0.1 * w) * (1 + g.heat)).toLocaleString('en-US');
 }
 
 function adv(g: Game, s: Sector): Advertiser {
@@ -1652,7 +1826,12 @@ export function saveGame(g: Game): string {
 export function loadGame(json: string): Game | undefined {
   try {
     const g = JSON.parse(json, (_k, v) => (v === '__inf' ? Infinity : v)) as Game;
-    return g && g.version === 1 && Array.isArray(g.towns) ? g : undefined;
+    if (!(g && g.version === 1 && Array.isArray(g.towns))) return undefined;
+    // Saves from before the copy desk.
+    g.lit ??= emptyLit();
+    g.met ??= {};
+    g.checksLeft ??= 0;
+    return g;
   } catch {
     return undefined;
   }

@@ -64,6 +64,14 @@ export interface StoryDef {
   repeat?: boolean;
   /** Accountability journalism: true and fairly told, it can win a Golden Quill. */
   quill?: boolean;
+  /** Who sent a press release, and so who gains if you print it (default: the advertiser or official). */
+  who?: string;
+  /** A striking number: the base rate a careful reader needs (Trace reveals it). */
+  base?: string;
+  /** Headlines (by index) that use the number without its base. */
+  raw?: number[];
+  /** A trend pushed by fake accounts (feed era). */
+  astro?: boolean;
 }
 
 const LOCAL = { scope: 'local' as const, repeat: true };
@@ -357,6 +365,46 @@ export const STORIES: StoryDef[] = [
   { id: 'robots', from: 2025, to: 2035, cat: 'science', src: 'release', weight: 2, scope: 'local', adv: 'tech', angers: ['R'],
     brief: '{tech} will test sidewalk delivery robots in {town} this summer.',
     heads: ['S|Delivery Robots to Be Tested in {town}', 'P|Robots on Your Sidewalk', 'L|THE MACHINES ARE HERE!', 'R|Robots Take Couriers\' Jobs in {town}'] },
+  // ---- Numbers without context (from the wire era) ------------------------
+  { id: 'burglaries', from: 1920, to: 2035, cat: 'crime', src: 'verified', weight: 3, ...LOCAL, power: 'chief', angers: ['L'],
+    brief: 'The police blotter shows burglaries in {town} doubled this year.', base: 'from 3 burglaries to 6, in a town of thousands',
+    heads: ['S|{town} Burglaries Rise From Three to Six', 'P|Burglaries Double in {town}', 'L|CRIME WAVE! {TOWN} BREAK-INS UP 100%', 'O|Crime Doubles; Chief {chief} Wants More Officers'], raw: [1, 2, 3] },
+  { id: 'strawpoll', from: 1920, to: 2035, cat: 'civic', src: 'single', weight: 2, ...LOCAL, truth: 0.6,
+    brief: 'A straw poll at the {town} fair says 70 percent back the new reservoir.', base: 'forty people, polled at the water company\'s own booth',
+    heads: ['S|Fair Straw Poll Favors Reservoir; Sample Small', 'P|70% Want the Reservoir!', 'O|{town} Overwhelmingly Backs Progress'], raw: [1, 2],
+    ifFalse: 'A proper survey finds the town split down the middle. Letters arrive about your poll.' },
+  { id: 'jobless', from: 1935, to: 2035, cat: 'labor', src: 'wire', weight: 3, ...LOCAL, power: 'mayor', angers: ['O'],
+    brief: 'Jobless claims in {town} jump 40 percent this month.', base: 'the same winter jump that happens every January, when the harvest ends',
+    heads: ['S|{town} Jobless Claims Rise in Usual Winter Swing', 'P|Jobless Claims Jump 40%', 'R|Workers Thrown Out as Claims Soar', 'O|Joblessness Soars Under Mayor {mayor}'], raw: [1, 2, 3] },
+  { id: 'latemeals', from: 1950, to: 2035, cat: 'science', src: 'wire', weight: 2, scope: 'world', repeat: true,
+    brief: 'A medical study says eating after nine doubles the risk of a rare stomach ailment.', base: 'from 1 in 100,000 people to 2 in 100,000',
+    heads: ['S|Study Links Late Meals to Rare Ailment', 'P|Late Dinners Double Your Risk', 'L|IS YOUR SUPPER KILLING YOU?'], raw: [1, 2] },
+  { id: 'elixir', from: 1920, to: 2035, cat: 'science', src: 'release', weight: 2, scope: 'state', repeat: true, adv: 'tonic', angers: ['S'], pay: 2500, truth: 0.3,
+    brief: 'A tonic maker says its new remedy cut colds in half among the boarders of a {town} rooming house.', base: 'twelve people, no comparison group, paid for by the maker',
+    who: 'the remedy\'s maker, who wants it on every shelf',
+    heads: ['S|Remedy Maker Claims Results in Small Test', 'P|New Remedy Halves Colds, Maker Says', 'L|MIRACLE CURE FOR THE COMMON COLD!'], raw: [1, 2],
+    ifTrue: 'A bigger trial finds a small real effect. The maker quotes you in its ads.', ifFalse: 'A proper trial finds the remedy does nothing. Doctors write in about your story.' },
+  { id: 'rentchart', from: 2008, to: 2035, cat: 'business', src: 'single', weight: 3, ...LOCAL, adv: 'realty', angers: ['L', 'R'],
+    brief: 'A viral chart says {town} rents rose 300 percent in ten years.', base: 'the chart\'s axis starts at $900; rents rose 30 percent, still hard on renters',
+    heads: ['S|{town} Rents Up 30% in a Decade', 'P|Rents Triple? Viral Chart Spreads', 'L|RENT APOCALYPSE IN {TOWN}', 'R|Landlords Squeeze {town} Dry'], raw: [1, 2] },
+
+  // ---- Astroturf and engagement bait (the feed) ---------------------------
+  { id: 'bakery', from: 2008, to: 2035, cat: 'human', src: 'single', weight: 3, ...LOCAL, astro: true, truth: 0.2, adv: 'grocer', angers: ['L', 'P'],
+    brief: 'Thousands of posts say a {town} bakery turned away a veteran. #Boycott is trending.',
+    heads: ['S|Posts Accuse {town} Bakery; Claims Unconfirmed', 'P|Bakery Boycott Sweeps the Feeds', 'L|BAKERY SHAME: THOUSANDS FURIOUS', 'O|Bakery Insults Veteran, Posts Say'],
+    ifTrue: 'The owner apologizes; it happened, much as the posts said.', ifFalse: 'The story was invented. The posts came from accounts made that week. The bakery\'s owner wants a word.' },
+  { id: 'pledge', from: 2010, to: 2035, cat: 'civic', src: 'rumor', weight: 3, ...LOCAL, astro: true, truth: 0.15,
+    brief: 'A trending clip claims the {town} school board banned the morning pledge.',
+    heads: ['S|School Board Denies Online Pledge Claim', 'P|Did {town} Ban the Pledge?', 'L|SCHOOL BOARD BANS THE PLEDGE!', 'O|Board Turns Its Back on the Flag'],
+    ifTrue: 'The board did vote on it, quietly. The clip was right.', ifFalse: 'The clip was cut from a meeting about a different school. The board was not amused.' },
+  { id: 'grassroots', from: 2009, to: 2035, cat: 'civic', src: 'single', weight: 3, scope: 'state', repeat: true, astro: true, truth: 0.2, adv: 'realty', angers: ['S', 'R'],
+    brief: 'A new group, Verdance Families for Growth, floods the feeds backing the pipeline. Its posts look alike.',
+    heads: ['S|New Group Backs Pipeline; Its Funding Unclear', 'P|Grassroots Surge for the Pipeline', 'O|Families Demand the Pipeline'],
+    ifTrue: 'The group turns out to be real neighbors, if well organized.', ifFalse: 'The "families" are a public relations firm paid by the pipeline company.' },
+  { id: 'govquote', from: 2008, to: 2035, cat: 'civic', src: 'rumor', weight: 4, scope: 'state', repeat: true, astro: true, truth: 0.2, power: 'governor', angers: ['P', 'L', 'R'],
+    brief: 'A quote of Governor {governor} mocking farmers has two million shares.',
+    heads: ['S|Quote Attributed to Governor Spreads; Source Unknown', 'P|Governor Mocks Farmers, Posts Say', 'L|GOVERNOR\'S SHAMEFUL WORDS!', 'R|{governor} Sneers at Rural Verdance'],
+    ifTrue: 'A recording surfaces. The governor said it.', ifFalse: 'No one can find where the quote began. It was made up and pushed by fake accounts.' },
 ];
 
 // ---- Readers write in ------------------------------------------------------
@@ -389,5 +437,24 @@ export const LETTERS: Record<string, string[]> = {
   ],
   right: ['"You were right and they were wrong. Proud to read you." ({town})', '"That took courage." ({town})'],
   local: ['"Finally, news about {town} in a paper!" ({town})', '"Saw my street on the front page." ({town})'],
+  overclaim: [
+    '"Your headline shouted it; your story only said maybe." ({town})',
+    '"Read past your own front page sometime." (a teacher, {town})',
+    '"The story was fine. The headline lied about it." ({town})',
+  ],
+  numbers: [
+    '"Doubled from what? Give us the real numbers." (a bookkeeper, {town})',
+    '"Three to six is not a crime wave." ({town})',
+    '"A percentage without a count is a scare, not a fact." (a schoolmaster, {town})',
+  ],
+  release: [
+    '"Did you write that, or did the company?" ({town})',
+    '"I read the same words in their advertisement." ({town})',
+  ],
+  bait: [
+    '"I clicked. I wish I hadn\'t. I\'m done." ({town})',
+    '"You used to inform me. Now you just make me angry." ({town})',
+  ],
+  checked: ['"You were the only paper that didn\'t fall for it." ({town})', '"Glad someone checked before printing." ({town})'],
   dull: ['"Nothing happened again, I see." ({town})', '"Used yesterday\'s edition to light the stove. Same as today\'s." ({town})'],
 };
