@@ -30,6 +30,7 @@ import { shutterbyte } from './shutterbyte';
 import { makeUnspell, unspell } from './unspell';
 import { makeWickrun, wickrun } from './wickrun';
 import { VARSHA_BINDINGS, akshar } from './gist';
+import { dimple } from './dimple';
 
 /** Where a demo is listed on the landing page. */
 export type DemoSection = 'games' | 'atari' | 'tech' | 'classic' | 'calculator';
@@ -64,7 +65,7 @@ export interface Demo {
   bindings?: Bindings;
   /** CSS font family for wide script clusters (Devanagari); the page loads it before the game starts. */
   scriptFont?: string;
-  /** Browser only: left out of the terminal player (terminals cannot shape Devanagari on a fixed grid). */
+  /** Browser only: left out of the terminal player (terminals cannot shape Devanagari on a fixed grid, or report a key being held). */
   browserOnly?: boolean;
   /** Screen size when it is not the usual 80 x 45 cells at 14 px (a game that needs finer detail). */
   screen?: { cols: number; rows: number; fontSize: number };
@@ -81,6 +82,7 @@ export const demos: Demo[] = [
     screen: { cols: 160, rows: 64, fontSize: 9 } },
   { id: 'akshar-varsha', section: 'games', credits: gameCredits({ role: 'Counterfactual for', names: ['the GIST Devanagari terminal (IIT Kanpur, C-DAC, 1980s); no game for it is known'] }), title: 'Akshar Varsha', blurb: 'Counterfactual: a typing game imagined for India\'s GIST Devanagari terminal, which is real but has no known games. Hindi words fall; key them on INSCRIPT in spoken order while the screen draws some vowel signs first, fold conjuncts with the virama, and press TAB for Roman words.', setup: akshar,
     screen: { cols: 80, rows: 45, fontSize: 18 }, bindings: VARSHA_BINDINGS, scriptFont: '"Noto Sans Devanagari"', browserOnly: true },
+  { id: 'dimple', section: 'games', credits: gameCredits(), title: 'Dimple', blurb: 'Minigolf on floating ASCII greens, in 3D: aim, hold to swing the power meter and putt. Bank off rails, climb ramps, drop off ledges and dodge sand, water and sweeping mills, over a classic course and a winding one of rooms and twisty hallways.', setup: dimple, browserOnly: true },
   { id: 'brimswing', section: 'games', credits: gameCredits(), title: 'Brimswing', blurb: 'Fluid puzzle in a floating glass cistern, seen in 3D: a spring pours heavy, glowing solution that sinks, pools and runs left to right. Catch swinging pendulum cranes so their paddles cork drains or dam the flow, mix two springs by color, and fill the flasks before the springs run dry.', setup: brimswing },
   { id: 'turnstone', section: 'games', credits: gameCredits(), title: 'Turnstone', blurb: 'Perspective puzzle in 3D: roll a marble through floating towers you only ever see flat. Turn the world a quarter at a time so far ledges line up and join, and set off domino and seesaw machines that only move while you face their plane.', setup: turnstone },
   { id: 'typecast', section: 'games', credits: gameCredits(), title: 'Typecast', blurb: 'Starship card duel for two captains, online: host a duel and send the 6-letter hail code, or drill against a drone. Deploy crew and ships to three sectors, then print the captain\'s log of the battle on dot-matrix green-bar paper.', setup: typecast },

@@ -182,10 +182,10 @@ describe('dimple game', () => {
     expect([...sunk].sort()).toEqual(WINDING.map((h) => h.name).sort());
   }, 60_000);
 
-  it('stays unlisted: on its own page, in no demo list and not indexed', () => {
-    expect(demos.some((d) => /dimple/i.test(d.id) || /dimple/i.test(d.title))).toBe(false);
-    const html = readFileSync('examples/dimple-lab.html', 'utf8');
-    expect(html).toContain('noindex');
-    expect(readFileSync('index.html', 'utf8')).not.toMatch(/dimple/i);
+  it('is listed with the original games, browser only, and the old lab URL redirects', () => {
+    const d = demos.find((x) => x.id === 'dimple')!;
+    expect(d.section).toBe('games');
+    expect(d.browserOnly).toBe(true);
+    expect(readFileSync('examples/dimple-lab.html', 'utf8')).toContain('play.html?demo=dimple');
   });
 });
