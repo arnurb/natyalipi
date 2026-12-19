@@ -159,9 +159,11 @@ describe('masthead game', () => {
     expect(RANKS.some((r) => run.g.buffer.toText().includes(r))).toBe(true);
   });
 
-  it('is unlisted: a noindex lab page and in no demo list', () => {
-    expect(demos.some((d) => d.id === 'masthead')).toBe(false);
-    expect(readFileSync('examples/masthead-lab.html', 'utf8')).toContain('noindex');
-    expect(readFileSync('index.html', 'utf8')).not.toContain('masthead');
+  it('is listed with the original games, and the old lab URL redirects', () => {
+    const d = demos.find((x) => x.id === 'masthead')!;
+    expect(d.section).toBe('games');
+    expect(d.title).toBe('Morning Dispatch!');
+    expect(d.screen).toEqual({ cols: 120, rows: 50, fontSize: 12 });
+    expect(readFileSync('examples/masthead-lab.html', 'utf8')).toContain('play.html?demo=masthead');
   });
 });
