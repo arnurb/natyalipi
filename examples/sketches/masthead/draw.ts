@@ -6,7 +6,7 @@ import type { Tone } from './stories';
 import { EDGES, type Ground, groundAt, TOWNS, townPop, WORLD_H, WORLD_W } from './world';
 
 /**
- * Drawing for Masthead: the state map at two zooms (terrain, roads, rails,
+ * Drawing for Morning Dispatch!: the state map at two zooms (terrain, roads, rails,
  * highways, towns, routes and moving delivery vehicles), the minimap, and
  * newspaper pages (the desk's front page preview and news popups).
  */
@@ -408,6 +408,7 @@ const FONT: Record<string, string[]> = {
   '6': ['###', '#  ', '###', '# #', '###'], '7': ['###', '  #', ' # ', ' # ', ' # '], '8': ['###', '# #', '###', '# #', '###'],
   '9': ['###', '# #', '###', '  #', '###'], ',': ['   ', '   ', '   ', ' # ', '#  '],
   '-': ['   ', '   ', '###', '   ', '   '], '.': ['   ', '   ', '   ', '   ', ' # '], ' ': ['   ', '   ', '   ', '   ', '   '],
+  '!': [' # ', ' # ', ' # ', '   ', ' # '],
 };
 
 export function bigLetters(buf: CellBuffer, x: number, y: number, text: string, fg: Color, bg?: Color): void {
@@ -415,7 +416,7 @@ export function bigLetters(buf: CellBuffer, x: number, y: number, text: string, 
   for (const ch of text.toUpperCase()) {
     const rows = FONT[ch] ?? FONT[' ']!;
     rows.forEach((row, r) => {
-      for (let i = 0; i < 3; i++) if (row[i] === '#') buf.set(cx + i, y + r, /[A-Z]/.test(ch) ? ch : '#', fg, bg);
+      for (let i = 0; i < 3; i++) if (row[i] === '#') buf.set(cx + i, y + r, /[A-Z!]/.test(ch) ? ch : '#', fg, bg);
     });
     cx += 4;
   }

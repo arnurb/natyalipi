@@ -2,7 +2,7 @@ import { type Color, defaultTheme, rgb, type Theme } from '../../../src';
 
 /**
  * The sixteen EGA colors, the palette the first wave of PC tycoon games was
- * drawn in. Masthead uses nothing else, so it reads like a 1990 DOS screen.
+ * drawn in. Morning Dispatch! uses nothing else, so it reads like a 1990 DOS screen.
  */
 export const EGA = {
   black: rgb(0, 0, 0),

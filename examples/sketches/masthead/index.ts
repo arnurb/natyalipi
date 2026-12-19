@@ -83,7 +83,7 @@ import { SOURCE_NAME, TONE_NAME, type Tone } from './stories';
 import { CAT_LABEL, CATS, STARTS, TOWNS, townPop } from './world';
 
 /**
- * Masthead: a newspaper tycoon game in the style of the first PC railroad
+ * Morning Dispatch! (code name masthead): a newspaper tycoon game in the style of the first PC railroad
  * tycoon games. Grow a small-town daily into a statewide and national paper
  * from 1890 to 2030: lay delivery routes on the map, build printing plants,
  * and every edition pick the stories and their exact headlines at the night
@@ -122,7 +122,7 @@ const hourText = (h: number) => {
 };
 
 const HOWTO = [
-  'MASTHEAD is a newspaper tycoon game. You run a small-town daily and try to grow it into a statewide, then a national paper, from the penny press to the feed.',
+  'MORNING DISPATCH! is a newspaper tycoon game. You run a small-town daily and try to grow it into a statewide, then a national paper, from the penny press to the feed.',
   '',
   'EACH TURN IS ONE EDITION.',
   '1. THE NIGHT DESK, 2 AM. Tips and wire items come in. Pick one LEAD for the top of the front page and up to two stories BELOW THE FOLD, and choose the exact headline for each. Sober headlines build trust; lurid ones sell copies and cost trust; slanted ones please one side of town and anger the other. Shaky stories (one source, rumor) can be HELD a night: they firm up or fall apart, but a rival may scoop you. Some stories anger an advertiser or an official; some come with money attached.',
@@ -1752,7 +1752,7 @@ function setupGame(g: Sketch, o: MastheadOptions): void {
     buf.rect(bx, by, 88, 36, ' ', PAPER.ink, PAPER.bg);
     drawFrame(buf, bx, by, 88, 36, { style: 'double', fg: PAPER.ink, fill: PAPER.bg });
     buf.text(bx + 30, by + 2, 'ESTABLISHED 1890 * STATE OF VERDANCE', PAPER.faint, PAPER.bg);
-    bigLetters(buf, bx + 29, by + 4, 'MASTHEAD', PAPER.ink, PAPER.bg);
+    bigLetters(buf, bx + 10, by + 4, 'MORNING DISPATCH!', PAPER.ink, PAPER.bg);
     buf.rect(bx + 3, by + 10, 82, 1, '=', PAPER.ink, PAPER.bg);
     const sub = 'A NEWSPAPER TYCOON GAME  *  FROM THE PENNY PRESS TO THE FEED';
     buf.text(bx + Math.floor((88 - sub.length) / 2), by + 11, sub, PAPER.ink, PAPER.bg);
@@ -1867,7 +1867,7 @@ function setupGame(g: Sketch, o: MastheadOptions): void {
   function drawSetup(): void {
     g.clear(' ', EGA.white, EGA.blue);
     buf.rect(0, 0, W, 1, ' ', EGA.black, EGA.lgray);
-    buf.text(1, 0, 'MASTHEAD   A new paper', EGA.black, EGA.lgray);
+    buf.text(1, 0, 'MORNING DISPATCH!   A new paper', EGA.black, EGA.lgray);
     bigLetters(buf, 6, 3, 'NEW PAPER', EGA.yellow, EGA.blue);
     const home = STARTS[setup.start]!.town;
     const c = CAMPAIGNS[setup.campaign]!;
@@ -1908,7 +1908,7 @@ function setupGame(g: Sketch, o: MastheadOptions): void {
   function drawHowto(): void {
     g.clear(' ', PAPER.ink, PAPER.bg);
     buf.rect(0, 0, W, 1, ' ', EGA.black, EGA.lgray);
-    buf.text(1, 0, 'HOW TO PLAY MASTHEAD', EGA.black, EGA.lgray);
+    buf.text(1, 0, 'HOW TO PLAY MORNING DISPATCH!', EGA.black, EGA.lgray);
     let y = 2;
     for (const p of HOWTO) {
       if (p === '') {

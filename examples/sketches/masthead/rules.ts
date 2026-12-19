@@ -35,7 +35,7 @@ import { type Power, type Sector, SOURCE_TRUTH, type Source, STORIES, type Story
 import { CATS, EDGES, MILES_PER_UNIT, onRail, shortestPath, TOWNS, townDistance, townPop } from './world';
 
 /**
- * Masthead's rules: plain data and functions, no drawing, so tests and the
+ * Morning Dispatch!'s rules: plain data and functions, no drawing, so tests and the
  * autoplayer can run whole campaigns headless.
  *
  * A turn is one morning edition: the night desk picks the stories and

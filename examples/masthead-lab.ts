@@ -4,7 +4,7 @@ import { gameCredits } from './sketches/credits';
 import { makeMasthead } from './sketches/masthead';
 
 /**
- * Unlisted page for Masthead, the newspaper tycoon prototype. It is in no
+ * Unlisted page for Morning Dispatch!, the newspaper tycoon prototype. It is in no
  * demo list (landing, gallery, terminal picker) and asks search engines not
  * to index it; anyone with the URL can open it.
  *
