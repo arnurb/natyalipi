@@ -1,7 +1,7 @@
 /**
  * A small Markdown renderer for the engine docs page: headings (with ids for
  * links), paragraphs, bullet and numbered lists, tables, fenced code blocks,
- * images, links, inline code and bold. It covers what docs/README.md uses and
+ * images, links, inline code, bold and <citation-chip> tags. It covers what docs/README.md uses and
  * escapes everything else, so the page needs no dependency.
  */
 
@@ -27,12 +27,19 @@ export function inline(src: string, resolve: (url: string) => string = (u) => u)
   // Pull out code spans first so nothing inside them is formatted.
   const codes: string[] = [];
   let s = src.replace(/`([^`]+)`/g, (_, c: string) => `\u0000${codes.push(c) - 1}\u0000`);
+  // Citation chips are the one tag let through: <citation-chip ref="id">fallback</citation-chip>.
+  const chips: string[] = [];
+  s = s.replace(/<citation-chip ref="([a-z0-9-]+)"\s*(?:\/>|>([^<]*)<\/citation-chip>)/g, (_, ref: string, text = '') =>
+    `\u0001${chips.push(`<citation-chip ref="${ref}">${escape(text)}</citation-chip>`) - 1}\u0001`,
+  );
   s = escape(s);
   s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (_, alt: string, url: string) => `<img src="${escape(resolve(url))}" alt="${alt}">`);
   s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, text: string, url: string) => `<a href="${escape(resolve(url))}">${text}</a>`);
   s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
   s = s.replace(/(^|[^\w*])\*([^*\s](?:[^*]*[^*\s])?)\*(?![\w*])/g, '$1<em>$2</em>');
-  return s.replace(/\u0000(\d+)\u0000/g, (_, i: string) => `<code>${escape(codes[Number(i)]!)}</code>`);
+  return s
+    .replace(/\u0000(\d+)\u0000/g, (_, i: string) => `<code>${escape(codes[Number(i)]!)}</code>`)
+    .replace(/\u0001(\d+)\u0001/g, (_, i: string) => chips[Number(i)]!);
 }
 
 export function renderMarkdown(md: string, resolve?: (url: string) => string): { html: string; headings: Heading[] } {
@@ -56,6 +63,18 @@ export function renderMarkdown(md: string, resolve?: (url: string) => string): {
       while (i < lines.length && !lines[i]!.startsWith('```')) body.push(lines[i++]!);
       i++;
       out.push(`<pre${lang ? ` data-lang="${escape(lang)}"` : ''}><code>${escape(body.join('\n'))}</code></pre>`);
+      continue;
+    }
+    const anchor = /^<a id="([\w-]+)"><\/a>$/.exec(line.trim());
+    if (anchor) {
+      // Bare anchors keep old links (#craterline) working after a heading is renamed.
+      out.push(`<a id="${anchor[1]}"></a>`);
+      i++;
+      continue;
+    }
+    if (/^-{3,}$/.test(line.trim())) {
+      out.push('<hr>');
+      i++;
       continue;
     }
     const h = /^(#{1,6})\s+(.*)$/.exec(line);

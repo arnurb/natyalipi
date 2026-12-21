@@ -1,0 +1,709 @@
+{
+  "schemaVersion": "1.1.0",
+  "datasetVersion": "0.2.0",
+  "lastUpdated": "2026-12-21",
+  "project": "Natyalipi — Platform Studies / Software Studies Companion",
+  "changelog": [
+    {
+      "version": "0.1.0",
+      "date": "2026-12-20",
+      "summary": "Initial seed of 21 references from the Platform Studies notebook (ASCII/Unicode encoding history, HCI, and ASCII game rendering)."
+    },
+    {
+      "version": "0.2.0",
+      "date": "2026-12-21",
+      "summary": "Added Racing the Beam, Rogue's guide and Arnold's curses paper; checked every entry (verification field); fixed authors and years for the NetHack 4, PET and Dwarf Fortress posts; replaced home-page placeholder URLs with real records, and blanked the two that could not be found."
+    }
+  ],
+  "citations": [
+    {
+      "id": "montfort-2012",
+      "shortLabel": "10 PRINT, 2012",
+      "title": "10 PRINT CHR$(205.5+RND(1)); : GOTO 10",
+      "authors": [
+        "Nick Montfort",
+        "Patsy Baudoin",
+        "John Bell",
+        "Ian Bogost",
+        "Jeremy Douglass",
+        "Mark C. Marino",
+        "Michael Mateas",
+        "Casey Reas",
+        "Mark Sample",
+        "Noah Vawter"
+      ],
+      "year": 2012,
+      "type": "book",
+      "publication": "MIT Press",
+      "url": "https://10print.org",
+      "takeaway": "Media and software studies examination of character-based graphics, grid constraints, and 1980s BASIC.",
+      "eras": [
+        "calculator",
+        "terminal"
+      ],
+      "features": [
+        "history",
+        "reconstruction-notes"
+      ],
+      "readingStatus": "reading",
+      "personalNotes": "",
+      "quotes": [],
+      "verification": {
+        "status": "verified",
+        "checked": "2026-12-21",
+        "note": "Book site checked: authors, MIT Press, November 2012, free CC BY-NC-SA PDF."
+      }
+    },
+    {
+      "id": "montfort-bogost-2009",
+      "shortLabel": "Racing the Beam, 2009",
+      "title": "Racing the Beam: The Atari Video Computer System",
+      "authors": [
+        "Nick Montfort",
+        "Ian Bogost"
+      ],
+      "year": 2009,
+      "type": "book",
+      "publication": "MIT Press (Platform Studies)",
+      "url": "https://cmsw.mit.edu/racing-the-beam-the-atari-video-computer-system/",
+      "takeaway": "The Atari VCS had no frame buffer, so its games were drawn line by line as the electron beam crossed the screen, and its hardware limits shaped what those games could be.",
+      "eras": [
+        "atari"
+      ],
+      "features": [
+        "history",
+        "reconstruction-notes"
+      ],
+      "readingStatus": "unread",
+      "personalNotes": "",
+      "quotes": [],
+      "verification": {
+        "status": "verified",
+        "checked": "2026-12-21",
+        "note": "Added: named in the original ask but missing from the seed. First book in the Platform Studies series."
+      }
+    },
+    {
+      "id": "craddock-2016-rogue",
+      "shortLabel": "Rogue / Craddock, 2016",
+      "title": "Procedural Dungeons of Doom: The Making of Rogue – Chapter 2",
+      "authors": [
+        "David L. Craddock"
+      ],
+      "year": 2016,
+      "type": "article",
+      "publication": "Episodic Content",
+      "url": "https://episodiccontentmag.com/2016/06/10/rogue_chapter2/",
+      "takeaway": "Michael Toy and Glenn Wichman built Rogue (1980) on an ADM-3a terminal over a 300-baud modem to a VAX 11/780, using Ken Arnold's curses library and text symbols (., -, |, +, #) for overhead procedural maps.",
+      "eras": [
+        "terminal"
+      ],
+      "features": [
+        "history",
+        "reconstruction-notes",
+        "tech-showcase"
+      ],
+      "readingStatus": "unread",
+      "personalNotes": "",
+      "quotes": [],
+      "verification": {
+        "status": "verified",
+        "checked": "2026-12-21",
+        "note": "Page checked: Craddock, 10 June 2016; ADM-3a, 300 baud, VAX-11/780 and Arnold's curses all appear."
+      }
+    },
+    {
+      "id": "toy-arnold-1980-rogue",
+      "shortLabel": "Rogue, 1980",
+      "title": "A Guide to the Dungeons of Doom",
+      "authors": [
+        "Michael C. Toy",
+        "Kenneth C. R. C. Arnold"
+      ],
+      "year": 1980,
+      "type": "manual",
+      "publication": "UNIX Programmer's Manual, 4th Berkeley Distribution",
+      "url": "https://docs-archive.freebsd.org/44doc/usd/30.rogue/paper.html",
+      "takeaway": "Rogue's own guide lists its screen vocabulary (@ for the player, letters for monsters, # for passages, + for doors) over randomly generated dungeons.",
+      "eras": [
+        "terminal"
+      ],
+      "features": [
+        "history",
+        "reconstruction-notes"
+      ],
+      "readingStatus": "unread",
+      "personalNotes": "",
+      "quotes": [],
+      "verification": {
+        "status": "verified",
+        "checked": "2026-12-21",
+        "note": "Added as the primary source for Rogue (1980). Rogue was listed in the November 1980 4BSD manual; the link is the 4.4BSD copy of the guide."
+      }
+    },
+    {
+      "id": "arnold-1980-curses",
+      "shortLabel": "curses, 1980",
+      "title": "Screen Updating and Cursor Movement Optimization: A Library Package",
+      "authors": [
+        "Kenneth C. R. C. Arnold"
+      ],
+      "year": 1980,
+      "type": "manual",
+      "publication": "UNIX Programmer's Manual, Berkeley Software Distribution",
+      "url": "https://docs-archive.freebsd.org/44doc/psd/19.curses/paper.html",
+      "takeaway": "curses keeps a virtual screen in memory and sends the terminal only the characters that changed, using termcap to find each terminal's cursor codes.",
+      "eras": [
+        "terminal"
+      ],
+      "features": [
+        "history",
+        "reconstruction-notes",
+        "tech-showcase"
+      ],
+      "readingStatus": "unread",
+      "personalNotes": "",
+      "quotes": [],
+      "verification": {
+        "status": "verified",
+        "checked": "2026-12-21",
+        "note": "Added as the primary source for Ken Arnold's curses. Year follows the BSD release that shipped it with Rogue, around 1980 (a 1977 report is also cited); the link is the 4.4BSD revision by Arnold and Elan Amir."
+      }
+    },
+    {
+      "id": "johnson-2017-ascii",
+      "shortLabel": "Johnson, 2015/2017",
+      "title": "ASCII Graphics in Roguelikes (summarizing 'The Use of ASCII Graphics in Roguelikes: Aesthetic Nostalgia and Semiotic Difference')",
+      "authors": [
+        "Mark R. Johnson",
+        "Markku Vesa (summary)"
+      ],
+      "year": 2017,
+      "type": "article",
+      "publication": "PlayLab! Magazine (Tampere Universities) / Games and Culture (2015)",
+      "url": "https://blogs.tuni.fi/playlab/game-research-highlights/ascii-graphics-in-roguelikes/",
+      "takeaway": "Roguelikes use ASCII letter-and-color hierarchies (where letter outranks color) to encode game objects, creating game-specific semiotic conventions and aesthetic nostalgia.",
+      "eras": [
+        "terminal"
+      ],
+      "features": [
+        "history",
+        "reconstruction-notes"
+      ],
+      "readingStatus": "unread",
+      "personalNotes": "",
+      "quotes": [],
+      "verification": {
+        "status": "verified",
+        "checked": "2026-12-21",
+        "note": "The PlayLab summary is live; the full article is Games and Culture, doi:10.1177/1555412015585884 (online 2015)."
+      }
+    },
+    {
+      "id": "nethack4-2013-term",
+      "shortLabel": "NetHack 4, 2013",
+      "title": "Towards being able to ignore $TERM",
+      "authors": [
+        "Alex Smith"
+      ],
+      "year": 2013,
+      "type": "technical-post",
+      "publication": "NetHack 4 Blog",
+      "url": "http://nethack4.org/blog/portable-terminal-codes.html",
+      "takeaway": "Portable terminal rendering (libuncursed) bypasses termcap/terminfo by combining minimal ANSI cursor-motion primitives, color-depth fallbacks (8/15/16/256), and character-set handling across DECgraphics, CP437, and UTF-8.",
+      "eras": [
+        "terminal"
+      ],
+      "features": [
+        "tech-showcase",
+        "editor",
+        "reconstruction-notes"
+      ],
+      "readingStatus": "unread",
+      "personalNotes": "",
+      "quotes": [],
+      "verification": {
+        "status": "verified",
+        "checked": "2026-12-21",
+        "note": "Author corrected from 'NetHack 4 Blog' to Alex Smith (ais523), posted 12 August 2013. The site serves plain http."
+      }
+    },
+    {
+      "id": "kyzrati-2014-fonts",
+      "shortLabel": "Grid Sage, 2014 (Fonts)",
+      "title": "Fonts in Roguelikes",
+      "authors": [
+        "Josh Ge (Kyzrati)"
+      ],
+      "year": 2014,
+      "type": "technical-post",
+      "publication": "Grid Sage Games",
+      "url": "https://www.gridsagegames.com/blog/2014/09/fonts-in-roguelikes/",
+      "takeaway": "Grid-based games face an inherent tension between square tactical map cells and narrow prose fonts, requiring serifs for glyph disambiguation, mixed-font interfaces, and bitmap font scaling.",
+      "eras": [
+        "terminal"
+      ],
+      "features": [
+        "tech-showcase",
+        "editor",
+        "reconstruction-notes"
+      ],
+      "readingStatus": "unread",
+      "personalNotes": "",
+      "quotes": [],
+      "verification": {
+        "status": "verified",
+        "checked": "2026-12-21",
+        "note": "Posted 9 September 2014 on the Grid Sage Games blog."
+      }
+    },
+    {
+      "id": "kyzrati-2014-art",
+      "shortLabel": "Grid Sage, 2014 (Art)",
+      "title": "Cogmind ASCII Art, the Making of",
+      "authors": [
+        "Josh Ge (Kyzrati)"
+      ],
+      "year": 2014,
+      "type": "technical-post",
+      "publication": "Grid Sage Games",
+      "url": "https://www.gridsagegames.com/blog/2014/03/cogmind-ascii-art-making/",
+      "takeaway": "Cogmind's 600 Code Page 437 ASCII art pieces are built in three stages: form and line flow, grayscale glyph-weight shading, and saturated color palettes.",
+      "eras": [
+        "terminal"
+      ],
+      "features": [
+        "tech-showcase",
+        "reconstruction-notes"
+      ],
+      "readingStatus": "unread",
+      "personalNotes": "",
+      "quotes": [],
+      "verification": {
+        "status": "verified",
+        "checked": "2026-12-21",
+        "note": "Posted March 2014; the companion post 'ASCII Art' (22 March 2014) is at gridsagegames.com/blog/2014/03/ascii-art/."
+      }
+    },
+    {
+      "id": "retrogamecoders-2024-pet",
+      "shortLabel": "Retro Game Coders, 2026",
+      "title": "Advanced PET Screen Drawing Techniques",
+      "authors": [
+        "Chris Garrett"
+      ],
+      "year": 2026,
+      "type": "technical-post",
+      "publication": "Retro Game Coders",
+      "url": "https://retrogamecoders.com/advanced-pet-screen-drawing-techniques/",
+      "takeaway": "Commodore PET games bypass slow interpreted code using chunky PETSCII pixels and direct memory writes/shifts into video RAM to simulate higher-resolution graphics on a 40x25 text grid.",
+      "eras": [
+        "atari",
+        "calculator"
+      ],
+      "features": [
+        "history",
+        "reconstruction-notes"
+      ],
+      "readingStatus": "unread",
+      "personalNotes": "",
+      "quotes": [],
+      "verification": {
+        "status": "verified",
+        "checked": "2026-12-21",
+        "note": "Page metadata: by Chris Garrett, published 9 March 2026 (updated 26 June 2026), so the seed's 2024 was changed to 2026. The id keeps 2024 so nothing that cites it breaks."
+      }
+    },
+    {
+      "id": "adams-2021-df",
+      "shortLabel": "Dwarf Fortress, 2021",
+      "title": "700,000 lines of code, 20 years, and one developer: How Dwarf Fortress is built",
+      "authors": [
+        "Ryan Donovan",
+        "Tarn Adams (interviewee)"
+      ],
+      "year": 2021,
+      "type": "interview",
+      "publication": "Stack Overflow Blog",
+      "url": "https://stackoverflow.blog/2021/12/31/700000-lines-of-code-20-years-and-one-developer-how-dwarf-fortress-is-built/",
+      "takeaway": "Dwarf Fortress uses an ASCII interface and a 20-year solo codebase (including a 3D Z-axis refactor on a text grid) to prioritize deep simulation over detailed graphics.",
+      "eras": [
+        "terminal"
+      ],
+      "features": [
+        "history",
+        "tech-showcase",
+        "reconstruction-notes"
+      ],
+      "readingStatus": "unread",
+      "personalNotes": "",
+      "quotes": [],
+      "verification": {
+        "status": "verified",
+        "checked": "2026-12-21",
+        "note": "Interview by Ryan Donovan, first posted 28 July 2021 and reposted 31 December 2021 (the linked copy)."
+      }
+    },
+    {
+      "id": "roguelike-review-1999",
+      "shortLabel": "Roguelike Review, 1999",
+      "title": "Roguelike Review Topic 004 - ASCII Interface",
+      "authors": [
+        "Roguelike Review"
+      ],
+      "year": 1999,
+      "type": "essay",
+      "publication": "Roguelike Review",
+      "url": "https://www.alt.org/nethack/mirror/txe.swa.com/roguelike/004.htm",
+      "takeaway": "An 8x8 ASCII cell packs higher semantic density and finer keyboard-driven control than graphical tiles, trading a steeper learning curve for remote telnet/modem portability and gameplay depth.",
+      "eras": [
+        "terminal"
+      ],
+      "features": [
+        "history",
+        "replays",
+        "reconstruction-notes"
+      ],
+      "readingStatus": "unread",
+      "personalNotes": "",
+      "quotes": [],
+      "verification": {
+        "status": "verified",
+        "checked": "2026-12-21",
+        "note": "Mirror checked: anonymous fan page, last modified 23 March 1999; the 8x8 comparison is in it."
+      }
+    },
+    {
+      "id": "heilmann-2015",
+      "shortLabel": "Heilmann, 2015",
+      "title": "Reciprocal Materiality and the Body of Code: A Close Reading of the American Standard Code for Information Interchange (ASCII)",
+      "authors": [
+        "Till A. Heilmann"
+      ],
+      "year": 2015,
+      "type": "journal-article",
+      "publication": "Digital Culture & Society, 1(1), 39–52",
+      "url": "https://doi.org/10.14361/dcs-2015-0104",
+      "takeaway": "Media-archaeological analysis of how non-printing ASCII control characters preserve the physical mechanics of electromechanical teletypes inside modern software.",
+      "eras": [
+        "terminal"
+      ],
+      "features": [
+        "history",
+        "tech-showcase"
+      ],
+      "readingStatus": "unread",
+      "personalNotes": "",
+      "quotes": [],
+      "verification": {
+        "status": "verified",
+        "checked": "2026-12-21",
+        "note": "DOI found; open copy also on mediarep.org."
+      }
+    },
+    {
+      "id": "mackenzie-1980",
+      "shortLabel": "Mackenzie, 1980",
+      "title": "Coded Character Sets, History and Development",
+      "authors": [
+        "Charles E. Mackenzie"
+      ],
+      "year": 1980,
+      "type": "book",
+      "publication": "Addison-Wesley",
+      "url": "https://www.computerhistory.org/collections/catalog/102623516",
+      "takeaway": "Definitive technical history of pre-ASCII codes, EBCDIC, and the 1963 ASCII standards committee.",
+      "eras": [
+        "terminal"
+      ],
+      "features": [
+        "history"
+      ],
+      "readingStatus": "unread",
+      "personalNotes": "",
+      "quotes": [],
+      "verification": {
+        "status": "verified",
+        "checked": "2026-12-21",
+        "note": "Linked to the Computer History Museum catalog record (Addison-Wesley, 1980, 513 pp.)."
+      }
+    },
+    {
+      "id": "ritchie-thompson-1974",
+      "shortLabel": "Ritchie & Thompson, 1974",
+      "title": "The UNIX Time-Sharing System",
+      "authors": [
+        "Dennis M. Ritchie",
+        "Ken Thompson"
+      ],
+      "year": 1974,
+      "type": "journal-article",
+      "publication": "Communications of the ACM, 17(7), 365–375",
+      "url": "https://www.nokia.com/bell-labs/about/dennis-m-ritchie/cacm.html",
+      "takeaway": "Seminal paper introducing the UNIX shell, composable text streams, and I/O redirection.",
+      "eras": [
+        "terminal"
+      ],
+      "features": [
+        "history"
+      ],
+      "readingStatus": "unread",
+      "personalNotes": "",
+      "quotes": [],
+      "verification": {
+        "status": "verified",
+        "checked": "2026-12-21",
+        "note": "Linked to Bell Labs' copy of the CACM paper."
+      }
+    },
+    {
+      "id": "rauterberg-1992",
+      "shortLabel": "Rauterberg, 1992",
+      "title": "An empirical comparison of menu-selection (CUI) and desktop (GUI) computer programs carried out by beginners and experts",
+      "authors": [
+        "Matthias Rauterberg"
+      ],
+      "year": 1992,
+      "type": "journal-article",
+      "publication": "Behaviour & Information Technology, 11(4), 227–236",
+      "url": "https://doi.org/10.1080/01449299208924341",
+      "takeaway": "Foundational empirical study on novice vs. expert efficiency in character-based vs. graphical interfaces.",
+      "eras": [
+        "terminal"
+      ],
+      "features": [
+        "history",
+        "replays"
+      ],
+      "readingStatus": "unread",
+      "personalNotes": "",
+      "quotes": [],
+      "verification": {
+        "status": "verified",
+        "checked": "2026-12-21",
+        "note": "DOI found."
+      }
+    },
+    {
+      "id": "davis-bostrom-1993",
+      "shortLabel": "Davis & Bostrom, 1993",
+      "title": "Training End Users: An Experimental Investigation of the Roles of the Computer Interface and Training Methods",
+      "authors": [
+        "Sidney A. Davis",
+        "Robert P. Bostrom"
+      ],
+      "year": 1993,
+      "type": "journal-article",
+      "publication": "MIS Quarterly, 17(1), 61–85",
+      "url": "https://aisel.aisnet.org/misq/vol17/iss1/4",
+      "takeaway": "Classic empirical comparison of command-based vs. graphical user interfaces.",
+      "eras": [
+        "terminal"
+      ],
+      "features": [
+        "history"
+      ],
+      "readingStatus": "unread",
+      "personalNotes": "",
+      "quotes": [],
+      "verification": {
+        "status": "verified",
+        "checked": "2026-12-21",
+        "note": "Linked to the MIS Quarterly record in the AIS eLibrary."
+      }
+    },
+    {
+      "id": "pimenta-baptista-2004",
+      "shortLabel": "Pimenta & Baptista, 2004",
+      "title": "Dashed hopes: a comparative study of text-based and graphical user interfaces",
+      "authors": [
+        "P. Pimenta",
+        "A. Baptista"
+      ],
+      "year": 2004,
+      "type": "conference-paper",
+      "publication": "Proceedings of the International Conference on Information Technology: Coding and Computing",
+      "url": "",
+      "takeaway": "Empirical HCI evaluation comparing TUI and GUI task performance.",
+      "eras": [
+        "terminal"
+      ],
+      "features": [
+        "history"
+      ],
+      "readingStatus": "unread",
+      "personalNotes": "",
+      "quotes": [],
+      "verification": {
+        "status": "needs-source",
+        "checked": "2026-12-21",
+        "note": "Could not find this paper in any index; the seed URL was the nih.gov home page and was removed. Check the title and venue before citing."
+      }
+    },
+    {
+      "id": "oup-2025-commands",
+      "shortLabel": "OUP, 2025",
+      "title": "Commands and navigation",
+      "authors": [
+        "Oxford University Press"
+      ],
+      "year": 2025,
+      "type": "book-chapter",
+      "publication": "Introduction to Human-Computer Interaction",
+      "url": "",
+      "takeaway": "Modern HCI analysis of command-line paradigms and text-based navigation.",
+      "eras": [
+        "terminal"
+      ],
+      "features": [
+        "history"
+      ],
+      "readingStatus": "unread",
+      "personalNotes": "",
+      "quotes": [],
+      "verification": {
+        "status": "needs-source",
+        "checked": "2026-12-21",
+        "note": "The seed URL was the oup.com home page and was removed; no book or chapter matching this title and publisher was found. Needs the real book, authors and link."
+      }
+    },
+    {
+      "id": "becker-1988-unicode",
+      "shortLabel": "Becker, 1988",
+      "title": "Unicode 88",
+      "authors": [
+        "Joseph D. Becker"
+      ],
+      "year": 1988,
+      "type": "white-paper",
+      "publication": "Xerox Corporation",
+      "url": "https://www.unicode.org/history/unicode88.pdf",
+      "takeaway": "Foundational white paper proposing a 16-bit multilingual character encoding standard.",
+      "eras": [
+        "terminal"
+      ],
+      "features": [
+        "history",
+        "tech-showcase"
+      ],
+      "readingStatus": "unread",
+      "personalNotes": "",
+      "quotes": [],
+      "verification": {
+        "status": "verified",
+        "checked": "2026-12-21",
+        "note": "Linked to the scanned paper in the Unicode Consortium's history pages."
+      }
+    },
+    {
+      "id": "danet-herring-2007",
+      "shortLabel": "Danet & Herring, 2007",
+      "title": "The Multilingual Internet: Language, Culture, and Communication Online",
+      "authors": [
+        "Brenda Danet (Ed.)",
+        "Susan C. Herring (Ed.)"
+      ],
+      "year": 2007,
+      "type": "book",
+      "publication": "Oxford University Press",
+      "url": "https://search.worldcat.org/title/The-multilingual-Internet-:-language-culture-and-communication-online/oclc/67405669",
+      "takeaway": "Research on ASCII constraints, non-Latin scripts, and the adoption of Unicode online.",
+      "eras": [
+        "terminal"
+      ],
+      "features": [
+        "history"
+      ],
+      "readingStatus": "unread",
+      "personalNotes": "",
+      "quotes": [],
+      "verification": {
+        "status": "verified",
+        "checked": "2026-12-21",
+        "note": "Book confirmed (OUP, 2007). The seed also listed 'Lauren Squires (2010)' and the Journal of Computer-Mediated Communication, which belong to a different work; they were taken out here, so add Squires as her own entry if you meant her."
+      }
+    },
+    {
+      "id": "kappenberg-2014",
+      "shortLabel": "Kappenberg, 2014",
+      "title": "Setting Signs for Europe: Why Diacritics Matter for European Integration",
+      "authors": [
+        "Bernd Kappenberg"
+      ],
+      "year": 2014,
+      "type": "book",
+      "publication": "Ibidem Press",
+      "url": "https://ci.nii.ac.jp/ncid/BB2388276X",
+      "takeaway": "Analysis of character encoding politics, diacritics, and European linguistic representation.",
+      "eras": [
+        "terminal"
+      ],
+      "features": [
+        "history"
+      ],
+      "readingStatus": "unread",
+      "personalNotes": "",
+      "quotes": [],
+      "verification": {
+        "status": "verified",
+        "checked": "2026-12-21",
+        "note": "Book confirmed (ibidem, ISBN 9783838207032); linked to its CiNii library record. Some listings date it 2015."
+      }
+    },
+    {
+      "id": "chm-bemer-papers",
+      "shortLabel": "CHM (Bob Bemer)",
+      "title": "Robert (Bob) Bemer Papers",
+      "authors": [
+        "Computer History Museum"
+      ],
+      "year": null,
+      "type": "archive",
+      "publication": "Computer History Museum",
+      "url": "https://www.computerhistory.org/collections/catalog/102724781/",
+      "takeaway": "Archival documents on the development of ASCII, escape sequences, and early character encoding standards.",
+      "eras": [
+        "terminal"
+      ],
+      "features": [
+        "history"
+      ],
+      "readingStatus": "unread",
+      "personalNotes": "",
+      "quotes": [],
+      "verification": {
+        "status": "verified",
+        "checked": "2026-12-21",
+        "note": "Linked to the collection record (1943 to 2001, covers ASCII; Bemer was on the ASCII committee)."
+      }
+    },
+    {
+      "id": "unicode-history",
+      "shortLabel": "Unicode Consortium",
+      "title": "History of Character Codes",
+      "authors": [
+        "Unicode Consortium"
+      ],
+      "year": null,
+      "type": "archive",
+      "publication": "Unicode Consortium",
+      "url": "https://www.unicode.org/history/",
+      "takeaway": "Official timeline and historical summaries of pre-Unicode encodings and the creation of the Unicode Standard.",
+      "eras": [
+        "terminal"
+      ],
+      "features": [
+        "history",
+        "tech-showcase"
+      ],
+      "readingStatus": "unread",
+      "personalNotes": "",
+      "quotes": [],
+      "verification": {
+        "status": "needs-source",
+        "checked": "2026-12-21",
+        "note": "The seed URL was the unicode.org home page; now linked to the History of Unicode pages. No page titled 'History of Character Codes' was found there, so check which page you meant."
+      }
+    }
+  ]
+}
