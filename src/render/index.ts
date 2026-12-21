@@ -11,3 +11,6 @@ export * from './svg';
 export * from './text';
 export * from './crt';
 export * from './akshara';
+export * from './charset';
+export * from './terminal-serializer';
+export * from './virtual-terminal';
