@@ -12,6 +12,17 @@
   <body>
     <header><a href="../">Natyalipi</a> <span>/ Editor</span></header>
     <main id="stage"></main>
+    <details id="parity" class="wire editor-parity">
+      <summary>Terminal parity: how this screen reads in a real terminal</summary>
+      <p class="parity-note">
+        The editor screen above, sent as the bytes a terminal needs and read back by an emulated terminal. Paint a sprite or a map
+        and switch colors and character sets to see what survives a 16-color, CP437 or 7-bit ASCII terminal.
+        <a href="./parity.html">More on the parity page</a>.
+      </p>
+      <div class="parity-controls" id="parity-controls"></div>
+      <div class="parity-screens" id="parity-screens"></div>
+      <div id="parity-inspector"></div>
+    </details>
     <footer class="site-footer">
       <p class="footer-name"><strong>Natyalipi</strong> &middot; <em>natya</em> (drama, play) + <em>lipi</em> (script): the script of play</p>
       <p>

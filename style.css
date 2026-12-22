@@ -345,3 +345,7 @@ citation-chip { position: relative; display: inline; white-space: nowrap; }
 .sources-list .cite-nosource { color: #e5c07b; font-style: italic; font-size: 12px; }
 .cite-chip.cite-flip .cite-pop { left: auto; right: 0; }
 .docs hr { border: 0; border-top: 1px solid #1c222b; margin: 28px 0; }
+.editor-parity { margin: 16px 20px 0; }
+.editor-parity > summary { margin-bottom: 0; }
+.editor-parity[open] > summary { margin-bottom: 10px; }
+.editor-parity .wire { margin-top: 4px; }
