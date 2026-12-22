@@ -10,7 +10,7 @@ a Czech text adventure from 1989.
 
 ## Method: rational reconstruction
 
-Each game is a *rational reconstruction*. We rebuild the rules and the feel
+Each game is a *rational reconstruction* <citation-chip ref="montfort-2012">[10 PRINT, 2012]</citation-chip>. We rebuild the rules and the feel
 of the original from what is public about it: its own description, its
 documentation, the genre it belongs to, and how people describe playing it.
 We do not read, port or reuse its code, art, text, level data or music. So:
@@ -22,6 +22,7 @@ We do not read, port or reuse its code, art, text, level data or music. So:
   plain functions on a plain state object (so tests can play whole games
   headless), with a thin sketch for keys and drawing.
 - **All-ASCII.** Glyphs and box-drawing lines only. No half-block pixels.
+  <citation-chip ref="johnson-2017-ascii">[Johnson, 2015/2017]</citation-chip> <citation-chip ref="kyzrati-2014-art">[Grid Sage, 2014 (Art)]</citation-chip>
 - **Each game keeps three lists:** what was *reconstructed* (we are fairly
   sure the original works this way), what was *inferred* (the sources did not
   say, so we chose), and what was *changed* on purpose. These lists are the raw
@@ -96,7 +97,8 @@ parallax backgrounds, animated enemies and sound.
 `examples/sketches/classic/lightwake.ts`
 
 **The original.** SSHTron is a multiplayer light-cycle game played by
-connecting to a server over SSH (`ssh sshtron.zachlatta.com`). Its README
+connecting to a server over SSH (`ssh sshtron.zachlatta.com`)
+<citation-chip ref="arnold-1980-curses">[curses, 1980]</citation-chip> <citation-chip ref="nethack4-2013-term">[NetHack 4, 2013]</citation-chip>. Its README
 gives WASD or vim keys to steer and says not to use the arrows.
 
 **Reconstructed**
@@ -135,7 +137,8 @@ gives WASD or vim keys to steer and says not to use the arrows.
 `examples/sketches/classic/gatecrawl.ts`
 
 **The original.** DRL (formerly DoomRL) retells a famous first-person
-shooter as a turn-based, top-down roguelike. It is faster and more combat
+shooter as a turn-based, top-down roguelike
+<citation-chip ref="toy-arnold-1980-rogue">[Rogue, 1980]</citation-chip> <citation-chip ref="craddock-2016-rogue">[Rogue / Craddock, 2016]</citation-chip> <citation-chip ref="roguelike-review-1999">[Roguelike Review, 1999]</citation-chip>. It is faster and more combat
 heavy than most roguelikes, leans on ranged combat, has level-ups that grant
 traits, and a small inventory where items do not stack. It began in 2002 and
 was open-sourced in December 2016.
@@ -224,7 +227,7 @@ original story to play in it.
 `examples/sketches/classic/ashfall.ts`
 
 **The original.** Cataclysm: DDA is an open-ended survival roguelike in a
-world after a zombie apocalypse, with a vast item and crafting system, body
+world after a zombie apocalypse <citation-chip ref="johnson-2017-ascii">[Johnson, 2015/2017]</citation-chip>, with a vast item and crafting system, body
 part injuries, needs, vehicles and seasons. Its content is CC BY-SA 3.0.
 
 **What we reconstructed is a slice.** The original is far too large to
@@ -266,7 +269,8 @@ nights: scavenge, craft, fortify, survive.
 
 `examples/sketches/classic/farhaul.ts`
 
-**The original.** Ascii Sector is a space trading and combat game in ASCII,
+**The original.** Ascii Sector is a space trading and combat game in ASCII
+<citation-chip ref="kyzrati-2014-fonts">[Grid Sage, 2014 (Fonts)]</citation-chip>,
 in the line of Elite, Privateer and TradeWars 2002. You fly between sectors,
 trade, take missions and fight in real time; it also has turn-based combat on
 foot. It is freeware and closed source.
@@ -302,7 +306,8 @@ foot. It is freeware and closed source.
 
 `examples/sketches/classic/deepholt.ts`
 
-**The original.** Dwarf Fortress is a colony simulation in a generated world.
+**The original.** Dwarf Fortress is a colony simulation in a generated world
+<citation-chip ref="adams-2021-df">[Dwarf Fortress, 2021]</citation-chip>.
 You never steer a dwarf: you designate digging, build workshops and set up
 stockpiles and orders, and the dwarves take the work themselves, with their
 own needs and moods. The classic version is free of charge; the source is not
@@ -403,7 +408,8 @@ below is from those descriptions.
   with a sluice wheel, a web burned off, and an ore cart ride out. No names,
   places or lines come from Belegost or from Tolkien.
 - English text. The original is Czech; a Czech text set would need the
-  engine's font to carry diacritics (á, č, ě, ř, š, ž, ů), which is on the list.
+  engine's font to carry diacritics (á, č, ě, ř, š, ž, ů), which is on the list
+  <citation-chip ref="becker-1988-unicode">[Becker, 1988]</citation-chip> <citation-chip ref="kappenberg-2014">[Kappenberg, 2014]</citation-chip>.
 - Saves are kept after every move, and R on the title resumes, instead of
   saving to tape or RAM.
 - No music.
