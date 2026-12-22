@@ -151,6 +151,9 @@ functions. The rest of the engine is plain TypeScript that also runs in Node.
 | `Canvas2DRenderer` | Browser backend with dirty-cell redraw |
 | `TextRenderer` | Headless backend; `text` is the last frame as plain text |
 | `AnsiRenderer` | Terminal backend: dirty cells as cursor moves, glyphs and 24-bit, 256 or 16 colors (`sgr`, `xterm256`), one synchronized write per frame. Double-width glyphs get a one-cell stand-in (`narrow`) so rows stay aligned |
+| `TerminalSerializer`, `serializeGrid` | A CellBuffer as the bytes a terminal needs, with only the most portable sequences: clear screen, cursor home and row/column, relative moves (`A` `B` `C` `D`, carriage return) and explicit foreground and background SGR colors in truecolor, 256 or 16 colors. Sends only changed cells by the shortest move, and returns `spans` (clear, move, color, text, reset) and `bytesBy` for inspecting the stream |
+| `Charset`, `glyphFor`, `encodeGlyph`, `CharsetDecoder` | Glyph bytes for `utf8`, `cp437` (one byte a glyph, look-alike fallbacks), `ascii` (7-bit: `#`, `+`, `>`) and `mojibake` (UTF-8 read as Latin-1) |
+| `VirtualTerminal`, `compareScreens`, `xtermColor` | A small terminal emulator that reads that stream (in pieces of any size) into its own CellBuffer, with palette rounding, charset decoding, wrap and scroll; `compareScreens` scores it against the browser's frame (glyphs matching, color error). Used by the terminal parity page (`examples/parity.html`) |
 | `aksharaText`, `aksharas`, `aksharaWidth`, `wideGlyph` | Devanagari on the grid: each akshara (conjunct, vowel sign and nasal included) is split out and drawn across two cells as a wide glyph; the canvas backend shapes it with `scriptFontFamily` |
 | `bufferToSvg(buf, { cell, background, radius })` | A frame as an SVG of real text glyphs, for icons and print (the favicon is one) |
 | `renderImage(buf, { fontSize })` | Draw a buffer once onto an offscreen canvas, to save or share as a PNG (browser only) |

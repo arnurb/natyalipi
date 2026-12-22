@@ -1,10 +1,12 @@
 import { type SketchHandle, creditsSummary, formatCredits, hex, sketch } from '../../src';
 import { demos } from '../sketches';
+import { techCredits } from '../sketches/credits';
 import '@fontsource/noto-sans-devanagari/devanagari-500.css';
 import { likes, startAnalytics } from '../site/analytics';
 import { likeButton } from '../site/likes';
 import { mountCrtToggle } from '../site/crt-toggle';
 import { BANNER_COLS, BANNER_ROWS, lipiBanner } from './banner';
+import { parityPreview } from '../parity/preview';
 
 startAnalytics('/');
 mountCrtToggle();
@@ -73,6 +75,27 @@ for (const d of demos) {
       if (!reducedMotion) seen?.observe(screen);
     });
   } else previews.set(screen, mount(screen, size.cols, size.rows, fontSize, d.setup, 240));
+}
+
+// The terminal parity inspector has its own page; its tile leads the tech showcase.
+{
+  const li = document.createElement('li');
+  const a = document.createElement('a');
+  a.href = './examples/parity.html';
+  const screen = document.createElement('div');
+  screen.className = 'screen';
+  const title = document.createElement('h2');
+  title.textContent = 'Terminal parity';
+  const blurb = document.createElement('p');
+  blurb.textContent = 'A 3D scene in the browser and the same frame as a terminal would get it: the raw escape-code stream, bytes per frame at 300 or 2400 baud, and truecolor, 256 or 16 colors in UTF-8, CP437, ASCII or mojibake.';
+  a.append(screen, title, blurb);
+  li.append(a);
+  const actions = document.createElement('div');
+  actions.className = 'tile-actions';
+  actions.append(tileCredits(techCredits()));
+  li.append(actions);
+  lists.tech.prepend(li);
+  previews.set(screen, mount(screen, 80, 45, 8, parityPreview, 240));
 }
 
 /** A classic's tile says what it rebuilds, with the original's license, and links the notes. */

@@ -264,6 +264,54 @@ button.tool-button { font: inherit; font-size: 13px; cursor: pointer; }
 /* Unlisted lab pages (counterfactual prototypes): a small tag in the header. */
 .lab-tag { margin-left: 10px; padding: 1px 6px; border: 1px solid var(--muted); color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
 
+/* Terminal parity inspector (examples/parity.html) */
+.parity { max-width: 1240px; margin: 0 auto; }
+.parity-note { color: var(--muted); font-size: 13px; max-width: 980px; line-height: 1.5; margin: 0 0 14px; }
+.parity-controls, .wire-bar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px; margin: 0 0 14px; font-size: 13px; }
+.parity-controls label { color: var(--muted); display: flex; flex-direction: column; gap: 4px; font-size: 11px; letter-spacing: 0.08em; }
+.parity select { font: inherit; font-size: 13px; color: var(--fg); background: #0f1216; border: 1px solid #1c222b; border-radius: 4px; padding: 4px 6px; }
+.seg { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0; }
+.seg legend { color: var(--muted); font-size: 11px; letter-spacing: 0.08em; padding: 0 0 4px; }
+.seg button { font: inherit; font-size: 12px; color: var(--muted); background: #0f1216; border: 1px solid #1c222b; padding: 4px 10px; cursor: pointer; margin-left: -1px; }
+.seg button:first-of-type { border-radius: 4px 0 0 4px; margin-left: 0; }
+.seg button:last-of-type { border-radius: 0 4px 4px 0; }
+.seg button[aria-pressed='true'] { color: #0b0d10; background: var(--accent); border-color: var(--accent); }
+.seg button:focus-visible { outline: 1px solid var(--accent); outline-offset: 1px; }
+.parity-screens { display: flex; flex-wrap: wrap; gap: 16px; }
+.parity-screens figure { margin: 0; }
+.parity-screens .screen { width: fit-content; }
+.parity-screens figcaption { color: var(--muted); font-size: 11px; margin-top: 6px; }
+.parity-score { color: var(--fg); font-size: 13px; margin: 10px 0 18px; }
+.wire { border: 1px solid #1c222b; border-radius: 6px; background: #0d1014; padding: 10px 14px 14px; }
+.wire summary { color: var(--accent); cursor: pointer; font-size: 14px; margin-bottom: 10px; }
+.wire-tools { display: flex; align-items: center; gap: 10px; margin-left: auto; color: var(--muted); }
+.wire-tools .tool-button { font: inherit; font-size: 12px; cursor: pointer; }
+.wire-stats { display: grid; grid-template-columns: max-content 1fr; gap: 3px 14px; font-size: 12px; margin: 0 0 10px; }
+.wire-stats dt { color: var(--muted); }
+.wire-stats dd { margin: 0; color: var(--fg); }
+.wire-mix { display: flex; height: 6px; border-radius: 3px; overflow: hidden; margin: 0 0 8px; background: #1c222b; }
+.wire-mix span { display: block; min-width: 2px; }
+.wire-legend { font-size: 11px; color: var(--muted); margin: 0 0 8px; }
+.wire-legend span { padding: 0 4px; border-radius: 2px; }
+.wire-stream { font-size: 12px; line-height: 1.45; white-space: pre-wrap; word-break: break-all; max-height: 360px; overflow: auto; margin: 0; padding: 10px 12px; background: #07090b; border: 1px solid #1c222b; border-radius: 4px; color: var(--fg); }
+.w-clear { color: #ff7b72; }
+.w-move { color: #79c0ff; }
+.w-color { color: #d2a8ff; }
+.w-text { color: #e6edf3; }
+.w-reset { color: #8b949e; }
+.wire-mix .w-clear { background: #ff7b72; }
+.wire-mix .w-move { background: #79c0ff; }
+.wire-mix .w-color { background: #d2a8ff; }
+.wire-mix .w-text { background: #e6edf3; }
+.wire-mix .w-reset { background: #8b949e; }
+.w-multi { text-decoration: underline dotted #f2cc8f; text-underline-offset: 3px; }
+.w-unsent { opacity: 0.35; }
+.w-caret { display: inline-block; width: 2px; height: 1.1em; vertical-align: text-bottom; background: var(--accent); animation: w-blink 1s steps(2) infinite; }
+@keyframes w-blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .w-caret { animation: none; } }
+.w-swatch { display: inline-block; width: 0.8em; height: 0.8em; margin: 0 2px; vertical-align: middle; border: 1px solid #ffffff33; border-radius: 2px; }
+.w-swatch.w-bg { border-radius: 0; }
+.w-more { color: var(--muted); font-style: italic; }
 /* Citation chips (examples/site/citation-chip.ts): [Rogue, 1980] with a hover/click popover. */
 citation-chip { position: relative; display: inline; white-space: nowrap; }
 .cite-label { font: inherit; font-size: 0.86em; color: var(--muted); background: none; border: 0; padding: 0 1px; cursor: pointer; border-radius: 3px; }

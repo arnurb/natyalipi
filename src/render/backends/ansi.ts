@@ -175,6 +175,15 @@ const BASIC16 = [
   [127, 127, 127], [255, 0, 0], [0, 255, 0], [255, 255, 0], [92, 92, 255], [255, 0, 255], [0, 255, 255], [255, 255, 255],
 ];
 
+/** The color a terminal shows for palette entry `n` (0 to 255): the xterm defaults, the 6x6x6 cube and the gray ramp. */
+export function xtermColor(n: number): Color {
+  let r: number, g: number, b: number;
+  if (n < 16) [r, g, b] = BASIC16[n] as [number, number, number];
+  else if (n < 232) [r, g, b] = [CUBE[Math.floor((n - 16) / 36)]!, CUBE[Math.floor((n - 16) / 6) % 6]!, CUBE[(n - 16) % 6]!];
+  else r = g = b = 8 + (n - 232) * 10;
+  return ((r << 24) | (g << 16) | (b << 8) | 255) >>> 0;
+}
+
 function nearest16(r: number, g: number, b: number): number {
   let best = 0;
   let bestD = Infinity;

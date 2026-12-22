@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <title>Terminal parity · Natyalipi</title>
+    <link rel="stylesheet" href="../style.css" />
+  </head>
+  <body>
+    <header><a href="../">Natyalipi</a> <span>/ Terminal parity</span></header>
+    <main class="parity">
+      <p class="parity-note">
+        The same frame, twice. Left: the browser draws the cell grid on a canvas. Right: the grid is turned into the bytes a
+        terminal needs (clear screen, cursor moves, color codes and glyphs), and a small terminal emulator reads those bytes back.
+        Change the colors, the character set or the line speed and watch what a real terminal would show.
+      </p>
+      <div class="parity-controls">
+        <label>scene <select id="scene"></select></label>
+        <fieldset class="seg" id="colors">
+          <legend>color</legend>
+          <button type="button" data-v="truecolor">Truecolor (Browser)</button>
+          <button type="button" data-v="256">ANSI 256-Color</button>
+          <button type="button" data-v="16">16-Color</button>
+        </fieldset>
+        <fieldset class="seg" id="charset">
+          <legend>charset</legend>
+          <button type="button" data-v="utf8">UTF-8</button>
+          <button type="button" data-v="cp437">CP437</button>
+          <button type="button" data-v="ascii">7-bit ASCII</button>
+          <button type="button" data-v="mojibake" title="UTF-8 bytes read by a terminal set to Latin-1 (Windows-1252)">Mojibake (Latin-1 mismatch)</button>
+        </fieldset>
+      </div>
+      <div class="parity-screens">
+        <figure>
+          <div id="browser" class="screen"></div>
+          <figcaption>browser &middot; Canvas2D &middot; 24-bit color &middot; any Unicode glyph</figcaption>
+        </figure>
+        <figure>
+          <div id="terminal" class="screen"></div>
+          <figcaption id="terminal-caption">terminal</figcaption>
+        </figure>
+      </div>
+      <p id="parity-score" class="parity-score" aria-live="off"></p>
+      <details id="wire" class="wire" open>
+        <summary>Terminal wire inspector</summary>
+        <div class="wire-bar">
+          <fieldset class="seg" id="baud">
+            <legend>line speed</legend>
+            <button type="button" data-v="300">300 baud</button>
+            <button type="button" data-v="2400">2400 baud</button>
+            <button type="button" data-v="0">instant</button>
+          </fieldset>
+          <span class="wire-tools">
+            <label><input type="checkbox" id="hex" /> high bytes as hex</label>
+            <button type="button" class="tool-button" id="freeze">freeze view</button>
+            <button type="button" class="tool-button" id="download" title="One full frame as raw bytes: cat it in a terminal">download .ans</button>
+          </span>
+        </div>
+        <dl id="wire-stats" class="wire-stats"></dl>
+        <div id="wire-mix" class="wire-mix" aria-hidden="true"></div>
+        <p class="wire-legend">
+          <span class="w-clear">clear</span> <span class="w-move">cursor move</span> <span class="w-color">color</span>
+          <span class="w-text">glyphs</span> <span class="w-reset">reset</span> &middot; <code>␛</code> is the escape byte (0x1B), <code>␍</code> carriage return
+        </p>
+        <pre id="wire-stream" class="wire-stream"></pre>
+      </details>
+    </main>
+    <footer class="site-footer">
+      <p class="footer-name"><strong>Natyalipi</strong> &middot; <em>natya</em> (drama, play) + <em>lipi</em> (script): the script of play</p>
+      <p>
+        &copy; 2026 Arnav Jhala &middot; released under the
+        <a href="https://github.com/arnurb/Natyalipi/blob/main/LICENSE">MIT License</a>
+        &middot; <a href="https://github.com/arnurb/Natyalipi">source</a>
+        &middot; <a href="http://linkedin.com/in/arnav" rel="noopener">LinkedIn</a>
+        &middot; <a href="https://arnavlab.github.io" rel="noopener">arnavlab.github.io</a>
+      </p>
+      <p class="privacy-note">
+        Privacy: no cookies and no ads. Visits and plays are counted anonymously; a like stores a random id in your browser only to stop double likes.
+        <a href="https://github.com/arnurb/Natyalipi/blob/main/docs/ANALYTICS.md#privacy">details</a>
+      </p>
+    </footer>
+    <script type="module" src="./parity/parity.ts"></script>
+  </body>
+</html>
