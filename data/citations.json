@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.1.0",
-  "datasetVersion": "0.2.0",
-  "lastUpdated": "2026-12-21",
+  "datasetVersion": "0.2.1",
+  "lastUpdated": "2026-12-22",
   "project": "Natyalipi — Platform Studies / Software Studies Companion",
   "changelog": [
     {
@@ -13,6 +13,11 @@
       "version": "0.2.0",
       "date": "2026-12-21",
       "summary": "Added Racing the Beam, Rogue's guide and Arnold's curses paper; checked every entry (verification field); fixed authors and years for the NetHack 4, PET and Dwarf Fortress posts; replaced home-page placeholder URLs with real records, and blanked the two that could not be found."
+    },
+    {
+      "version": "0.2.1",
+      "date": "2026-12-22",
+      "summary": "Removed Pimenta & Baptista 2004 (Portuguese, not available to read)."
     }
   ],
   "citations": [
@@ -510,34 +515,6 @@
         "status": "verified",
         "checked": "2026-12-21",
         "note": "Linked to the MIS Quarterly record in the AIS eLibrary."
-      }
-    },
-    {
-      "id": "pimenta-baptista-2004",
-      "shortLabel": "Pimenta & Baptista, 2004",
-      "title": "Dashed hopes: a comparative study of text-based and graphical user interfaces",
-      "authors": [
-        "P. Pimenta",
-        "A. Baptista"
-      ],
-      "year": 2004,
-      "type": "conference-paper",
-      "publication": "Proceedings of the International Conference on Information Technology: Coding and Computing",
-      "url": "",
-      "takeaway": "Empirical HCI evaluation comparing TUI and GUI task performance.",
-      "eras": [
-        "terminal"
-      ],
-      "features": [
-        "history"
-      ],
-      "readingStatus": "unread",
-      "personalNotes": "",
-      "quotes": [],
-      "verification": {
-        "status": "needs-source",
-        "checked": "2026-12-21",
-        "note": "Could not find this paper in any index; the seed URL was the nih.gov home page and was removed. Check the title and venue before citing."
       }
     },
     {
