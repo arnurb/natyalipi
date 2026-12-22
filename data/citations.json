@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.1.0",
-  "datasetVersion": "0.2.2",
+  "datasetVersion": "0.2.3",
   "lastUpdated": "2026-12-22",
   "project": "Natyalipi — Platform Studies / Software Studies Companion",
   "changelog": [
@@ -23,6 +23,11 @@
       "version": "0.2.2",
       "date": "2026-12-22",
       "summary": "Identified 'Commands and navigation' as chapter 27 of Hornbæk, Kristensson & Oulasvirta (2025), Introduction to Human-Computer Interaction (OUP)."
+    },
+    {
+      "version": "0.2.3",
+      "date": "2026-12-22",
+      "summary": "unicode-history now titled 'History of Unicode' to match the unicode.org/history/ section; verified."
     }
   ],
   "citations": [
@@ -664,7 +669,7 @@
     {
       "id": "unicode-history",
       "shortLabel": "Unicode Consortium",
-      "title": "History of Character Codes",
+      "title": "History of Unicode",
       "authors": [
         "Unicode Consortium"
       ],
@@ -684,9 +689,9 @@
       "personalNotes": "",
       "quotes": [],
       "verification": {
-        "status": "needs-source",
-        "checked": "2026-12-21",
-        "note": "The seed URL was the unicode.org home page; now linked to the History of Unicode pages. No page titled 'History of Character Codes' was found there, so check which page you meant."
+        "status": "verified",
+        "checked": "2026-12-22",
+        "note": "Arnav confirmed the source is the Unicode Consortium's 'History of Unicode' section (unicode.org/history/), so the title was changed from 'History of Character Codes' to match. The id is kept so nothing that cites it breaks."
       }
     }
   ]
