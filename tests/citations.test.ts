@@ -122,5 +122,7 @@ describe('history timeline', () => {
     expect(page).toContain('./notes.html?doc=classic');
     expect(page).toContain('./notes.html?doc=calculator');
     expect(read('index.html')).toContain('./examples/notes.html?doc=classic');
+    // Essays come first, right under the intro, so they are not buried below the timeline (Arnav, 2026-12-22).
+    expect(page.indexOf('id="essays"')).toBeLessThan(page.indexOf('id="platforms"'));
   });
 });
