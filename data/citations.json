@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.1.0",
-  "datasetVersion": "0.2.0",
-  "lastUpdated": "2026-12-21",
+  "datasetVersion": "0.2.3",
+  "lastUpdated": "2026-12-22",
   "project": "Natyalipi — Platform Studies / Software Studies Companion",
   "changelog": [
     {
@@ -13,6 +13,21 @@
       "version": "0.2.0",
       "date": "2026-12-21",
       "summary": "Added Racing the Beam, Rogue's guide and Arnold's curses paper; checked every entry (verification field); fixed authors and years for the NetHack 4, PET and Dwarf Fortress posts; replaced home-page placeholder URLs with real records, and blanked the two that could not be found."
+    },
+    {
+      "version": "0.2.1",
+      "date": "2026-12-22",
+      "summary": "Removed Pimenta & Baptista 2004 (Portuguese, not available to read)."
+    },
+    {
+      "version": "0.2.2",
+      "date": "2026-12-22",
+      "summary": "Identified 'Commands and navigation' as chapter 27 of Hornbæk, Kristensson & Oulasvirta (2025), Introduction to Human-Computer Interaction (OUP)."
+    },
+    {
+      "version": "0.2.3",
+      "date": "2026-12-22",
+      "summary": "unicode-history now titled 'History of Unicode' to match the unicode.org/history/ section; verified."
     }
   ],
   "citations": [
@@ -513,44 +528,18 @@
       }
     },
     {
-      "id": "pimenta-baptista-2004",
-      "shortLabel": "Pimenta & Baptista, 2004",
-      "title": "Dashed hopes: a comparative study of text-based and graphical user interfaces",
-      "authors": [
-        "P. Pimenta",
-        "A. Baptista"
-      ],
-      "year": 2004,
-      "type": "conference-paper",
-      "publication": "Proceedings of the International Conference on Information Technology: Coding and Computing",
-      "url": "",
-      "takeaway": "Empirical HCI evaluation comparing TUI and GUI task performance.",
-      "eras": [
-        "terminal"
-      ],
-      "features": [
-        "history"
-      ],
-      "readingStatus": "unread",
-      "personalNotes": "",
-      "quotes": [],
-      "verification": {
-        "status": "needs-source",
-        "checked": "2026-12-21",
-        "note": "Could not find this paper in any index; the seed URL was the nih.gov home page and was removed. Check the title and venue before citing."
-      }
-    },
-    {
       "id": "oup-2025-commands",
-      "shortLabel": "OUP, 2025",
-      "title": "Commands and navigation",
+      "shortLabel": "Hornbæk et al., 2025",
+      "title": "Commands and Navigation",
       "authors": [
-        "Oxford University Press"
+        "Kasper Hornbæk",
+        "Per Ola Kristensson",
+        "Antti Oulasvirta"
       ],
       "year": 2025,
       "type": "book-chapter",
-      "publication": "Introduction to Human-Computer Interaction",
-      "url": "",
+      "publication": "Introduction to Human-Computer Interaction, chapter 27 (Oxford University Press)",
+      "url": "https://libcat.library.tamu.edu/Record/in00005674290/Description",
       "takeaway": "Modern HCI analysis of command-line paradigms and text-based navigation.",
       "eras": [
         "terminal"
@@ -562,9 +551,9 @@
       "personalNotes": "",
       "quotes": [],
       "verification": {
-        "status": "needs-source",
-        "checked": "2026-12-21",
-        "note": "The seed URL was the oup.com home page and was removed; no book or chapter matching this title and publisher was found. Needs the real book, authors and link."
+        "status": "verified",
+        "checked": "2026-12-22",
+        "note": "Identified by Arnav as Hornbæk, Kristensson & Oulasvirta (2025), Introduction to Human-Computer Interaction (OUP, 23 July 2025, ISBN 9780192864543). The publisher's table of contents lists chapter 27, 'Commands and Navigation', in Part V, User Interfaces. Linked to a library catalog record; no open copy found. The id is kept so nothing that cites it breaks."
       }
     },
     {
@@ -680,7 +669,7 @@
     {
       "id": "unicode-history",
       "shortLabel": "Unicode Consortium",
-      "title": "History of Character Codes",
+      "title": "History of Unicode",
       "authors": [
         "Unicode Consortium"
       ],
@@ -700,9 +689,9 @@
       "personalNotes": "",
       "quotes": [],
       "verification": {
-        "status": "needs-source",
-        "checked": "2026-12-21",
-        "note": "The seed URL was the unicode.org home page; now linked to the History of Unicode pages. No page titled 'History of Character Codes' was found there, so check which page you meant."
+        "status": "verified",
+        "checked": "2026-12-22",
+        "note": "Arnav confirmed the source is the Unicode Consortium's 'History of Unicode' section (unicode.org/history/), so the title was changed from 'History of Character Codes' to match. The id is kept so nothing that cites it breaks."
       }
     }
   ]
