@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.1.0",
-  "datasetVersion": "0.2.1",
+  "datasetVersion": "0.2.2",
   "lastUpdated": "2026-12-22",
   "project": "Natyalipi — Platform Studies / Software Studies Companion",
   "changelog": [
@@ -18,6 +18,11 @@
       "version": "0.2.1",
       "date": "2026-12-22",
       "summary": "Removed Pimenta & Baptista 2004 (Portuguese, not available to read)."
+    },
+    {
+      "version": "0.2.2",
+      "date": "2026-12-22",
+      "summary": "Identified 'Commands and navigation' as chapter 27 of Hornbæk, Kristensson & Oulasvirta (2025), Introduction to Human-Computer Interaction (OUP)."
     }
   ],
   "citations": [
@@ -519,15 +524,17 @@
     },
     {
       "id": "oup-2025-commands",
-      "shortLabel": "OUP, 2025",
-      "title": "Commands and navigation",
+      "shortLabel": "Hornbæk et al., 2025",
+      "title": "Commands and Navigation",
       "authors": [
-        "Oxford University Press"
+        "Kasper Hornbæk",
+        "Per Ola Kristensson",
+        "Antti Oulasvirta"
       ],
       "year": 2025,
       "type": "book-chapter",
-      "publication": "Introduction to Human-Computer Interaction",
-      "url": "",
+      "publication": "Introduction to Human-Computer Interaction, chapter 27 (Oxford University Press)",
+      "url": "https://libcat.library.tamu.edu/Record/in00005674290/Description",
       "takeaway": "Modern HCI analysis of command-line paradigms and text-based navigation.",
       "eras": [
         "terminal"
@@ -539,9 +546,9 @@
       "personalNotes": "",
       "quotes": [],
       "verification": {
-        "status": "needs-source",
-        "checked": "2026-12-21",
-        "note": "The seed URL was the oup.com home page and was removed; no book or chapter matching this title and publisher was found. Needs the real book, authors and link."
+        "status": "verified",
+        "checked": "2026-12-22",
+        "note": "Identified by Arnav as Hornbæk, Kristensson & Oulasvirta (2025), Introduction to Human-Computer Interaction (OUP, 23 July 2025, ISBN 9780192864543). The publisher's table of contents lists chapter 27, 'Commands and Navigation', in Part V, User Interfaces. Linked to a library catalog record; no open copy found. The id is kept so nothing that cites it breaks."
       }
     },
     {
