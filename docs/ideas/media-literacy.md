@@ -9,8 +9,9 @@ The common pattern: the player meets the trap first, the game lets it work
 corrections or trust. A short in-world voice names the skill the first time,
 and the ending looks back at the player's choices.
 
-Status in Morning Dispatch!: 1, 2, 3, 6 and 8 are built. 4, 5 and 7 are
-ideas for later.
+Status: Morning Dispatch! builds 1, 2, 3, 6 and 8. Its sequel, Morning
+Dispatch! II, builds 4, 5 and 7 and adds two of its own: second-hand reporting
+(who saw it happen?) and one owner's words in every town.
 
 ## 1. Lateral reading (SIFT)
 
@@ -46,7 +47,7 @@ ideas for later.
   the full story make you look naive.
 - **Introduced**: the first release on the desk.
 
-## 4. Native advertising (not built yet)
+## 4. Native advertising (built in Morning Dispatch! II)
 
 - **Skill**: spot paid content dressed as news.
 - **Mechanic**: from the 1920s advertisers offer money for an "advertorial".
@@ -54,7 +55,7 @@ ideas for later.
   and trust falls hard.
 - **Introduced**: the first offer, by the advertising manager.
 
-## 5. Faked and miscaptioned photos (not built yet)
+## 5. Faked and miscaptioned photos (built in Morning Dispatch! II)
 
 - **Skill**: an image can be staged, cropped, or from somewhere else.
 - **Mechanic**: from 1920 some tips carry a photo. A check (darkroom, later
@@ -71,7 +72,7 @@ ideas for later.
   in about the trick, and the stats office corrects you.
 - **Introduced**: the wire era (1920), as polls and statistics spread.
 
-## 7. False balance (not built yet)
+## 7. False balance (built in Morning Dispatch! II)
 
 - **Skill**: giving both sides equal weight is not fair when the evidence is
   settled.
