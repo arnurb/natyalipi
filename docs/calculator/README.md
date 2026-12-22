@@ -4,11 +4,12 @@ From 1981 on, Casio's programmable calculators ran BASIC. The pocket
 computers (FX-702P in 1981, then the PB-100 and FX-700P in 1983) had a
 one-line LCD of 12 or 20 characters and a few kilobytes at most, and
 owners typed in games from the manual's program library, magazines and
-each other. From the fx-7000G (1985) the graphing models ran a different,
+each other <citation-chip ref="montfort-2012">[10 PRINT, 2012]</citation-chip>. From the fx-7000G (1985) the graphing models ran a different,
 tokenized Casio BASIC with a small text screen, and the fx-9860G class with
 its 21 x 7 text screen became the classroom game machine.
 
-This section treats those calculators as a platform. Each game is a BASIC
+This section treats those calculators as a platform
+<citation-chip ref="montfort-bogost-2009">[Racing the Beam, 2009]</citation-chip> <citation-chip ref="retrogamecoders-2024-pet">[Retro Game Coders, 2026]</citation-chip>. Each game is a BASIC
 program written for it, run by an interpreter in the engine on an emulated
 machine with the same LCD size, the same keys and roughly the same speed.
 The program listing is shown beside the machine with the running line lit,

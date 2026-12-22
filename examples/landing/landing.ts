@@ -84,7 +84,7 @@ function tileOrigin(o: NonNullable<(typeof demos)[number]['origin']>): HTMLEleme
   orig.rel = 'noopener';
   orig.textContent = o.after;
   const notes = document.createElement('a');
-  notes.href = `https://github.com/arnurb/Natyalipi/blob/main/docs/${o.doc ?? 'classic'}/README.md#${o.notes}`;
+  notes.href = `./examples/notes.html?doc=${o.doc ?? 'classic'}#${o.notes}`;
   notes.textContent = 'notes';
   el.append(...(o.platform ? [`${o.platform} · `] : []), 'after ', orig, ` (${o.license}) · `, notes);
   el.title = `Rebuilt by Arnav and Claude from ${o.after} by ${o.by}. No code, art or text from the original is used.`;
