@@ -118,6 +118,13 @@ export const MILESTONES: Milestone[] = [
     links: [{ label: 'Akshar Varsha', demo: 'akshar-varsha' }, { label: 'Hollowmere', demo: 'hollowmere' }],
   },
   { year: 1989, label: 'Belegost, Czech text adventure', era: 'terminal', cites: [], links: [{ label: 'Hollowmere', demo: 'hollowmere' }] },
+  {
+    year: 1991,
+    label: 'ISCII, Indian Standard IS 13194',
+    era: 'terminal',
+    cites: [],
+    links: [{ label: 'Akshar Varsha', demo: 'akshar-varsha' }, { label: 'The Eighth Bit', demo: 'eighth-bit' }],
+  },
   { year: 1995, label: 'Frotz interpreter', era: 'terminal', cites: [], links: [{ label: 'Fresnel', demo: 'saltmark' }] },
   {
     year: 1999,
