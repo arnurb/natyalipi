@@ -13,6 +13,17 @@ folder entirely.
 
 ## Quick start
 
+Install it from PyPI. The games run in Node, so Node.js 20 or newer must also be
+on your PATH (or point `NATYALIPI_NODE` at it).
+
+```bash
+pip install natyalipi-rl               # gymnasium + numpy
+pip install "natyalipi-rl[train]"      # + stable-baselines3, torch, matplotlib
+```
+
+To work on the package, or run the benchmark scripts, install it from a clone of
+the [repository](https://github.com/arnurb/natyalipi) instead:
+
 ```bash
 npm ci && npm run rl:build             # bundles rl/js into natyalipi_rl/runner.mjs
 pip install -e rl                      # gymnasium + numpy
@@ -106,7 +117,7 @@ env = RecordReplay(gym.make("Natyalipi/Volley-v0"), "replays/")
 ```
 
 Open a replay in the **replay viewer** (`examples/replay.html`, on the site as
-[agent replays](https://arnurb.github.io/Natyalipi/examples/replay.html)):
+[agent replays](https://natyalipi.com/examples/replay.html)):
 drop the file on the page, or link to it with `?src=<url>`. It plays the
 episode at 0.25× to 16×, steps one agent step at a time, scrubs a timeline of
 return, value estimate and rewards, shows the action probabilities and the
@@ -256,7 +267,7 @@ is a no-op when no backend is on, so scripts need no `if` around it.
 `benchmarks/train_ppo.py` trains PPO (Stable-Baselines3) on a game with a fixed
 seed, evaluating every 100k steps on held-out game seeds, and
 `benchmarks/plot.py` draws the curves. Results and how to reproduce them are in
-[`benchmarks/REPORT.md`](benchmarks/REPORT.md). Add `--wandb` and/or
+[`benchmarks/REPORT.md`](https://github.com/arnurb/natyalipi/blob/main/rl/benchmarks/REPORT.md). Add `--wandb` and/or
 `--tensorboard` to watch a run live (see [Experiment tracking](#experiment-tracking-wb-and-tensorboard)).
 
 ## Tests

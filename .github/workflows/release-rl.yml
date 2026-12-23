@@ -1,0 +1,66 @@
+name: Release RL package to PyPI
+
+# Publishes natyalipi-rl (rl/) when a tag like rl-v0.1.0 is pushed, for example
+# by creating a GitHub release. The tag must match rl/pyproject.toml. The npm
+# package has its own tags (0.3.0 or v0.3.0) and workflow, release.yml.
+on:
+  push:
+    tags: ['rl-v[0-9]*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-rl
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Tag matches the package version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version="$(python -c "import tomllib; print(tomllib.load(open('rl/pyproject.toml', 'rb'))['project']['version'])")"
+          if [ "$TAG" != "rl-v$version" ]; then
+            echo "::error::Tag $TAG does not match rl/pyproject.toml version $version"
+            exit 1
+          fi
+      - run: npm ci
+      - run: bash scripts/rl-package.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: natyalipi-rl-dist
+          path: rl/dist/
+          if-no-files-found: error
+
+  # Only this job can ask for the PyPI identity token, and it runs no repo code.
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: pypi
+      url: https://pypi.org/project/natyalipi-rl/
+    permissions:
+      # PyPI trusted publishing: a short-lived token instead of a stored one.
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: natyalipi-rl-dist
+          path: dist/
+      # v1.14.2
+      - uses: pypa/gh-action-pypi-publish@dc37677b2e1c63e2034f94d8a5b11f265b73ba33
