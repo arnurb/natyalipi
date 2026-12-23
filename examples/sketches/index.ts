@@ -30,6 +30,7 @@ import { shutterbyte } from './shutterbyte';
 import { makeUnspell, unspell } from './unspell';
 import { makeWickrun, wickrun } from './wickrun';
 import { VARSHA_BINDINGS, akshar } from './gist';
+import { PANINI_BINDINGS, PANINI_SCREEN, panini } from './panini';
 import { dimple } from './dimple';
 import { masthead } from './masthead';
 
@@ -83,6 +84,8 @@ export const demos: Demo[] = [
     screen: { cols: 160, rows: 64, fontSize: 9 } },
   { id: 'akshar-varsha', section: 'iscii', credits: gameCredits({ role: 'Counterfactual for', names: ['the GIST Devanagari terminal (IIT Kanpur, C-DAC, 1980s); no game for it is known'] }), title: 'Akshar Varsha', blurb: 'Counterfactual: a typing game imagined for India\'s GIST Devanagari terminal, which is real but has no known games. Hindi words fall; key them on INSCRIPT in spoken order while the screen draws some vowel signs first, fold conjuncts with the virama, and press TAB for Roman words.', setup: akshar,
     screen: { cols: 80, rows: 45, fontSize: 18 }, bindings: VARSHA_BINDINGS, scriptFont: '"Noto Sans Devanagari"', browserOnly: true },
+  { id: 'panini-machine', section: 'iscii', credits: gameCredits({ role: 'Counterfactual for', names: ['the Indian-script terminals of the later 1980s; no such game is known'] }, { role: 'Rules by', names: ['Pāṇini, c. 5th to 4th century BCE'] }), title: "Pāṇini's Machine", blurb: 'Counterfactual: a puzzle game imagined for a 1980s ISCII terminal. Write the short sound rules that turn deva + indra into devendra, naming whole groups of sounds with the codes Pāṇini built for his Sanskrit grammar over two thousand years ago. Twelve puzzles; no Sanskrit needed.', setup: panini,
+    screen: PANINI_SCREEN, bindings: PANINI_BINDINGS, scriptFont: '"Noto Sans Devanagari"', browserOnly: true },
   { id: 'masthead', section: 'games', credits: gameCredits(), title: 'Morning Dispatch!', blurb: 'Newspaper tycoon, 1890 to 2030, in the style of the old railroad tycoon games: lay delivery routes across a state map, then at 2 AM pick each front page and its exact headline. Check your sources, mind your readers\' trust, and keep an independent paper alive from the penny press to the feed.', setup: masthead,
     screen: { cols: 120, rows: 50, fontSize: 12 } },
   { id: 'dimple', section: 'games', credits: gameCredits(), title: 'Dimple', blurb: 'Minigolf on floating ASCII greens, in 3D: aim, hold to swing the power meter and putt. Bank off rails, climb ramps, drop off ledges and dodge sand, water and sweeping mills, over a classic course and a winding one of rooms and twisty hallways.', setup: dimple, browserOnly: true },
