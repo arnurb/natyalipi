@@ -349,3 +349,6 @@ citation-chip { position: relative; display: inline; white-space: nowrap; }
 .editor-parity > summary { margin-bottom: 0; }
 .editor-parity[open] > summary { margin-bottom: 10px; }
 .editor-parity .wire { margin-top: 4px; }
+
+.not-found { max-width: 60ch; margin: 4rem auto; padding: 0 1rem; text-align: center; }
+.not-found p { overflow-wrap: anywhere; }
