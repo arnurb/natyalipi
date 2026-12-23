@@ -34,7 +34,7 @@ import { dimple } from './dimple';
 import { masthead } from './masthead';
 
 /** Where a demo is listed on the landing page. */
-export type DemoSection = 'games' | 'atari' | 'tech' | 'classic' | 'calculator';
+export type DemoSection = 'games' | 'atari' | 'tech' | 'classic' | 'calculator' | 'iscii';
 
 /** For a classic terminal game: the game it reconstructs, and where the notes on it are. */
 export interface ClassicOrigin {
@@ -81,7 +81,7 @@ export interface Demo {
 export const demos: Demo[] = [
   { id: 'shutterbyte', section: 'games', credits: gameCredits({ role: 'Inspired by', names: ['Panorama by Escoffery, Swanson and Jhala'] }), title: 'ShutterByte', blurb: 'Photography in generative ASCII landscapes: walk, aim, zoom, focus and expose, hold your breath and shoot. Photos are scored on framing, thirds, horizon, focus, exposure and the moment; a taste test learns your eye, and the best go to a shared gallery.', setup: shutterbyte,
     screen: { cols: 160, rows: 64, fontSize: 9 } },
-  { id: 'akshar-varsha', section: 'games', credits: gameCredits({ role: 'Counterfactual for', names: ['the GIST Devanagari terminal (IIT Kanpur, C-DAC, 1980s); no game for it is known'] }), title: 'Akshar Varsha', blurb: 'Counterfactual: a typing game imagined for India\'s GIST Devanagari terminal, which is real but has no known games. Hindi words fall; key them on INSCRIPT in spoken order while the screen draws some vowel signs first, fold conjuncts with the virama, and press TAB for Roman words.', setup: akshar,
+  { id: 'akshar-varsha', section: 'iscii', credits: gameCredits({ role: 'Counterfactual for', names: ['the GIST Devanagari terminal (IIT Kanpur, C-DAC, 1980s); no game for it is known'] }), title: 'Akshar Varsha', blurb: 'Counterfactual: a typing game imagined for India\'s GIST Devanagari terminal, which is real but has no known games. Hindi words fall; key them on INSCRIPT in spoken order while the screen draws some vowel signs first, fold conjuncts with the virama, and press TAB for Roman words.', setup: akshar,
     screen: { cols: 80, rows: 45, fontSize: 18 }, bindings: VARSHA_BINDINGS, scriptFont: '"Noto Sans Devanagari"', browserOnly: true },
   { id: 'masthead', section: 'games', credits: gameCredits(), title: 'Morning Dispatch!', blurb: 'Newspaper tycoon, 1890 to 2030, in the style of the old railroad tycoon games: lay delivery routes across a state map, then at 2 AM pick each front page and its exact headline. Check your sources, mind your readers\' trust, and keep an independent paper alive from the penny press to the feed.', setup: masthead,
     screen: { cols: 120, rows: 50, fontSize: 12 } },

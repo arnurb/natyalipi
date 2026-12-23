@@ -12,7 +12,7 @@ describe('landing menu', () => {
 
   it('has three labeled rows: play, make, engage', () => {
     expect(rows.map((r) => r[2])).toEqual(['play', 'make', 'engage']);
-    expect(buttons(rows[0]?.[3])).toEqual(['original', 'atari', 'terminal', 'calculator']);
+    expect(buttons(rows[0]?.[3])).toEqual(['original', 'atari', 'terminal', 'calculator', 'iscii']);
     expect(buttons(rows[1]?.[3])).toEqual(['learn', 'docs', 'editor', 'tech showcase', 'replays']);
     expect(buttons(rows[2]?.[3])).toEqual(['community', 'history']);
   });
@@ -28,7 +28,7 @@ describe('landing menu', () => {
 describe('history page', () => {
   it('links back to the landing sections it describes', () => {
     const page = read('examples/history.html');
-    for (const id of ['atari', 'classic', 'calculator', 'games']) expect(page).toContain(`href="../#${id}"`);
+    for (const id of ['atari', 'classic', 'calculator', 'iscii', 'games']) expect(page).toContain(`href="../#${id}"`);
     expect(page).toContain('id="essays-list"');
     expect(page).toContain('id="papers-list"');
   });
