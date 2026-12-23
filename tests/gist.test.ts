@@ -108,9 +108,9 @@ describe('Akshar Varsha', () => {
 });
 
 describe('listing', () => {
-  it('is an original game in the browser, kept out of the terminal', () => {
+  it('is an ISCII game in the browser, kept out of the terminal', () => {
     const d = demos.find((x) => x.id === 'akshar-varsha')!;
-    expect(d.section).toBe('games');
+    expect(d.section).toBe('iscii');
     expect(d.browserOnly).toBe(true);
     expect(d.blurb).toMatch(/^Counterfactual/);
   });

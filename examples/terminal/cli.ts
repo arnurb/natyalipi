@@ -45,7 +45,7 @@ if (flag('help') || flag('h') || args.includes('-h')) {
   process.exit(0);
 }
 if (flag('list')) {
-  for (const d of demos) console.log(`${d.id.padEnd(16)} ${{ games: 'game   ', tech: 'tech   ', atari: 'atari  ', classic: 'classic', calculator: 'calc   ' }[d.section]}  ${size(d).cols}x${size(d).rows}  ${d.title}`);
+  for (const d of demos) console.log(`${d.id.padEnd(16)} ${{ games: 'game   ', tech: 'tech   ', atari: 'atari  ', classic: 'classic', calculator: 'calc   ', iscii: 'iscii  ' }[d.section]}  ${size(d).cols}x${size(d).rows}  ${d.title}`);
   process.exit(0);
 }
 
