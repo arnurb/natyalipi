@@ -496,13 +496,14 @@ export const eighthBit: SketchSetup = (g: Sketch) => {
       ['', TEXT],
       ['  Telex did not garble Hindi this way. The standard says that Hindustan', TEXT],
       ['  Teleprinters brought out a Roman and Devanagari telex machine in 1987,', TEXT],
-      ['  and that it sent each 8-bit letter as two 5-bit ones. The computer', TEXT],
-      ['  link in this office is our invention.', TEXT],
+      ['  and that it sent each 8-bit letter as two 5-bit ones. It used ISSCII-83,', TEXT],
+      ['  the code that came before ISCII. The computer link in this office is', TEXT],
+      ['  our invention.', TEXT],
       ['', TEXT],
       ['  India sent its last public telegrams in July 2013.', TEXT],
       ['', TEXT],
       ['SOURCES', BRIGHT],
-      ['  IS 13194:1991, foreword, section 5 and annex H. Wikipedia on KOI8-R.', DIM],
+      ['  IS 13194:1991, foreword, clauses 1 and 5, annex H. Wikipedia on KOI8-R.', DIM],
       ['  Open magazine, "The Last Days of the Telegram".', DIM],
     ];
     lines.forEach(([l, c], i) => put(3, 3 + i, l, c));
