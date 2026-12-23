@@ -1,0 +1,46 @@
+hash b3f85ee2
+                                                                                
+                                                                                
+        ###  #  ##  ### ##  ###      ##     # #  #   ## # # ### ##  ###         
+        # # # # # #  #  # #  #      #       ### # # #   # #  #  # # #           
+        ### ### # #  #  # #  #       #      ### ### #   ###  #  # # ##          
+        #   # # # #  #  # #  #        #     # # # # #   # #  #  # # #           
+        #   # # # # ### # # ###     ##      # # # #  ## # # ### # # ###         
+                                                                                
+                                 पाणिनि का यंत्र                                 
+                                                                                
+           Write the shortest rules that turn these words into those.           
+                                                                                
+                          > Play                                                
+                            Puzzles                                             
+                            What is real here                                   
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+    THE TAPE                                                                    
+    1  iK-aḥ                                          in place of iK, put ...   
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+    WORDS                                 YOUR MACHINE SAYS                     
+    इति + आदि         iti + ādi      ·  itiādi          इतिआदि              
+    सु + आगत         su + āgata     ·  suāgata         सुआगत              
+    मधु + अत्र         madhu + atra   ·  madhuatra       मधुअत्र              
+    पितृ + आदेश       pitṛ + ādeśa   ·  pitṛādeśa       पितृआदेश            
+    कर्तृ + अर्थ         kartṛ + artha  ·  kartṛartha      कर्तृअर्थ              
+    ऌ + आकृति         ḷ + ākṛti      ·  ḷākṛti          ऌआकृति              
+    गुरु + कुल         guru + kula    =  gurukula        गुरुकुल           ✓  
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                         arrows and ENTER, or the mouse                         
+                                                                                
+      COUNTERFACTUAL · the grammar is real, this 1980s program is imagined      
