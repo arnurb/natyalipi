@@ -7,10 +7,10 @@ Two packages are released from this repository, each by its own tag:
 | `natyalipi` | npm | `0.3.0` or `v0.3.0` | `release.yml` |
 | `natyalipi-rl` | PyPI | `rl-v0.1.0` | `release-rl.yml` |
 
-Neither uses a stored token. Both registries trust the workflow itself
-([npm](https://docs.npmjs.com/trusted-publishers),
-[PyPI](https://docs.pypi.org/trusted-publishers/)), so renaming a workflow file
-or the repository breaks publishing until the registry settings match again.
+PyPI trusts the workflow itself
+([trusted publishing](https://docs.pypi.org/trusted-publishers/)), so there is no
+stored token, and renaming the workflow file or the repository breaks publishing
+until the PyPI settings match again. npm still uses a token, for the reason below.
 
 ## The npm package
 
@@ -45,21 +45,25 @@ A version can only be published once. To fix a bad release, publish a new
 patch version (`npm deprecate natyalipi@<bad> "<why>"` hides the bad one from
 installs that do not name it).
 
-### One-time setup on npmjs.com
+### The npm credential
 
-Do this in the same sitting as a release: npm drops a new trusted publisher that
-has not published successfully within 2 days.
+The workflow reads the repository secret `NPM_TOKEN`: an npm granular access
+token with read and write access to the package and "Bypass two-factor
+authentication" checked. Only the release job sees it. The package's
+**Publishing access** setting must keep allowing tokens.
 
-1. Open the package's settings, <https://www.npmjs.com/package/natyalipi/access>,
-   and under **Trusted Publisher** choose **GitHub Actions**.
-2. Fill in, matching case exactly: user `arnurb`, repository `natyalipi`,
-   workflow filename `release.yml`, environment empty.
-3. Under **Allowed actions**, allow `npm publish`. Without it npm only accepts
-   staged releases and the workflow fails.
-4. Publish a release and check that it went out.
-5. Then remove the old credential: under **Publishing access** choose "Require
-   two-factor authentication and disallow tokens", revoke the granular token on
-   npmjs.com, and delete the `NPM_TOKEN` secret in the GitHub repository settings.
+npm has trusted publishing too, but it rejects this repository
+([npm/cli#9969](https://github.com/npm/cli/issues/9969)): GitHub gives
+repositories created after 15 July 2026 a new identity format that npm does not
+match, and the upload fails with a 404. Once npm fixes that, add the trusted
+publisher (user `arnurb`, repository `natyalipi`, workflow `release.yml`, no
+environment, `npm publish` allowed) just before a release, since npm drops one
+that has not published within 2 days. Then remove the token from the workflow,
+npmjs.com and the repository secrets.
+
+npm plans to stop these tokens from publishing directly in January 2027. After
+that the token can only stage a release, which a maintainer approves on
+npmjs.com.
 
 ## The RL package
 

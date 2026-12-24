@@ -174,7 +174,7 @@ describe('repo guardrails', () => {
     expect(y).toMatch(/on:\n {2}push:\n {4}branches: \[main\]\n {2}workflow_dispatch:\n\n/);
     expect(y).toContain("if: github.ref == 'refs/heads/main'");
   });
-  it('publishes to npm only from version tags, with no stored token', () => {
+  it('publishes to npm only from version tags, with the token in one place', () => {
     const y = read('.github/workflows/release.yml');
     expect(y).toMatch(/^on:\n {2}push:\n {4}tags: \['\[0-9\]\*', 'v\[0-9\]\*'\]\n\n/m);
     expect(y).not.toMatch(/pull_request|branches|workflow_dispatch/);
@@ -182,8 +182,8 @@ describe('repo guardrails', () => {
     expect(y).toContain('npm publish --provenance');
     expect(y).toContain('id-token: write');
     for (const f of workflows) {
-      expect(read(f), f).not.toMatch(/NPM_TOKEN|NODE_AUTH_TOKEN|PYPI_[A-Z_]*TOKEN/);
-      if (!f.endsWith('/release.yml')) expect(read(f), f).not.toMatch(/npm publish/);
+      expect(read(f), f).not.toMatch(/PYPI_[A-Z_]*TOKEN/);
+      if (!f.endsWith('/release.yml')) expect(read(f), f).not.toMatch(/NPM_TOKEN|NODE_AUTH_TOKEN|npm publish/);
     }
   });
   it('publishes the RL package to PyPI only from rl-v tags, with matching versions', () => {
