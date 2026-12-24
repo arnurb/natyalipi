@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,8 +8,21 @@ version = "0.1.0"
 description = "Gymnasium environments for games built with the Natyalipi engine"
 readme = "README.md"
 license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Arnav and Claude" }]
+keywords = ["reinforcement-learning", "gymnasium", "game", "ascii", "environment"]
+classifiers = [
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
 requires-python = ">=3.10"
 dependencies = ["gymnasium>=1.0", "numpy>=1.24"]
+
+[project.urls]
+Homepage = "https://natyalipi.com"
+Source = "https://github.com/arnurb/natyalipi/tree/main/rl"
+Issues = "https://github.com/arnurb/natyalipi/issues"
 
 [project.optional-dependencies]
 train = ["stable-baselines3>=2.3", "torch>=2.2", "matplotlib>=3.8", "pandas>=2.0"]

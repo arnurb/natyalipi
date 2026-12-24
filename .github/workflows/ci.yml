@@ -57,6 +57,5 @@ jobs:
         with:
           python-version: '3.12'
       - run: npm ci
-      - run: npm run rl:build
-      - run: pip install gymnasium numpy pytest
-      - run: python -m pytest rl/tests -q
+      # Builds the PyPI package, installs it in a clean environment and tests it there.
+      - run: bash scripts/rl-package.sh

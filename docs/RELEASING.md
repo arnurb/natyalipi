@@ -1,4 +1,18 @@
-# Releasing to npm
+# Releasing
+
+Two packages are released from this repository, each by its own tag:
+
+| Package | Registry | Tag | Workflow |
+|---|---|---|---|
+| `natyalipi` | npm | `0.3.0` or `v0.3.0` | `release.yml` |
+| `natyalipi-rl` | PyPI | `rl-v0.1.0` | `release-rl.yml` |
+
+Neither uses a stored token. Both registries trust the workflow itself
+([npm](https://docs.npmjs.com/trusted-publishers),
+[PyPI](https://docs.pypi.org/trusted-publishers/)), so renaming a workflow file
+or the repository breaks publishing until the registry settings match again.
+
+## The npm package
 
 The `natyalipi` package on npm holds two things, both built by `npm pack` (the
 `prepack` script):
@@ -11,7 +25,7 @@ The `natyalipi` package on npm holds two things, both built by `npm pack` (the
 CI packs the package on every pull request, installs the tarball in an empty
 folder, imports the engine and runs `natyalipi --list`.
 
-## Cutting a release
+### Cutting an npm release
 
 1. Bump `version` in `package.json` (and `package-lock.json`) in a pull
    request, for example `npm version minor --no-git-tag-version`, and merge it.
@@ -31,14 +45,39 @@ A version can only be published once. To fix a bad release, publish a new
 patch version (`npm deprecate natyalipi@<bad> "<why>"` hides the bad one from
 installs that do not name it).
 
-## The publish credential
+### One-time setup on npmjs.com
 
-The workflow reads the repository secret `NPM_TOKEN`: an npm granular access
-token with read and write access to the package and "Bypass two-factor
-authentication" checked, so CI can publish. It is only exposed to the release
-job, which only runs on version tags pushed by someone with write access.
+Do this in the same sitting as a release: npm drops a new trusted publisher that
+has not published successfully within 2 days.
 
-Once the package exists, npm trusted publishing can replace the token: on
-npmjs.com open the package's **Settings**, add a trusted publisher for GitHub
-Actions (`arnurb/natyalipi`, workflow `release.yml`), then delete the token and
-the secret. Trusted publishing needs npm 11.5.1 or newer in the workflow.
+1. Open the package's settings, <https://www.npmjs.com/package/natyalipi/access>,
+   and under **Trusted Publisher** choose **GitHub Actions**.
+2. Fill in, matching case exactly: user `arnurb`, repository `natyalipi`,
+   workflow filename `release.yml`, environment empty.
+3. Under **Allowed actions**, allow `npm publish`. Without it npm only accepts
+   staged releases and the workflow fails.
+4. Publish a release and check that it went out.
+5. Then remove the old credential: under **Publishing access** choose "Require
+   two-factor authentication and disallow tokens", revoke the granular token on
+   npmjs.com, and delete the `NPM_TOKEN` secret in the GitHub repository settings.
+
+## The RL package
+
+`natyalipi-rl` on PyPI is the `rl/` folder's Python package with the Node runner
+(`runner.mjs`) built in. CI runs `scripts/rl-package.sh` on every pull request:
+it builds the package, installs it in a clean environment and tests it there.
+
+1. Set the same new version in `rl/pyproject.toml` and
+   `rl/natyalipi_rl/__init__.py` in a pull request and merge it.
+2. Publish a GitHub release with a new tag `rl-v<version>` on `main`, for example
+   `rl-v0.1.0`. Untick **Set as the latest release** so the engine release keeps
+   that label.
+
+PyPI versions cannot be reused either. A bad release can be yanked on pypi.org.
+
+### One-time setup on pypi.org
+
+The project is created by its first release, so register a pending publisher at
+<https://pypi.org/manage/account/publishing/>: project name `natyalipi-rl`, owner
+`arnurb`, repository `natyalipi`, workflow `release-rl.yml`, environment `pypi`.
+This does not reserve the name, so make the first release soon after.

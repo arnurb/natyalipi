@@ -201,7 +201,7 @@ sandboxed iframe (`examples/learn-frame.html`), like community games.
 `rl/` is a separate, optional Python package, `natyalipi-rl`, that exposes games as
 Gymnasium environments (`Natyalipi/Volley-v0`, `Natyalipi/Bricksmith-v1`) for training
 test players with any Farama-compatible RL library. The engine never imports it and the
-site never ships it. See [rl/README.md](rl/README.md) and the PPO baselines in
+site never ships it. Install it with `pip install natyalipi-rl`. See [rl/README.md](rl/README.md) and the PPO baselines in
 [rl/benchmarks/REPORT.md](rl/benchmarks/REPORT.md).
 
 ## Golden-frame tests
