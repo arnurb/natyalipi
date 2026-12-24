@@ -25,6 +25,33 @@ describe('fiction kit + Fresnel (saltmark)', () => {
     expect(w.command('i')).toMatch(/brass key/);
   });
 
+  it('"put oil in lamp" fills the lamp, as "pour oil into lamp" does', () => {
+    const w = new FictionWorld(saltmarkStory);
+    const steps = saltmarkStory.walkthrough!;
+    for (const c of steps) w.command(c === 'pour oil into lamp' ? 'put oil in lamp' : c);
+    expect(steps).toContain('pour oil into lamp');
+    expect(w.over).toBe('won');
+    expect(w.score).toBe(saltmarkStory.maxScore);
+  });
+
+  it('asks which book is meant, and takes a noun, an adjective or a full name', () => {
+    const cottage = ['n', 'look under mat', 'take key', 'unlock door with key', 'open door', 'e'];
+    for (const [reply, text] of [['logbook', /Nov 3/], ['tide', /small figures/], ['the tide one', /small figures/], ['tide almanac', /small figures/]] as const) {
+      const w = new FictionWorld(saltmarkStory);
+      for (const c of cottage) w.command(c);
+      expect(w.command('read book')).toBe('Which do you mean, the logbook or the tide almanac?');
+      expect(w.command(reply)).toMatch(text);
+    }
+  });
+
+  it('a new command, or an answer that fits both, drops the question', () => {
+    const w = new FictionWorld(saltmarkStory);
+    for (const c of ['n', 'look under mat', 'take key', 'unlock door with key', 'open door', 'e', 'read book']) w.command(c);
+    expect(w.command('take lantern')).toBe('Taken.');
+    w.command('read book');
+    expect(w.command('book')).not.toMatch(/Nov 3|small figures/);
+  });
+
   it('undo, save and restore round-trip the world', () => {
     const w = new FictionWorld(saltmarkStory);
     w.command('n');
