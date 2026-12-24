@@ -1,5 +1,5 @@
 import { CellBuffer } from './cell-buffer';
-import { type AnsiColors, sgr } from './backends/ansi';
+import { type AnsiColors, readableOn, sgr } from './backends/ansi';
 import { type Charset, encodeGlyph, glyphBytes, glyphFor } from './charset';
 import { type Color, alpha, named } from '../core/color';
 
@@ -124,7 +124,7 @@ export class TerminalSerializer {
         resolveCell(buffer, i, this.clearColor, this._charset, cell);
         const bg = this.code(cell.bg, false);
         // A blank cell needs no foreground change.
-        const fg = cell.glyph === 32 && curFg !== '' ? curFg : this.code(cell.fg, true);
+        const fg = cell.glyph === 32 && curFg !== '' ? curFg : this.fgCode(cell.fg, cell.bg);
         if (cx !== x || cy !== y) this.moveTo(w, buffer, cx, cy, x, y, curFg, curBg, gap);
         if (fg !== curFg || bg !== curBg) {
           const parts: string[] = [];
@@ -158,7 +158,7 @@ export class TerminalSerializer {
       let ok = true;
       for (let gx = cx; gx < x && ok; gx++) {
         resolveCell(buffer, y * this.cols + gx, this.clearColor, this._charset, gap);
-        ok = this.code(gap.bg, false) === curBg && (gap.glyph === 32 || this.code(gap.fg, true) === curFg);
+        ok = this.code(gap.bg, false) === curBg && (gap.glyph === 32 || this.fgCode(gap.fg, gap.bg) === curFg);
         bytes += glyphBytes(gap.glyph, this._charset);
       }
       if (ok && bytes < relative(cx, cy, x, y).length) {
@@ -173,6 +173,10 @@ export class TerminalSerializer {
     const cr = '\r' + relative(0, cy, x, y);
     const best = [abs, rel, cr].reduce((a, b) => (b.length < a.length ? b : a));
     w.ascii('move', best);
+  }
+
+  private fgCode(c: Color, bg: Color): string {
+    return this.code(readableOn(c, bg, this._colors), true);
   }
 
   private code(c: Color, fg: boolean): string {

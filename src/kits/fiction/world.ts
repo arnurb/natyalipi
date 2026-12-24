@@ -332,7 +332,7 @@ export class FictionWorld {
     if (this.pending) {
       const p = this.pending;
       this.pending = undefined;
-      const pick = this.resolve(line.split(' '), p.candidates);
+      const pick = this.answer(line.split(/\s+/), p.candidates);
       if (pick.length === 1) {
         this.forced = { phrase: p.phrase, thing: pick[0]! };
         try {
@@ -385,6 +385,13 @@ export class FictionWorld {
       return false;
     };
     return go(0, 0) ? slots : undefined;
+  }
+
+  /** Candidates that a reply to "Which do you mean...?" picks out. An adjective alone will do: "iron", "the iron one". */
+  private answer(phrase: string[], candidates: FictionThing[]): FictionThing[] {
+    const words = phrase.filter((w) => !ARTICLES.has(w) && w !== 'one');
+    if (words.length === 0) return [];
+    return candidates.filter((t) => words.every((w) => t.nouns.includes(w) || t.adjectives?.includes(w)));
   }
 
   /** Things in `pool` that a noun phrase names. */

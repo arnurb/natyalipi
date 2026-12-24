@@ -80,8 +80,9 @@ export class AnsiRenderer implements Renderer {
     const parts: string[] = [];
     if (full) parts.push(`${ESC}[0m${ESC}[2J`);
     let dirty = 0;
-    let curFg = -1;
-    let curBg = -1;
+    // Colors are compared by the code sent, since in 16 colors a foreground's code depends on its background.
+    let curFg = '';
+    let curBg = '';
     // Where the terminal's cursor is, in buffer cells; -1 when unknown.
     let cx = -1;
     let cy = -1;
@@ -97,13 +98,15 @@ export class AnsiRenderer implements Renderer {
         let fg = buffer.fg[i]!;
         if (glyph === 32 || alpha(fg) === 0) {
           glyph = 32;
-          fg = curFg < 0 ? bg : curFg; // a blank cell needs no foreground change
+          fg = bg;
         } else if (alpha(fg) !== 255) fg = blend(fg, bg);
-        if (fg !== curFg && bg !== curBg) parts.push(`${ESC}[${this.fgCode(fg)};${this.bgCode(bg)}m`);
-        else if (fg !== curFg) parts.push(`${ESC}[${this.fgCode(fg)}m`);
-        else if (bg !== curBg) parts.push(`${ESC}[${this.bgCode(bg)}m`);
-        curFg = fg;
-        curBg = bg;
+        const bgCode = this.bgCode(bg);
+        const fgCode = glyph === 32 && curFg !== '' ? curFg : this.fgCode(fg, bg); // a blank cell needs no foreground change
+        if (fgCode !== curFg && bgCode !== curBg) parts.push(`${ESC}[${fgCode};${bgCode}m`);
+        else if (fgCode !== curFg) parts.push(`${ESC}[${fgCode}m`);
+        else if (bgCode !== curBg) parts.push(`${ESC}[${bgCode}m`);
+        curFg = fgCode;
+        curBg = bgCode;
         parts.push(glyph < 32 || (glyph >= 0x7f && glyph < 0xa0) ? ' ' : isWide(glyph) ? narrow(glyph) : String.fromCodePoint(glyph));
         cx = x + 1;
         cy = y;
@@ -121,7 +124,8 @@ export class AnsiRenderer implements Renderer {
     return out;
   }
 
-  private fgCode(c: Color): string {
+  private fgCode(color: Color, bg: Color): string {
+    const c = readableOn(color, bg, this.colors);
     let s = this.fgCodes.get(c);
     if (s === undefined) this.fgCodes.set(c, (s = sgr(c, this.colors, true)));
     return s;
@@ -139,6 +143,24 @@ function blend(top: Color, under: Color): Color {
   const a = alpha(top) / 255;
   const mix = (shift: number) => Math.round(((top >>> shift) & 255) * a + ((under >>> shift) & 255) * (1 - a));
   return ((mix(24) << 24) | (mix(16) << 16) | (mix(8) << 8) | 255) >>> 0;
+}
+
+/** Largest channel difference at which two colors count as the same on purpose, such as ink fading into its background. */
+const SAME_ON_PURPOSE = 16;
+
+/**
+ * The foreground to send for ink `c` on `bg`. With 16 colors, dark ink on a dark
+ * background can round to the background and vanish; it then becomes the nearest
+ * palette color that still shows. Other modes, and colors a player could not
+ * tell apart anyway, come back unchanged.
+ */
+export function readableOn(c: Color, bg: Color, colors: AnsiColors): Color {
+  if (colors !== '16') return c;
+  const [r, g, b] = [c >>> 24, (c >>> 16) & 255, (c >>> 8) & 255];
+  const [br, bg_, bb] = [bg >>> 24, (bg >>> 16) & 255, (bg >>> 8) & 255];
+  if (Math.max(Math.abs(r - br), Math.abs(g - bg_), Math.abs(b - bb)) <= SAME_ON_PURPOSE) return c;
+  const under = nearest16(br, bg_, bb);
+  return nearest16(r, g, b) === under ? xtermColor(nearest16(r, g, b, under)) : c;
 }
 
 /** SGR parameters for an opaque color as foreground or background. */
@@ -184,12 +206,12 @@ export function xtermColor(n: number): Color {
   return ((r << 24) | (g << 16) | (b << 8) | 255) >>> 0;
 }
 
-function nearest16(r: number, g: number, b: number): number {
+function nearest16(r: number, g: number, b: number, except = -1): number {
   let best = 0;
   let bestD = Infinity;
   BASIC16.forEach(([x, y, z], i) => {
     const d = (r - x!) ** 2 + (g - y!) ** 2 + (b - z!) ** 2;
-    if (d < bestD) {
+    if (d < bestD && i !== except) {
       bestD = d;
       best = i;
     }

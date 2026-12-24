@@ -44,6 +44,9 @@ const things: FictionThing[] = [
   { id: 'log', name: 'logbook', nouns: ['logbook', 'log', 'book', 'entries', 'entry'], adjectives: ['keeper\'s', 'keepers'], location: 'table', portable: true,
     desc: 'A heavy logbook with a marbled cover. The last few entries are in a hurried hand.',
     readable: '"Nov 3. Oil low. Brought last cans down to the cellar, out of the frost.\nNov 4. Clockwork slipping. Took the crank to the boathouse bench to file the pawl.\nNov 5. Rowing over for the doctor. Spare key where it always is. Back before dark."\nThere are no more entries.' },
+  { id: 'almanac', name: 'tide almanac', nouns: ['almanac', 'book', 'tables'], adjectives: ['tide', 'thin'], location: 'table', portable: true,
+    desc: 'A thin paper-bound book of tide tables, swollen with damp.',
+    readable: 'Columns of small figures. Someone has ringed tonight in pencil: high water, and the causeway covered until morning.' },
   { id: 'stove', name: 'stove', nouns: ['stove', 'range', 'mantel', 'mantelpiece'], adjectives: ['cold', 'iron'], location: 'cottage', scenery: true,
     desc: 'The stove is cold. A mantelpiece runs above it.' },
   { id: 'tin', name: 'tin of matches', nouns: ['tin', 'matches', 'match', 'matchbox'], adjectives: ['match'], location: 'cottage', portable: true,
@@ -73,14 +76,9 @@ const things: FictionThing[] = [
     initial: 'One can of lamp oil stands apart from the empty barrels.',
     desc: (w) => (w.vars.oiled ? 'An empty oil can.' : 'A heavy can of lamp oil. It sloshes.'),
     before: {
-      pour: (w, a) => {
-        if (w.vars.oiled) return 'The can is empty.';
-        if (!a.ind) return 'Pour it into what?';
-        if (a.ind.id !== 'lamp') return `That wouldn't help ${w.the(a.ind)}.`;
-        w.vars.oiled = true;
-        w.award('oil', 5);
-        return 'You fill the lamp\'s reservoir to the brass line. The wick drinks it up.';
-      },
+      pour: (w, a) => pourOil(w, a.ind),
+      // "put oil in lamp" means the oil, not the can.
+      insert: (w, a) => (a.ind?.id === 'lamp' ? pourOil(w, a.ind) : undefined),
       take: (w) => {
         if (w.thing('can').location === 'player') return undefined;
         w.award('can', 5);
@@ -153,6 +151,15 @@ function revealKey(w: FictionWorld): string {
   w.move(key, 'yard');
   w.award('key', 5);
   return 'You lift the corner of the doormat. Underneath, pressed into the shells, is a small brass key.';
+}
+
+function pourOil(w: FictionWorld, into: FictionThing | undefined): string {
+  if (w.vars.oiled) return 'The can is empty.';
+  if (!into) return 'Pour it into what?';
+  if (into.id !== 'lamp') return `That wouldn't help ${w.the(into)}.`;
+  w.vars.oiled = true;
+  w.award('oil', 5);
+  return 'You fill the lamp\'s reservoir to the brass line. The wick drinks it up.';
 }
 
 function windClockwork(w: FictionWorld): string {
