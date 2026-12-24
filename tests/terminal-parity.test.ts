@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CellBuffer, TerminalSerializer, VirtualTerminal, compareScreens, glyphFor, headless, hex, named, serializeGrid, xterm256, xtermColor } from '../src';
+import { AnsiRenderer, CellBuffer, TerminalSerializer, VirtualTerminal, compareScreens, glyphFor, headless, hex, named, serializeGrid, xterm256, xtermColor } from '../src';
 import { cube } from '../examples/sketches/cube';
 
 const text = (b: Uint8Array) => Array.from(b, (c) => String.fromCharCode(c)).join('');
@@ -86,6 +86,23 @@ describe('terminal serializer', () => {
     expect(xtermColor(xterm256(255, 135, 0))).toBe(hex('#ff8700'));
     expect(xtermColor(9)).toBe(hex('#ff0000'));
     expect(xtermColor(232)).toBe(hex('#080808'));
+  });
+
+  it('keeps dark ink visible in 16 colors', () => {
+    const b = new CellBuffer(4, 1);
+    b.set(0, 0, '.', hex('#262422'), hex('#080707')); // would round to black on black
+    b.set(1, 0, '.', hex('#0a0a0a'), hex('#080707')); // as good as invisible in the source too
+    b.set(2, 0, '.', hex('#262422'), hex('#ffffff'));
+    b.set(3, 0, '.', hex('#f0f0f0'), hex('#d0d0d0')); // light on light
+    const vt = new VirtualTerminal(4, 1);
+    vt.feed(serializeGrid(b, { colors: '16' }).bytes);
+    const same = [0, 1, 2, 3].map((i) => vt.screen.fg[i] === vt.screen.bg[i]);
+    expect(same).toEqual([false, true, false, false]);
+    expect(vt.screen.fg[0]).toBe(xtermColor(8));
+    expect(vt.screen.fg[2]).toBe(xtermColor(0));
+    const ansi = new VirtualTerminal(4, 1);
+    ansi.feed(new TextEncoder().encode(new AnsiRenderer(b, undefined, { colors: '16' }).frame()));
+    expect([...ansi.screen.fg]).toEqual([...vt.screen.fg]);
   });
 
   it('sends no color code when the palette rounds two colors alike', () => {
