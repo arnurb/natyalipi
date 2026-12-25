@@ -133,7 +133,7 @@ export const MILESTONES: Milestone[] = [
     cites: ['roguelike-review-1999'],
     links: [{ label: 'Floor Eight', demo: 'gatecrawl' }, { label: 'replays', href: './replay.html' }],
   },
-  { year: 2002, label: 'DRL (DoomRL)', era: 'terminal', cites: [], links: [{ label: 'Floor Eight', demo: 'gatecrawl' }] },
+  { year: 2005, label: 'DRL (DoomRL)', era: 'terminal', cites: [], links: [{ label: 'Floor Eight', demo: 'gatecrawl' }] },
   {
     year: 2006,
     label: 'Dwarf Fortress',
@@ -164,7 +164,7 @@ export const MILESTONES: Milestone[] = [
     cites: ['johnson-2017-ascii'],
     links: [{ label: 'Floor Eight', demo: 'gatecrawl' }, { label: 'Ashfall', demo: 'ashfall' }],
   },
-  { year: 2017, label: 'AsciiPatrol', era: 'terminal', cites: [], links: [{ label: 'Sea of Rains', demo: 'craterline' }] },
+  { year: 2016, label: 'AsciiPatrol', era: 'terminal', cites: [], links: [{ label: 'Sea of Rains', demo: 'craterline' }] },
 ];
 
 /** Where a timeline link goes, from examples/history.html. */
