@@ -93,6 +93,7 @@ Natyalipi is layered the way most engines are described (runtime layers from the
 | --- | --- | --- |
 | 0 platform | `src/platform/` | Every browser API in one place: frame clock (`requestFrame`, `now`), keyboard and pointer listeners, Web Audio context and gesture unlock, `localStorage`, canvas mounting and device pixel ratio. Exported as `platform` |
 | 1 core | `src/core/` | `FixedStepLoop` (fixed-step simulation, variable-rate render), `Color` (`rgb`, `hsl`, `named`), seeded `Random`, `clamp` and `angleDelta` |
+| 2 replay | `src/replay/` | Recorded games: a seed and every action, checked with hashes and played back to any step (`npm run replay`, `examples/replay.html`) |
 | 2 assets | `src/assets/` | Brightness-to-glyph `ramps`; `Library`: named JSON documents (maps, sprites, saves) in localStorage, in memory headless |
 | 3 render | `src/render/` | `CellBuffer`, the cell grid every renderer draws into (typed arrays for glyph, fg, bg, depth); half-block pixels (`g.pixel`); the 3x5 font and ASCII-art banners (`g.banner`); the `Renderer` interface with the `Canvas2DRenderer` (dirty-cell redraw, cells snapped to device pixels, overflowing glyphs clipped to their cell) and `TextRenderer` (headless) backends |
 | 3 input | `src/input/` | Action-based keyboard `Input`; Mouse and touch in cell coordinates (`g.pointer`): position, left and right button edges, drag start, wheel |

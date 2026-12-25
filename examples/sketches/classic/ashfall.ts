@@ -1,4 +1,4 @@
-import { type Color, Inventory, PauseMenu, Random, type Sketch, type SketchSetup, bannerWidth, fieldOfView } from '../../../src';
+import { type Color, Inventory, PauseMenu, Random, type Sketch, type SketchSetup, bannerWidth, dhypot, fieldOfView } from '../../../src';
 
 /**
  * Ashfall: a survival roguelike slice, rebuilt from the Cataclysm: Dark Days
@@ -461,7 +461,7 @@ function zombieTurn(s: AshState, z: Zombie): void {
     const x = z.x + dx;
     const y = z.y + dy;
     if (s.zombies.some((o) => o.x === x && o.y === y)) continue;
-    const dd = Math.hypot(x - z.tx, (y - z.ty) * 1.5);
+    const dd = dhypot(x - z.tx, (y - z.ty) * 1.5);
     if (dd < bestD) {
       bestD = dd;
       best = [x, y];

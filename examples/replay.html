@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
-    <title>Agent replays · Natyalipi</title>
+    <title>Replays · Natyalipi</title>
     <link rel="stylesheet" href="../style.css" />
     <style>
       .replay { display: flex; gap: 20px; align-items: flex-start; padding: 0 20px 20px; flex-wrap: wrap; }
@@ -30,6 +30,14 @@
       .bars .bar i { position: absolute; top: 0; bottom: 0; background: #257de0; }
       .bars .val { text-align: right; color: var(--fg); }
       .obs-wrap { max-height: 320px; overflow: auto; border: 1px solid #1c222b; border-radius: 4px; padding: 6px 8px; }
+      .replay-row .seed { color: var(--muted); }
+      .replay-row .seed input { width: 7em; font: inherit; color: var(--fg); background: #0f1216; border: 1px solid #1c222b; border-radius: 4px; padding: 3px 6px; }
+      .moments { max-height: 260px; overflow: auto; border: 1px solid #1c222b; border-radius: 4px; padding: 4px; color: var(--muted); }
+      .moments button { display: block; width: 100%; text-align: left; white-space: pre; font: inherit; color: var(--muted); background: none; border: 0; border-radius: 3px; padding: 2px 6px; cursor: pointer; }
+      .moments button.past { color: var(--fg); }
+      .moments button:hover, .moments button:focus-visible { background: #141920; color: var(--accent); outline: none; }
+      body:not([data-kind='game']) .for-game, body:not([data-kind='agent']) .for-agent { display: none; }
+      body[data-kind='agent'] :is(#bot, .seed, #next-seed) { display: none; }
       .drop-hint { color: var(--muted); font-size: 12px; }
       body.dragging .replay-stage { outline: 2px dashed var(--accent); }
       body.clean header, body.clean .replay-side, body.clean .site-footer, body.clean .section-note { display: none; }
@@ -42,7 +50,13 @@
       <div class="replay-stage" id="stage"></div>
       <aside class="replay-side">
         <div class="replay-row">
-          <select id="sample" aria-label="Sample replays"></select>
+          <select id="game" aria-label="Game"></select>
+          <select id="bot" aria-label="Bot"></select>
+          <label class="seed">seed <input id="seed" type="number" min="0" step="1" /></label>
+          <button id="next-seed" title="Watch the same bot play the next seed">next seed</button>
+        </div>
+        <div class="replay-row">
+          <select id="sample" aria-label="Trained agents"></select>
           <label class="file">open file…<input type="file" id="file" accept=".json,application/json" /></label>
           <span class="drop-hint">or drop a replay on the game</span>
         </div>
@@ -60,17 +74,25 @@
             <option value="4">4×</option>
             <option value="8">8×</option>
             <option value="16">16×</option>
+            <option value="32">32×</option>
           </select>
           <button id="record" aria-pressed="false" title="Record the game canvas as a WebM video while it plays">record video</button>
           <button id="link" title="Copy a link to this replay at this step">copy link</button>
+          <button id="save" title="Save this game as a replay file, to open here later" hidden>save file</button>
         </div>
-        <h2>TIMELINE · return <span style="color: #257de0">━</span> value estimate <span style="color: #f47230">━</span> reward ▮</h2>
+        <h2>TIMELINE</h2>
         <canvas id="timeline" aria-label="Timeline: click or drag to seek"></canvas>
         <p class="replay-info" id="now"></p>
-        <h2>POLICY</h2>
-        <div class="bars" id="policy"></div>
-        <h2>OBSERVATION (what the agent sees)</h2>
-        <div class="obs-wrap"><div class="bars" id="obs"></div></div>
+        <section class="for-game">
+          <h2>MOMENTS (click to watch)</h2>
+          <div class="moments" id="moments"></div>
+        </section>
+        <section class="for-agent">
+          <h2>POLICY</h2>
+          <div class="bars" id="policy"></div>
+          <h2>OBSERVATION (what the agent sees)</h2>
+          <div class="obs-wrap"><div class="bars" id="obs"></div></div>
+        </section>
         <p class="replay-info">
           Keys: Space play/pause, ←/→ step, Shift+←/→ 10 steps, [ ] speed, Home restart. Add <code>&amp;clean=1</code> to the URL for a
           game-only view for slides.
@@ -78,8 +100,9 @@
       </aside>
     </div>
     <p class="section-note" style="margin: 8px 20px 0">
-      Replays come from the optional <a href="https://github.com/arnurb/Natyalipi/tree/main/rl" style="color: inherit">RL package</a>: each one
-      is a seed plus the agent's actions, played back through the same game rules it trained on.
+      A replay is a seed plus every action the player took, run again through the game's own rules. Bot games are played in your
+      browser when you pick them. Trained agents come from the optional
+      <a href="https://github.com/arnurb/Natyalipi/tree/main/rl" style="color: inherit">RL package</a>.
     </p>
     <footer class="site-footer">
       <p class="footer-name"><strong>Natyalipi</strong> &middot; <em>natya</em> (drama, play) + <em>lipi</em> (script): the script of play</p>

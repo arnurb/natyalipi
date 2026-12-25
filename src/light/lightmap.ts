@@ -1,4 +1,5 @@
 import { type Color, rgb } from '../core/color';
+import { dhypot } from '../core/dmath';
 import type { CellBuffer } from '../render/cell-buffer';
 
 /**
@@ -232,7 +233,7 @@ export function fieldOfView(
   const y1 = Math.min(rows - 1, Math.floor(oy + radius / aspect));
   for (let cy = y0; cy <= y1; cy++) {
     for (let cx = x0; cx <= x1; cx++) {
-      if (Math.hypot(cx + 0.5 - ox, (cy + 0.5 - oy) * aspect) > radius) continue;
+      if (dhypot(cx + 0.5 - ox, (cy + 0.5 - oy) * aspect) > radius) continue;
       if (reaches(opaque, ox, oy, cx, cy)) out[cy * cols + cx] = 1;
     }
   }

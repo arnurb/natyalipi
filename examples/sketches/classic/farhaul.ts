@@ -1,4 +1,4 @@
-import { type Color, PauseMenu, Random, type Sketch, type SketchSetup, bannerWidth, clamp } from '../../../src';
+import { type Color, PauseMenu, Random, type Sketch, type SketchSetup, bannerWidth, clamp, datan2, dcos, dhypot, dsin } from '../../../src';
 
 /**
  * Manifest (id farhaul): space trading and dogfights, rebuilt from the Ascii Sector genre
@@ -21,11 +21,11 @@ const SHOT_GLYPH = ['-', '\\', '|', '/', '-', '\\', '|', '/'];
 
 export type Good = 'food' | 'ore' | 'machines' | 'medicine' | 'luxuries';
 export const GOODS: Good[] = ['food', 'ore', 'machines', 'medicine', 'luxuries'];
-const BASE_PRICE: Record<Good, number> = { food: 40, ore: 70, machines: 220, medicine: 300, luxuries: 520 };
+export const BASE_PRICE: Record<Good, number> = { food: 40, ore: 70, machines: 220, medicine: 300, luxuries: 520 };
 
 export type StationKind = 'farm' | 'mine' | 'factory' | 'lab' | 'port';
 /** What each kind of station sells cheap (< 1) and pays well for (> 1). */
-const PRICE_BIAS: Record<StationKind, Record<Good, number>> = {
+export const PRICE_BIAS: Record<StationKind, Record<Good, number>> = {
   farm: { food: 0.55, ore: 1.2, machines: 1.25, medicine: 1.1, luxuries: 1.1 },
   mine: { food: 1.35, ore: 0.5, machines: 1.2, medicine: 1.2, luxuries: 1.0 },
   factory: { food: 1.15, ore: 1.45, machines: 0.6, medicine: 1.0, luxuries: 0.95 },
@@ -143,7 +143,7 @@ function spawnPirates(s: HaulState, n: number): void {
   for (let i = 0; i < n; i++) {
     const a = s.random.range(0, Math.PI * 2);
     const hp = 24 + d * 14;
-    s.pirates.push({ ...newShip(s.ship.x + Math.cos(a) * 55, s.ship.y + Math.sin(a) * 55), hull: hp, hpMax: hp, shield: 0, think: 0, dir: 4 });
+    s.pirates.push({ ...newShip(s.ship.x + dcos(a) * 55, s.ship.y + dsin(a) * 55), hull: hp, hpMax: hp, shield: 0, think: 0, dir: 4 });
   }
 }
 
@@ -156,7 +156,7 @@ export type HaulEvent = 'shoot' | 'hit' | 'boom' | 'pickup' | 'hurt' | 'dead';
 function fly(sh: Ship, c: Controls, dt: number, accel: number, maxSpeed: number): void {
   if (c.turn) sh.dir = (sh.dir + c.turn + 8) % 8;
   const [dx, dy] = DIRS8[sh.dir]!;
-  const len = Math.hypot(dx, dy * 1);
+  const len = dhypot(dx, dy * 1);
   if (c.thrust > 0) {
     sh.vx += (dx / len) * accel * dt;
     sh.vy += ((dy / len) * accel * dt);
@@ -164,7 +164,7 @@ function fly(sh: Ship, c: Controls, dt: number, accel: number, maxSpeed: number)
     sh.vx *= 1 - 2.5 * dt;
     sh.vy *= 1 - 2.5 * dt;
   }
-  const sp = Math.hypot(sh.vx, sh.vy);
+  const sp = dhypot(sh.vx, sh.vy);
   if (sp > maxSpeed) {
     sh.vx *= maxSpeed / sp;
     sh.vy *= maxSpeed / sp;
@@ -178,7 +178,7 @@ function fly(sh: Ship, c: Controls, dt: number, accel: number, maxSpeed: number)
 
 function shoot(s: HaulState, sh: Ship, mine: boolean, dmg: number): void {
   const [dx, dy] = DIRS8[sh.dir]!;
-  const len = Math.hypot(dx, dy);
+  const len = dhypot(dx, dy);
   s.shots.push({ x: sh.x + (dx / len) * 2, y: sh.y + (dy / len) * 2, vx: sh.vx + (dx / len) * 70, vy: sh.vy + (dy / len) * 70, dir: sh.dir, life: 0.9, mine, dmg });
 }
 
@@ -189,7 +189,7 @@ function steerTo(dir: number, want: number): number {
 }
 
 function dirTo(dx: number, dy: number): number {
-  return ((Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) % 8) + 8) % 8;
+  return ((Math.round(datan2(dy, dx) / (Math.PI / 4)) % 8) + 8) % 8;
 }
 
 /** Advance real-time flight; only in the space view. */
@@ -218,7 +218,7 @@ export function stepSpace(s: HaulState, c: Controls, dt: number): HaulEvent[] {
     p.think -= dt;
     const dx = sh.x - p.x;
     const dy = sh.y - p.y;
-    const dist = Math.hypot(dx, dy);
+    const dist = dhypot(dx, dy);
     const want = dirTo(dx, dy);
     const turn = p.think <= 0 ? steerTo(p.dir, want) : 0;
     if (p.think <= 0) p.think = 0.22;
@@ -234,7 +234,7 @@ export function stepSpace(s: HaulState, c: Controls, dt: number): HaulEvent[] {
     o.life -= dt;
     if (o.mine) {
       for (const p of s.pirates) {
-        if (p.hull > 0 && Math.hypot(o.x - p.x, (o.y - p.y)) < 2.2) {
+        if (p.hull > 0 && dhypot(o.x - p.x, (o.y - p.y)) < 2.2) {
           o.life = 0;
           p.hull -= o.dmg;
           sparks(s, o.x, o.y, 4, ['.', '*']);
@@ -248,7 +248,7 @@ export function stepSpace(s: HaulState, c: Controls, dt: number): HaulEvent[] {
           }
         }
       }
-    } else if (!s.over && Math.hypot(o.x - sh.x, o.y - sh.y) < 2) {
+    } else if (dhypot(o.x - sh.x, o.y - sh.y) < 2) {
       o.life = 0;
       const soak = Math.min(sh.shield, o.dmg);
       sh.shield -= soak;
@@ -273,7 +273,7 @@ export function stepSpace(s: HaulState, c: Controls, dt: number): HaulEvent[] {
   s.pirates = s.pirates.filter((p) => p.hull > 0);
   s.shots = s.shots.filter((o) => o.life > 0);
   for (const pod of s.pods) {
-    if (Math.hypot(pod.x - sh.x, pod.y - sh.y) < 3) {
+    if (dhypot(pod.x - sh.x, pod.y - sh.y) < 3) {
       pod.credits = -pod.credits;
       s.credits += -pod.credits;
       let got = `${-pod.credits} credits`;
@@ -295,7 +295,7 @@ function sparks(s: HaulState, x: number, y: number, n: number, chars: string[]):
   for (let i = 0; i < n; i++) {
     const a = s.random.range(0, Math.PI * 2);
     const v = s.random.range(4, 18);
-    s.sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: s.random.range(0.3, 0.9), ch: s.random.pick(chars) });
+    s.sparks.push({ x, y, vx: dcos(a) * v, vy: dsin(a) * v, life: s.random.range(0.3, 0.9), ch: s.random.pick(chars) });
   }
 }
 
@@ -311,7 +311,7 @@ function checkWin(s: HaulState): void {
 /** Close enough and slow enough to dock. */
 export function canDock(s: HaulState): boolean {
   const sec = s.sectors[s.at]!;
-  return Boolean(sec.station) && Math.hypot(s.ship.x, s.ship.y) < 6 && Math.hypot(s.ship.vx, s.ship.vy) < 12 && s.pirates.every((p) => Math.hypot(p.x - s.ship.x, p.y - s.ship.y) > 25);
+  return Boolean(sec.station) && dhypot(s.ship.x, s.ship.y) < 6 && dhypot(s.ship.vx, s.ship.vy) < 12 && s.pirates.every((p) => dhypot(p.x - s.ship.x, p.y - s.ship.y) > 25);
 }
 
 export function dock(s: HaulState): void {
@@ -414,19 +414,16 @@ export function jump(s: HaulState, to: number): boolean {
   return true;
 }
 
-export const pirateNear = (s: HaulState) => s.pirates.some((p) => Math.hypot(p.x - s.ship.x, p.y - s.ship.y) < 30);
+export const pirateNear = (s: HaulState) => s.pirates.some((p) => dhypot(p.x - s.ship.x, p.y - s.ship.y) < 30);
 
 // ---- attract pilot ------------------------------------------------------------
 
 export function autopilot(s: HaulState): Controls {
   const sh = s.ship;
-  const t = s.pirates.slice().sort((a, b) => Math.hypot(a.x - sh.x, a.y - sh.y) - Math.hypot(b.x - sh.x, b.y - sh.y))[0];
-  if (!t) return { turn: steerTo(sh.dir, dirTo(-sh.x, -sh.y)), thrust: Math.hypot(sh.x, sh.y) > 10 ? 1 : -1, fire: false };
+  const t = s.pirates.slice().sort((a, b) => dhypot(a.x - sh.x, a.y - sh.y) - dhypot(b.x - sh.x, b.y - sh.y))[0];
+  if (!t) return { turn: steerTo(sh.dir, dirTo(-sh.x, -sh.y)), thrust: dhypot(sh.x, sh.y) > 10 ? 1 : -1, fire: false };
   const want = dirTo(t.x + t.vx * 0.3 - sh.x, t.y + t.vy * 0.3 - sh.y);
-  const dist = Math.hypot(t.x - sh.x, t.y - sh.y);
-  // With eight headings, two ships parked close by can fire past each other for
-  // good. So break off toward the middle of the sector for a while, then turn back in.
-  if (dist < 18 && s.time % 8 > 5.5) return { turn: Math.floor(s.time * 8) % 2 === 0 ? steerTo(sh.dir, dirTo(-sh.x, -sh.y)) : 0, thrust: 1, fire: sh.dir === want };
+  const dist = dhypot(t.x - sh.x, t.y - sh.y);
   return { turn: Math.floor(s.time * 8) % 2 === 0 ? steerTo(sh.dir, want) : 0, thrust: dist > 18 ? 1 : dist < 10 ? -1 : 0, fire: sh.dir === want && dist < 45 };
 }
 
