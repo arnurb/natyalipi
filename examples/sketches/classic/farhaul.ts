@@ -12,6 +12,11 @@ import { type Color, PauseMenu, Random, type Sketch, type SketchSetup, bannerWid
  */
 
 export const GOAL = 20000;
+/** Fuel is sold by the jump. */
+const FUEL_PRICE = 40;
+const TANK = 8;
+/** A tow's price per sector, or whatever you have left. */
+export const TOW_PRICE = 150;
 export const COLS = 6;
 export const ROWS = 4;
 const SECTOR_R = 70; // half-size of a sector, in columns
@@ -344,7 +349,8 @@ function hops(a: number, b: number): number {
 
 export interface Upgrade { name: string; cost: (s: HaulState) => number; ok: (s: HaulState) => boolean; apply: (s: HaulState) => void }
 export const UPGRADES: Upgrade[] = [
-  { name: 'Refuel (to 8 jumps)', cost: (s) => (8 - s.fuel) * 40, ok: (s) => s.fuel < 8, apply: (s) => (s.fuel = 8) },
+  // With an empty tank, no money and nothing to sell, the pad stands you a jump: no one is stuck at a station.
+  { name: 'Refuel 1 jump (Shift: 5)', cost: (s) => (s.fuel === 0 && s.credits < FUEL_PRICE && GOODS.every((g) => !s.cargo[g]) ? 0 : FUEL_PRICE), ok: (s) => s.fuel < TANK, apply: (s) => s.fuel++ },
   { name: 'Repair hull', cost: (s) => Math.ceil(s.hullMax - s.ship.hull) * 6, ok: (s) => s.ship.hull < s.hullMax, apply: (s) => (s.ship.hull = s.hullMax) },
   { name: 'Laser upgrade', cost: (s) => 900 * s.laser, ok: (s) => s.laser < 4, apply: (s) => s.laser++ },
   { name: 'Shield generator +20', cost: (s) => 700 + (s.shieldMax - 40) * 30, ok: (s) => s.shieldMax < 120, apply: (s) => (s.shieldMax += 20) },
@@ -400,17 +406,51 @@ export function jump(s: HaulState, to: number): boolean {
   s.pods = [];
   const sec = s.sectors[to]!;
   reprice(sec, s.random);
-  if (s.contract) {
-    s.contract.jumps--;
-    if (s.contract.jumps < 0) {
-      say(s, `The contract to ${s.sectors[s.contract.to]!.name} lapsed.`);
-      s.contract = undefined;
-    }
-  }
+  spendContractJumps(s, 1);
   const n = sec.danger === 0 ? 0 : s.random.int(sec.danger - 1, sec.danger + 1);
   spawnPirates(s, n);
   say(s, `Jumped to ${sec.name}${sec.station ? ` (${sec.station} station)` : ' (empty space)'}${n ? `. ${n} pirate${n > 1 ? 's' : ''} on scope!` : '.'}`);
-  if (s.fuel === 0 && !sec.station) say(s, 'Out of fuel, and no station here. Pirates salvage everything eventually.');
+  if (stranded(s)) say(s, `Out of fuel, and no station here. [T] calls a tow (${towFee(s)} credits).`);
+  return true;
+}
+
+function spendContractJumps(s: HaulState, n: number): void {
+  if (!s.contract) return;
+  s.contract.jumps -= n;
+  if (s.contract.jumps >= 0) return;
+  say(s, `The contract to ${s.sectors[s.contract.to]!.name} lapsed.`);
+  s.contract = undefined;
+}
+
+/** Out of fuel where none is sold: only a tow gets you out. */
+export const stranded = (s: HaulState) => s.fuel <= 0 && !s.sectors[s.at]!.station;
+
+function nearestStation(s: HaulState): number {
+  let best = 0; // the first sector always has a station
+  s.sectors.forEach((sec, i) => {
+    if (sec.station && hops(s.at, i) < hops(s.at, best)) best = i;
+  });
+  return best;
+}
+
+/** What a tow costs from here: never more than you have. */
+export const towFee = (s: HaulState) => Math.min(s.credits, TOW_PRICE * hops(s.at, nearestStation(s)));
+
+/** Call a tow to the nearest station. Its sectors count against a contract's jumps, like your own. */
+export function tow(s: HaulState): boolean {
+  if (s.over || s.view !== 'space' || !stranded(s) || pirateNear(s)) return false;
+  const to = nearestStation(s);
+  const fee = towFee(s);
+  s.credits -= fee;
+  const far = hops(s.at, to);
+  s.at = to;
+  s.ship = { ...s.ship, x: 0, y: 8, vx: 0, vy: 0 };
+  s.pirates = [];
+  s.shots = [];
+  s.pods = [];
+  reprice(s.sectors[to]!, s.random);
+  spendContractJumps(s, far);
+  say(s, `A tug drops you at ${s.sectors[to]!.name} for ${fee} credits.`);
   return true;
 }
 
@@ -576,7 +616,7 @@ export function haulView(g: Sketch): (s: HaulState, prompts: boolean) => void {
     g.text(39, y0, `fuel ${s.fuel}  laser ${s.laser}  hold ${cargoUsed(s)}/${s.hold}`, white);
     const logs = s.log.slice(-3);
     logs.forEach((l, i) => g.text(1, y0 + 1 + i, l.slice(0, W - 2), i === logs.length - 1 ? white : dim));
-    if (s.view === 'space') g.text(1, g.rows - 1, 'Left/Right turn  Up thrust  Down brake  Space fire  D dock  M map', dim);
+    if (s.view === 'space') g.text(1, g.rows - 1, `Left/Right turn  Up thrust  Down brake  Space fire  ${stranded(s) ? `T tow (${towFee(s)} cr)` : 'D dock  M map'}`, dim);
 
     const center = (y: number, str: string, fg = white) => g.text(Math.floor((W - str.length) / 2), y, str, fg, bg);
     const opts = { ink: 'self', scaleX: 1 };
@@ -595,7 +635,7 @@ export function haulView(g: Sketch): (s: HaulState, prompts: boolean) => void {
 }
 
 export const farhaul: SketchSetup = (g) => {
-  for (const k of ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space', 'Enter', 'KeyD', 'KeyM', 'Digit1', 'Digit2', 'Digit3', 'ShiftLeft', 'ShiftRight']) g.input.bind(k, [k]);
+  for (const k of ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space', 'Enter', 'KeyD', 'KeyM', 'KeyT', 'Digit1', 'Digit2', 'Digit3', 'ShiftLeft', 'ShiftRight']) g.input.bind(k, [k]);
   g.input.bind('pause', ['Escape']);
   let s = newFarhaul('attract');
   const pause = new PauseMenu({ credits: g.credits, cols: g.cols, rows: g.rows });
@@ -657,7 +697,10 @@ export const farhaul: SketchSetup = (g) => {
         if (g.pressed('ArrowRight')) for (let i = 0; i < n; i++) buy(s, gd);
         if (g.pressed('ArrowLeft')) for (let i = 0; i < n; i++) sell(s, gd);
       } else if (g.pressed('Enter')) {
-        if (s.tab === 1 && !upgrade(s, s.row)) say(s, 'Not enough credits, or already maxed.');
+        if (s.tab === 1) {
+          if (!upgrade(s, s.row)) say(s, 'Not enough credits, or already maxed.');
+          else if (s.row === 0) for (let i = 1; i < n; i++) upgrade(s, 0);
+        }
         if (s.tab === 2 && !takeContract(s, s.row)) say(s, 'You already have a contract, or no room in the hold.');
       }
       return;
@@ -671,6 +714,7 @@ export const farhaul: SketchSetup = (g) => {
       }
       return;
     }
+    if (g.pressed('KeyT') && !tow(s)) say(s, stranded(s) ? 'No tug will come with pirates this close.' : 'Tugs only come for ships out of fuel, away from a station.');
     if (g.pressed('KeyD')) {
       if (canDock(s)) dock(s);
       else say(s, s.sectors[s.at]!.station ? 'Come in slow and close to dock, with no pirates near.' : 'No station in this sector.');

@@ -1,7 +1,7 @@
 import { type BotPolicy, clamp, datan2, dhypot } from '../../../src';
 import {
   BASE_PRICE, COLS, type Controls, GOODS, type Good, type HaulState, PRICE_BIAS, UPGRADES,
-  autopilot, buy, canDock, cargoUsed, dock, haulView, jump, neighbors, newFarhaul, pirateNear, say, sell, stepSpace, takeContract, upgrade,
+  autopilot, buy, canDock, cargoUsed, dock, haulView, jump, neighbors, newFarhaul, pirateNear, say, sell, stepSpace, stranded, takeContract, tow, upgrade,
 } from '../../sketches/classic/farhaul';
 import { type Watchable, fellBelow } from './entry';
 
@@ -14,7 +14,8 @@ type HaulAction =
   | { do: 'map' | 'jump'; to: number }
   | { do: 'buy'; good: Good; n: number }
   | { do: 'sell'; good: Good; n: number }
-  | { do: 'upgrade' | 'contract'; pick: number };
+  | { do: 'tow' }
+  | { do: 'upgrade' | 'contract'; pick: number; n?: number };
 
 function step(s: HaulState, a: HaulAction): void {
   switch (a.do) {
@@ -24,6 +25,8 @@ function step(s: HaulState, a: HaulAction): void {
       return void stepSpace(s, { turn: 0, thrust: 0, fire: false }, DT);
     case 'dock':
       return dock(s);
+    case 'tow':
+      return void tow(s);
     case 'undock':
       if (s.view !== 'dock') return;
       s.view = 'space';
@@ -47,7 +50,7 @@ function step(s: HaulState, a: HaulAction): void {
   } else {
     s.tab = a.do === 'upgrade' ? 1 : 2;
     s.row = a.pick;
-    (a.do === 'upgrade' ? upgrade : takeContract)(s, a.pick);
+    for (let i = 0; i < (a.n ?? 1); i++) (a.do === 'upgrade' ? upgrade : takeContract)(s, a.pick);
   }
 }
 
@@ -113,7 +116,12 @@ function trader(): BotPolicy<HaulState, HaulAction> {
       money -= u.cost(s);
       plan.push({ do: 'upgrade', pick });
     };
-    spend(0, 0); // fuel
+    // Fuel is sold by the jump: fill the tank, or as much of it as the money covers.
+    const jumps = Math.min(8 - s.fuel, Math.floor(money / Math.max(1, UPGRADES[0]!.cost(s))));
+    if (jumps > 0) {
+      money -= jumps * UPGRADES[0]!.cost(s);
+      plan.push({ do: 'upgrade', pick: 0, n: jumps });
+    }
     if (s.ship.hull < s.hullMax * 0.7) spend(1, 200);
     for (const pick of [5, 2, 3]) spend(pick, 2500);
 
@@ -169,6 +177,11 @@ function trader(): BotPolicy<HaulState, HaulAction> {
     // Ships are held inside the sector's edge, but salvage can drift down beyond it.
     const pod = s.pods.find((p) => Math.abs(p.x) < EDGE && Math.abs(p.y) < EDGE);
     if (pod) return flyTo(s, pod.x, pod.y);
+    if (stranded(s)) {
+      traded = false;
+      pause = PAUSE;
+      return { do: 'tow' };
+    }
     // Dock where there is business, or when the tank is low.
     const station = s.sectors[s.at]!.station;
     if (station && !traded && (goal === undefined || goal === s.at || s.fuel <= 2)) return canDock(s) ? { do: 'dock' } : flyTo(s, 0, 0);

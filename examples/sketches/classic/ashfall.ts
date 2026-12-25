@@ -18,6 +18,8 @@ export const TURN_MINUTES = 5;
 export const WIN_DAY = 4; // survive until the morning of day 4
 const DAY_SIGHT = 15;
 const NIGHT_SIGHT = 5;
+/** Hit points a barricade adds to a door or window. */
+const BOARDS = 25;
 
 export type Tile = '.' | ',' | '#' | '+' | "'" | '"' | 'T' | '=' | 'c' | 'F' | 'd' | 'b' | 'k' | 'X';
 /** Furniture you search by walking into it. */
@@ -82,6 +84,8 @@ export interface AshState {
   hp: Map<number, number>;
   barricaded: Set<number>;
   searched: Set<number>;
+  /** A barricade bumped last action: bump it again to take it down. */
+  pry: number | undefined;
   seen: Uint8Array<ArrayBuffer>;
   vis: Uint8Array<ArrayBuffer>;
   zombies: Zombie[];
@@ -117,7 +121,7 @@ export const isNight = (s: AshState) => hour(s) >= 20 || hour(s) < 6;
 export function newAshfall(mode: Mode, seed = 21): AshState {
   const r = new Random(seed);
   const s: AshState = {
-    mode, phase: 'play', random: r, map: new Array<Tile>(MAP_W * MAP_H).fill(','), hp: new Map(), barricaded: new Set(), searched: new Set(),
+    mode, phase: 'play', random: r, map: new Array<Tile>(MAP_W * MAP_H).fill(','), hp: new Map(), barricaded: new Set(), searched: new Set(), pry: undefined,
     seen: new Uint8Array(MAP_W * MAP_H), vis: new Uint8Array(MAP_W * MAP_H), zombies: [], x: 0, y: 0,
     body: { ...PART_MAX }, hunger: 20, thirst: 20, inv: new Inventory<Item>({ water: 1 }), wield: 'fists', torch: 0, turn: 0, kills: 0, log: [], killer: '',
   };
@@ -231,6 +235,8 @@ export function act(s: AshState, a: Act): void {
 }
 
 function doAct(s: AshState, a: Act): number {
+  const pry = s.pry;
+  s.pry = undefined;
   switch (a.type) {
     case 'wait':
       return 1;
@@ -250,13 +256,13 @@ function doAct(s: AshState, a: Act): number {
         say(s, 'You snap a straight branch off the tree. (stick)');
         return 1;
       }
+      if (s.barricaded.has(k)) return unboard(s, k, t === '+' ? 'door' : 'window', pry);
       if (t === '+') {
-        if (s.barricaded.has(k)) return say(s, 'You barricaded that door.'), 0;
         s.map[k] = "'";
         say(s, 'You open the door.');
         return 1;
       }
-      if (t === '"') return say(s, s.barricaded.has(k) ? 'The window is boarded up.' : 'A window. Better to use the door.'), 0;
+      if (t === '"') return say(s, 'A window. Better to use the door.'), 0;
       if (SOLID.has(t)) return 0;
       s.x = nx;
       s.y = ny;
@@ -360,10 +366,24 @@ function craft(s: AshState, i: number): number {
     const k = barricadeSpot(s)!;
     s.map[k] = s.map[k] === "'" ? '+' : s.map[k]!;
     s.barricaded.add(k);
-    s.hp.set(k, (s.hp.get(k) ?? 5) + 25);
+    s.hp.set(k, (s.hp.get(k) ?? 5) + BOARDS);
     say(s, 'You nail planks across it. That should hold for a while.');
   }
   return r.turns;
+}
+
+/** Take a barricade down with a hammer. The first bump only asks, so a slip costs nothing. */
+function unboard(s: AshState, k: number, what: string, pry: number | undefined): number {
+  if (!s.inv.has('hammer')) return say(s, `The ${what} is boarded up. A hammer would get the planks off.`), 0;
+  if (pry !== k) {
+    s.pry = k;
+    return say(s, `The ${what} is boarded up. Bump it again to pull the planks off.`), 0;
+  }
+  s.barricaded.delete(k);
+  s.hp.set(k, Math.max(1, (s.hp.get(k) ?? 0) - BOARDS));
+  s.inv.add('plank', 1);
+  say(s, `You pull the planks off the ${what}. One is still good.`);
+  return 4;
 }
 
 function attack(s: AshState, z: Zombie): number {

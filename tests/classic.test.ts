@@ -246,6 +246,33 @@ describe('Ashfall', () => {
     draw(s, true);
     expect(line().match(/BROKEN/g)).toHaveLength(4);
   });
+
+  it('a hammer takes a barricade down again, on the second bump', () => {
+    const s = Ash.newAshfall('play', 30);
+    const door = s.map.indexOf('+');
+    const [dx, dy] = [door % Ash.MAP_W, Math.floor(door / Ash.MAP_W)];
+    const bump: Ash.Act = { type: 'move', dx: 0, dy: dy < 15 ? 1 : -1 };
+    Object.assign(s, { x: dx, y: dy - bump.dy, zombies: [] }); // inside
+    for (const item of ['plank', 'nail', 'hammer'] as const) s.inv.add(item, 4);
+    const hp = s.hp.get(door);
+    Ash.act(s, { type: 'craft', recipe: Ash.RECIPES.findIndex((r) => r.id === 'barricade') });
+    expect(s.barricaded.has(door)).toBe(true);
+    s.zombies = [];
+    s.inv.set('hammer', 0);
+    const turn = s.turn;
+    Ash.act(s, bump);
+    Ash.act(s, bump);
+    expect(s.barricaded.has(door)).toBe(true);
+    s.inv.set('hammer', 1);
+    Ash.act(s, bump);
+    expect([s.turn, s.barricaded.has(door)]).toEqual([turn, true]);
+    Ash.act(s, bump);
+    expect(s.barricaded.has(door)).toBe(false);
+    expect(s.hp.get(door)).toBe(hp);
+    Ash.act(s, bump); // open the door
+    Ash.act(s, bump); // and walk through it
+    expect([s.x, s.y]).toEqual([dx, dy]);
+  });
 });
 
 describe('Manifest (farhaul)', () => {
@@ -311,6 +338,32 @@ describe('Manifest (farhaul)', () => {
     expect(s.over).toBe('lost');
     expect(ev.filter((e) => e === 'dead')).toHaveLength(1);
     expect(s.log.filter((l) => l.includes('breaks up'))).toHaveLength(1);
+  });
+
+  it('fuel is sold by the jump', () => {
+    const s = Haul.newFarhaul('play');
+    Object.assign(s, { fuel: 0, credits: 100 });
+    while (Haul.upgrade(s, 0));
+    expect([s.fuel, s.credits]).toEqual([2, 20]);
+  });
+
+  it('a tow takes a stranded ship to a station, and even a broke pilot can fly on', () => {
+    for (const credits of [5000, 60, 0]) {
+      const s = Haul.newFarhaul('play', 5);
+      expect(Haul.tow(s)).toBe(false); // there is fuel
+      s.at = s.sectors.findIndex((x) => !x.station);
+      Object.assign(s, { fuel: 0, credits });
+      const fee = Haul.towFee(s);
+      s.pirates = [{ ...s.ship, hpMax: 24, think: 0 }];
+      expect(Haul.tow(s)).toBe(false); // not under fire
+      s.pirates = [];
+      expect(Haul.tow(s)).toBe(true);
+      expect(s.sectors[s.at]!.station).toBeTruthy();
+      expect(s.credits).toBe(credits - fee);
+      expect(s.credits).toBeGreaterThanOrEqual(0);
+      expect(Haul.upgrade(s, 0)).toBe(true);
+      expect(s.fuel).toBe(1);
+    }
   });
 });
 
