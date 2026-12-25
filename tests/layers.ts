@@ -3,6 +3,7 @@ export const LAYERS: Record<string, number> = {
   platform: 0,
   core: 1,
   assets: 2,
+  replay: 2,
   render: 3,
   input: 3,
   audio: 3,

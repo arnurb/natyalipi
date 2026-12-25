@@ -51,6 +51,7 @@ The same stack as text:
 |                  Canvas2D / Text    | pointer     | Music      | Verlet, rays|
 +----------------------------------------------------------------------------+
 | 2 RESOURCES      assets: Library (maps, sprites, saves), glyph ramps         |
+|                  replay: recorded games, checked and played back             |
 +----------------------------------------------------------------------------+
 | 1 CORE SYSTEMS   core: FixedStepLoop, math, color, Random                    |
 +----------------------------------------------------------------------------+
@@ -64,7 +65,7 @@ The same stack as text:
 | --- | --- | --- | --- |
 | 0 | Platform | `platform` | The only code that touches the browser. Porting the engine to another host means rewriting this folder and nothing else. |
 | 1 | Core systems | `core` | Plain building blocks with no dependencies: the game loop, math, color and random numbers. |
-| 2 | Resources | `assets` | Data the engine loads and saves: documents (maps, sprites, saves) and glyph ramps. |
+| 2 | Resources | `assets`, `replay` | Data the engine loads and saves: documents (maps, sprites, saves), glyph ramps and recorded games. |
 | 3 | Low-level subsystems | `render`, `input`, `audio`, `physics`, `net`, `print` | One subsystem per kind of hardware or simulation: pixels, keys and mouse, sound, collision and dynamics, the network, and paper. |
 | 4 | Gameplay foundations | `scene`, `particles`, `ui`, `nav`, `gameplay`, `light`, `physdraw`, `voxel`, `brand`, `fluid`, `flock` | Genre-neutral machinery most games need: entities, effects, menus, pathfinding, inventories, lighting, drawing physics, voxel worlds in 3D, fluids, flocks, and the engine's own logo and intro. |
 | 5 | Genre kits | `kits/platformer`, `kits/raycast` | Complete ways to make one kind of game, assembled from the layers below. |
@@ -128,7 +129,7 @@ functions. The rest of the engine is plain TypeScript that also runs in Node.
 | --- | --- |
 | `FixedStepLoop` | `tick(timeMs)` from frames, `step(n)` in tests, `start()`, `stop()`, `stats` |
 | `rgb`, `hsl`, `hex`, `named`, `shade`, `alpha` | Colors are packed 32-bit RGBA numbers |
-| `Random` | Seeded: `next()`, `range(a, b)`, `int(a, b)`, `pick(list)` |
+| `Random` | Seeded: `next()`, `range(a, b)`, `int(a, b)`, `pick(list)`; `state` is where it is in its sequence |
 | `clamp`, `angleDelta` | Small math helpers |
 | `dsin`, `dcos`, `datan`, `datan2`, `dhypot` | Deterministic trig: bit-identical in every browser and in Node (Math.sin and friends can differ by an ulp between engines). Use them in game rules that must replay exactly, such as agent replays or lockstep networking |
 | `hash3`, `noise1`, `noise2`, `fbm1`, `fbm2`, `ridge1` | Deterministic hash and value noise for generative art: same seed, same landscape on every machine. `ridge1` gives sharp mountain crests |
@@ -139,6 +140,25 @@ functions. The rest of the engine is plain TypeScript that also runs in Node.
 | --- | --- |
 | `Library` | Named JSON documents by kind: `save(kind, name, doc)`, `load`, `list`, `remove`. The editor saves maps here and games load them with `?map=NAME`. |
 | `Ramp`, `ramps` | Brightness-to-glyph ramps, such as ` .:-=+*#%@`, used for shading |
+
+### replay (layer 2)
+
+A replay is a seed and every action the player took. Playing them again through
+the game's own rules gives the same game, so no pictures are stored: a whole
+run of Floor Eight is 3 kB.
+
+| API | What |
+| --- | --- |
+| `ReplayGame` | A game's rules as the replay system sees them: `create(seed)`, `step(state, action)` (returns moments worth a mark, such as `floor 3`), `ending`, `stats`, `digest`, and optionally `encode`, `copy` and `describe` |
+| `ReplayBot` | A player: `start(seed)` returns `(state, note) => action`. `note('low on ammo')` attaches a reason to the step |
+| `recordGame(game, bot, { seed, maxSteps })` | Let a bot play one game; returns the replay file as plain JSON |
+| `GameReplayPlayer` | `advance()`, `seek(step)`, `state`, `nextAction`, `note`, and `trace` |
+| `traceReplay(game, file)` | One pass without drawing: every stat after every step, the marks, and `verified`, or the first check that did not match |
+| `parseGameReplay(text)`, `packActions`, `hashDigest`, `copyState` | Read and check a file; the pieces it is made of |
+
+Files hold a hash of the game's `digest` every 60 steps. When a game's rules
+change, an old replay says by which step it stopped matching, instead of quietly
+showing a different game. The action list must be plain JSON.
 
 ### render (layer 3)
 
@@ -164,7 +184,7 @@ functions. The rest of the engine is plain TypeScript that also runs in Node.
 
 | API | What |
 | --- | --- |
-| `Input` | Action mapping: `bind('jump', ['Space'])`, then `down`, `pressed`, `released` (edges last one step), `axis('left', 'right')`, `typed` text |
+| `Input` | Action mapping: `bind('jump', ['Space'])`, then `down`, `pressed`, `released` (edges last one step), `axis('left', 'right')`, `typed` text; `hold(codes)` presses exactly those keys, for bots and replays |
 | `Pointer` | Mouse in cell coordinates (floats): `x`, `y`, `pressed`, `released`, `rightPressed`, `wheel`, `dragDistance` |
 | `TerminalInputParser` | Terminal input bytes into key events named like the browser's (`ArrowUp`, `KeyW`, `Space`), SGR mouse events and focus changes; legacy and kitty keyboard protocol sequences |
 | `TerminalKeys` | Feeds those keys into `Input`. With the kitty protocol presses, repeats and releases are exact; elsewhere a key is held after each character and let go when auto-repeat stops (the repeat delay is learned) |
@@ -540,6 +560,7 @@ the panel art as rows of characters with a color per glyph. Liar's Compass
 | --- | --- |
 | `sketch(options, setup, parent)` | Mounts a canvas and starts a game in the browser, after the "Made with Natyalipi" intro (`splash: false` to leave it out, e.g. for previews); returns `{ g, loop, renderer, crt, stop }`. `crt: 'saved'` follows the site-wide CRT switch, `crt: CRT_PRESETS.amber` pins a look, `crtMode: 'css'` keeps it CSS-only for pages with many thumbnails |
 | `CrtHost` (`handle.crt`) | The CRT look on one sketch: `set(settings or null)`, `followSaved()`, `using` (`'off'`, `'webgl'` or `'css'`). The 2D canvas stays underneath and keeps taking pointer input; hum is off with reduced motion |
+| `sketchTape({ id, setup, stats, ending })`, `drawTape` | A `ReplayGame` for a whole sketch played by key presses, for games whose rules and drawing are not split apart. The sketch must take its randomness from `g.random` and must not read saved data |
 | `headless(options, setup)` | The same game with no display, for tests and tools; returns `{ g, loop, renderer }` |
 | `terminalSketch(options, setup)` | The same game in a terminal under Node: centered, paused with a note while the window is too small, Ctrl+C quits, no sound. Returns `{ g, loop, renderer, keys, stop, stopped }` (see [Running in a terminal](#running-in-a-terminal)) |
 | `Sketch` (`g`) | What a game receives: `g.update` and `g.draw` callbacks; drawing (`char`, `text`, `rect`, `line`, `banner`, `color`, `rgb`, `hsl`); `g.input`, `g.pointer`, `g.beep`, `g.jingle`, `g.music`, `g.random`, `g.buffer`; `g.credits` from `SketchOptions.credits` |
@@ -605,6 +626,48 @@ esbuild and starts them with `terminalSketch()`, which swaps the canvas for
   macOS Terminal, 16 colors otherwise; force with `--colors=256`.
 - **Not in a terminal:** sound, online play (no WebRTC in Node) and saves
   between runs (storage is in memory).
+
+### Bots and replays
+
+The replay page (`examples/replay.html`) lets a bot play a game and shows it with
+a timeline, the bot's next action and the moments worth jumping to. From the
+command line, bots can play many seeds and keep the interesting ones:
+
+```
+npm run replay -- list                                            # games and their bots
+npm run replay -- record gatecrawl --games=50 --keep=most:floor   # save the deepest of 50 runs
+npm run replay -- record ashfall --seed=7 --bot=./my-bot.ts       # a bot of your own
+npm run replay -- verify replays/*.json                           # do they still play the same?
+```
+
+Open the saved files on the replay page. A bot file exports a `ReplayBot` by
+default. It gets the game's state and returns one of the game's own actions:
+
+```ts
+import { botAct, type CrawlState } from './examples/sketches/classic/gatecrawl';
+import type { CrawlMove } from './examples/replay/games/classics';
+import type { ReplayBot } from './src';
+
+export default {
+  id: 'careful',
+  name: 'Careful',
+  start: () => (s, note) => {
+    if (s.phase === 'levelup') return { type: 'trait', pick: 0 };
+    if (s.player.hp < 40 && s.player.meds) {
+      note('healing early');
+      return { type: 'heal' };
+    }
+    return botAct(s);
+  },
+} satisfies ReplayBot<CrawlState, CrawlMove>;
+```
+
+To add a game, write a `Watchable` in `examples/replay/games/` (its
+`ReplayGame`, its bots and a view that draws a state) and list it in `index.ts`
+there. `tests/game-replay.test.ts` then checks that its bots' games reproduce
+and that drawing never changes them. Rules must use `dsin`, `dcos`, `datan2` and
+`dhypot` in place of `Math`'s, or a replay made in one browser can go wrong in
+another.
 
 ### Credits
 

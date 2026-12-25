@@ -3,3 +3,4 @@ export * from './sketch';
 export * from './manifest';
 export * from './terminal';
 export * from './crt-host';
+export * from './tape';

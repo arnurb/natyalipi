@@ -1,4 +1,4 @@
-import { type Color, PauseMenu, Random, type Sketch, type SketchSetup, bannerWidth, clamp } from '../../../src';
+import { type Color, PauseMenu, Random, type Sketch, type SketchSetup, bannerWidth, clamp, dcos, dsin } from '../../../src';
 
 /**
  * Sea of Rains (id craterline): a moon-buggy side scroller, rebuilt from the AsciiPatrol /
@@ -261,9 +261,9 @@ function stepSaucers(s: CraterState, dt: number, ev: CraterEvent[]): void {
     u.t += dt;
     // Sweep in from behind, weave over the buggy, then pull away ahead.
     const leaving = u.t > u.leaveAt;
-    const home = s.x + 6 + Math.sin(u.t * 0.8 + u.phase) * 22;
+    const home = s.x + 6 + dsin(u.t * 0.8 + u.phase) * 22;
     u.x += s.speed * dt + (leaving ? 30 * dt : clamp(home - u.x, -25 * dt, 25 * dt));
-    u.y = 9 + Math.sin(u.t * 1.7 + u.phase) * 4 + (u.phase % 1) * 3;
+    u.y = 9 + dsin(u.t * 1.7 + u.phase) * 4 + (u.phase % 1) * 3;
     u.bombIn -= dt;
     if (u.bombIn <= 0 && u.t <= u.leaveAt) {
       u.bombIn = s.random.range(1.4, 2.6);
@@ -328,7 +328,7 @@ function burst(s: CraterState, x: number, y: number, n: number, chars: string[])
   for (let i = 0; i < n; i++) {
     const a = s.random.range(Math.PI, Math.PI * 2);
     const v = s.random.range(6, 22);
-    s.debris.push({ x, y, vx: Math.cos(a) * v + s.speed * 0.5, vy: Math.sin(a) * v * 0.6, ch: s.random.pick(chars), life: s.random.range(0.5, 1.2) });
+    s.debris.push({ x, y, vx: dcos(a) * v + s.speed * 0.5, vy: dsin(a) * v * 0.6, ch: s.random.pick(chars), life: s.random.range(0.5, 1.2) });
   }
 }
 

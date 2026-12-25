@@ -1,4 +1,4 @@
-import { type Color, Inventory, PauseMenu, Random, type Sketch, type SketchSetup, bannerWidth, clamp } from '../../../src';
+import { type Color, Inventory, PauseMenu, Random, type Sketch, type SketchSetup, bannerWidth, clamp, dsin } from '../../../src';
 
 /**
  * Delve (id deepholt): a small colony sim, rebuilt from the Dwarf Fortress genre. You
@@ -114,7 +114,7 @@ export function newDeepholt(mode: Mode, seed = 41): HoltState {
   }
   // A stream across the hillside, ore veins and a few gem-free pockets in the rock.
   for (let x = 0; x < MAP_W; x++) {
-    const y = 2 + Math.round(Math.sin(x * 0.15) * 1.2);
+    const y = 2 + Math.round(dsin(x * 0.15) * 1.2);
     if (x < 30 || x > 36) map[y * MAP_W + x] = '~';
   }
   for (let v = 0; v < 9; v++) {
@@ -137,13 +137,7 @@ export function newDeepholt(mode: Mode, seed = 41): HoltState {
   for (let i = 0; i < 7; i++) {
     s.dwarves.push({ name: NAMES[i]!, x: 30 + i, y: SURFACE - 1, hp: 20, hunger: r.int(0, 20), thirst: r.int(0, 20), job: undefined, path: [], work: 0, alive: true });
   }
-  if (mode === 'attract') {
-    mark(s, 'dig', 20, 9, 29, 12);
-    mark(s, 'dig', 38, 10, 52, 11);
-    mark(s, 'dig', 44, 12, 52, 16);
-    mark(s, 'chop', 0, 0, 79, 5);
-    mark(s, 'farm', 10, 0, 20, 1);
-  }
+  if (mode === 'attract') for (const c of OPENING) command(s, c);
   say(s, 'Seven dwarves and a wagon reach the hill. Strike the earth.');
   return s;
 }
@@ -439,6 +433,29 @@ export function wealth(s: HoltState): number {
   return w;
 }
 
+/** An overseer's order: what a player does with the cursor, as data. */
+export type Command =
+  | { do: 'mark'; job: 'dig' | 'chop' | 'farm'; x0: number; y0: number; x1: number; y1: number }
+  | { do: 'build'; kind: ShopKind; x: number; y: number }
+  | { do: 'order'; shop: number; order: number };
+
+export function command(s: HoltState, c: Command): void {
+  if (c.do === 'mark') mark(s, c.job, c.x0, c.y0, c.x1, c.y1);
+  else if (c.do === 'build') build(s, c.kind, c.x, c.y);
+  else if (s.shops[c.shop]) order(s, s.shops[c.shop]!, c.order);
+}
+
+const digging = (x0: number, y0: number, x1: number, y1: number): Command => ({ do: 'mark', job: 'dig', x0, y0, x1, y1 });
+
+/** What the attract-mode overseer marks before the first tick. */
+export const OPENING: Command[] = [
+  digging(20, 9, 29, 12),
+  digging(38, 10, 52, 11),
+  digging(44, 12, 52, 16),
+  { do: 'mark', job: 'chop', x0: 0, y0: 0, x1: 79, y1: 5 },
+  { do: 'mark', job: 'farm', x0: 10, y0: 0, x1: 20, y1: 1 },
+];
+
 /**
  * The attract-mode overseer: a few fixed decisions at fixed times, then
  * standing orders whenever the stocks allow. It plays the same way every run.
@@ -450,26 +467,31 @@ const PLAN: { kind: ShopKind; x: number; y: number; at: number }[] = [
   { kind: 'smelter', x: 45, y: 13, at: 2600 },
 ];
 
-export function autoplay(s: HoltState): void {
+/** The overseer's commands for this tick. Carry out each one before asking for the next: later ones look at the result. */
+export function* decisions(s: HoltState): Generator<Command, void> {
   if (s.tick % 100 === 0) {
     const next = PLAN.find((p) => !s.shops.some((w) => w.kind === p.kind));
-    if (next && s.tick >= next.at) build(s, next.kind, next.x, next.y);
+    if (next && s.tick >= next.at) yield { do: 'build', kind: next.kind, x: next.x, y: next.y };
   }
   if (s.tick % 150 === 0) {
-    for (const w of s.shops) {
+    for (const [i, w] of s.shops.entries()) {
       if (w.queue.length) continue;
       const orders = SHOPS[w.kind].orders;
       const pick = (s.tick / 150) % orders.length;
-      if (s.stock.canAfford(orders[pick]!.needs) && (w.kind !== 'carpenter' || s.stock.count('log') > 4)) order(s, w, pick);
+      if (s.stock.canAfford(orders[pick]!.needs) && (w.kind !== 'carpenter' || s.stock.count('log') > 4)) yield { do: 'order', shop: i, order: pick };
     }
   }
   if (s.tick % 900 === 450 && s.marked.size < 20) {
     const y = SURFACE + 6 + ((s.tick / 900) | 0) * 2;
     if (y < MAP_H - 2) {
-      mark(s, 'dig', 33, SURFACE + 7, 33, y);
-      mark(s, 'dig', 12, y, 66, y);
+      yield digging(33, SURFACE + 7, 33, y);
+      yield digging(12, y, 66, y);
     }
   }
+}
+
+export function autoplay(s: HoltState): void {
+  for (const c of decisions(s)) command(s, c);
 }
 
 // ---- drawing ------------------------------------------------------------------

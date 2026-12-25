@@ -53,6 +53,7 @@
     "community:preview": "vite-node scripts/community-preview.ts",
     "icons": "vite-node scripts/icons.ts",
     "rl:build": "esbuild rl/js/runner.ts --bundle --platform=node --format=esm --target=node20 --log-level=warning --outfile=rl/natyalipi_rl/runner.mjs",
+    "replay": "node scripts/replay.mjs",
     "terminal": "npm run terminal:build --silent && node dist-terminal/natyalipi.mjs",
     "terminal:build": "esbuild examples/terminal/cli.ts --bundle --platform=node --format=esm --target=node20 --log-level=warning --define:import.meta.env={} --banner:js=\"#!/usr/bin/env node\" --outfile=dist-terminal/natyalipi.mjs",
     "lib:build": "rm -rf lib && esbuild src/index.ts --bundle --format=esm --platform=neutral --target=es2022 --log-level=warning --outfile=lib/index.js && tsc -p tsconfig.lib.json && node scripts/lib-dts.mjs lib",
