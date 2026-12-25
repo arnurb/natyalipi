@@ -28,9 +28,8 @@ We do not read, port or reuse its code, art, text, level data or music. So:
   say, so we chose), and what was *changed* on purpose. These lists are the raw
   material for a later article on rational reconstruction of ASCII games.
 - **The genre is not evidence.** A rule known only from the wider genre, such
-  as other moon-buggy or light-cycle games, is listed as inferred. In December
-  2026 the lists for Sea of Rains, Trace, Floor Eight and Fresnel were checked
-  against sources this way. The other games' lists have not been yet.
+  as other moon-buggy or light-cycle games, is listed as inferred. All eight
+  lists were checked against sources this way in December 2026.
 
 The original's license is listed for the record. Since no code or assets are
 reused, the reconstruction does not inherit it. Everything here is MIT, like
@@ -246,32 +245,43 @@ part injuries, needs, vehicles and seasons. Its content is CC BY-SA 3.0.
 rebuild whole, so Ashfall keeps the core loop in one small town over three
 nights: scavenge, craft, fortify, survive.
 
+Sources: Wikipedia; RogueBasin; the Cataclysm: DDA wiki on turns, stealth and
+broken limbs; NamuWiki; TV Tropes; a 2014 beginner's guide on the garthright
+blog. The original changes often, so its versions differ.
+
 **Reconstructed**
-- Turn-based movement on a grid, with time passing per turn (five minutes),
-  a clock, day and night, and a shorter view radius at night.
+- Turn-based movement on a grid, with time passing per turn, day and night,
+  and a shorter view radius at night.
 - Hunger and thirst that rise with time and hurt when ignored.
-- Injuries land on a body part (head, torso, arms, legs). A broken arm weakens
-  melee; a broken leg slows walking. Bandages heal a part.
-- Searching furniture (cupboards, fridges, dressers, toolboxes, beds) for food,
-  water and parts. Each piece of furniture is searched once.
-- Crafting from parts with a recipe list: bandage from rags, torch from a
-  stick and a rag, spear, nail board, barricade from planks and nails.
-- Zombies that wander, smell or see you, and bash through doors and windows.
-  Barricades make doors and windows tougher. More come at dusk.
+- Injuries land on a body part, each with its own health. A broken leg slows
+  walking. Bandages heal a part.
+- Searching furniture (dressers, fridges, cupboards) for food, water and parts.
+- Crafting from parts with a recipe list, including nail boards and spears,
+  and boarding up doors and windows with planks and nails.
+- Zombies that see or hear you, and bash through doors and windows.
 - Melee with wielded weapons; bumping attacks.
 
 **Inferred**
-- Every number: the turn length, need rates, zombie hit points, the 55%
-  zombie hit chance, barricade strength and how many arrive each dusk. We
-  tuned them so a careful player lives through three nights and a careless
-  one does not.
-- Three zombie kinds (shambler, runner, brute from day 2) stand in for the
-  original's long list.
+- Every number: need rates, zombie hit points, the 55% zombie hit chance,
+  barricade strength and how many arrive each dusk. We tuned them so a careful
+  player lives through three nights and a careless one does not.
+- The exact recipes, such as a bandage from two rags or a torch from a stick
+  and a rag.
+- Each piece of furniture is searched once.
+- Zombies wander when they have not noticed you.
 
 **Changed**
 - A fixed goal: survive until the morning of day 4. The original has no win.
+- A turn is five minutes. In the original it is seconds.
+- More zombies come every dusk. In the original each area holds a limited number.
+- A broken arm halves your blows. In the original it rules out two-handed weapons.
+- A bandage also mends a broken limb. The original asks for a splint and days of rest.
+- Zombies do not track you by smell, as some of the original's do.
+- Three zombie kinds (shambler, runner, brute from day 2) stand in for the
+  original's long list.
 - One town, one season, no vehicles, no skills, no mutations, no z-levels.
-- Bumping a tree gives a stick, so a torch is always reachable.
+- Bumping a tree gives a stick, so a torch is always reachable. In the original
+  you smash young trees for them.
 - All item names, furniture and town layout are new.
 
 ---
@@ -287,27 +297,33 @@ in the line of Elite, Privateer and TradeWars 2002. You fly between sectors,
 trade, take missions and fight in real time; it also has turn-based combat on
 foot. It is freeware and closed source.
 
+Sources: the game's own manual; RogueBasin; LinuxLinks; the developer's update
+posts on Space Sim Central.
+
 **Reconstructed**
-- A map of sectors joined by jump routes; each jump costs fuel.
-- Stations of different kinds (farm, mine, factory, lab, port) whose prices
-  lean on what they make and what they need, so a trade loop exists between
-  them.
-- Docking screens with a market, ship upgrades (lasers, shields, hull, hold,
-  fuel tank) and delivery contracts.
-- Real-time, top-down space combat with inertia, eight headings, lasers and
-  shields that recharge. Pirates attack; destroyed ships drop cargo pods to
-  scoop.
+- A map of sectors joined by jump points; jumping takes jump fuel.
+- Stations of different kinds (farms and mines among them), with a commodity
+  exchange where you buy goods to sell elsewhere.
+- Upgrades for guns, shields, armor and hold, and delivery contracts.
+- Real-time space combat, turning left and right, with lasers and with shields
+  that recharge. Pirates attack; destroyed ships can drop cargo to scoop up.
 
 **Inferred**
-- Price formulas, the drift of prices after a sale, pirate odds per sector,
+- Prices lean on what a station makes and what it needs. The manual says to buy
+  in one place and sell in another, but not how prices are set.
+- Price formulas, their random swing on each visit, pirate odds per sector,
   upgrade costs and every combat number.
+- Ships drift when you stop thrusting. No source describes the original's flight
+  this closely.
 - Eight headings with turn repeat when a key is held, since a terminal
   cannot steer smoothly. A row counts as two columns so speed looks the same
   in every direction.
 
 **Changed**
 - A goal: pay off the 20,000 credit loan on the ship.
-- No ground combat or characters on foot, no factions or story, no
+- Docking opens menus. In the original you walk around the base.
+- Any ship can scoop cargo. The original sells the scoop as equipment.
+- No ground combat or boarding, no guilds, factions or quests, no
   persistent galaxy. Sector and station names are new.
 - An attract-mode autopilot trades and fights for the landing tile.
 
@@ -328,30 +344,38 @@ public.
 **What we reconstructed is the job system and digging,** not the world
 simulation, history or personalities.
 
+Sources: the Dwarf Fortress wiki (quickstart guide, stone industry, wealth);
+the game's bug tracker; Wikipedia; PC Gamer's beginner's guide. The original
+changes between versions; these mostly describe the ones from 2012 to 2022.
+
 **Reconstructed**
-- Indirect control. Mark rectangles to dig, fell trees or till as farm plots;
-  dwarves pick the nearest open job, path there and do it.
-- Digging rock yields stone (sometimes) and ore veins always yield ore.
-- Workshops placed on open floor, each with its own orders queue: carpenter
-  (beds, barrels), mason (blocks, stone crafts), smelter (ore and fuel to
-  bars), still (crops to drink).
-- Needs: dwarves stop work to eat and drink from the stocks, and drink from
-  the stream when the drink runs out. They die of hunger or thirst if both run
-  dry.
-- Farms: plant from seed stock, wait, harvest food and seed.
-- Wealth from made goods brings migrants, and draws a raid.
+- Indirect control. Mark rectangles to dig or to fell trees, and lay out farm
+  plots; dwarves take the jobs themselves.
+- Digging rock yields stone only some of the time.
+- Workshops of 3x3 on open floor, each with its own orders queue: carpenter
+  (beds, barrels), mason (blocks), smelter (ore and fuel to bars), still
+  (crops to drink).
+- Needs: dwarves stop work to eat and drink. When the drink runs out they need
+  water, or they die of thirst.
+- Wealth from made goods brings migrants, and bigger attacks.
 - Real time with pause.
 
 **Inferred**
-- All numbers: job times, growth time, need rates, the raid's size and the
-  wealth values. Workshops are 3x3 like the original's, which we believe is
-  right but chose the costs ourselves.
+- All numbers: job times, growth time, need rates, the raid's size, the
+  wealth values and what a workshop costs.
+- Dwarves pick the nearest open job, and die of hunger if the food runs out.
 - A breadth-first path search per job, limited in range, stands in for the
   original's pathing.
 
 **Changed**
 - One map level instead of z-levels; the hill is the top six rows and the
   rock is below.
+- Ore veins always yield ore. In the original this has varied by version.
+- The mason also makes stone crafts, which have their own workshop in the
+  original. The smelter burns logs, not charcoal or coke.
+- Farms plant a crop and harvest two. The original has separate seeds, which
+  come back when a crop is eaten or brewed.
+- One wave of migrants and one raid, each on a set day.
 - No stockpile zones: goods go straight into one shared stock.
 - No moods, skills, nobles, military squads or world history. In a raid every
   dwarf drops their job and fights; bars in the stock count as forged picks.
@@ -382,8 +406,8 @@ world are not the game authors' to give away, so Hollowmere has its own
 world, story, puzzles and text.
 
 Sources: World of Spectrum entry; Lysator's Tolkien games list; Wikipedia
-(en, cs); the Herní Archeolog review "Hra 300: Belegost (1989)";
-zx-spectrum.cz. We did not play the original for this build; everything
+(en, cs); the Herní Archeolog reviews "Hra 300: Belegost (1989)" and "Hra
+525: Belegost (1991)"; RingoHrani.cz; zx-spectrum.cz. We did not play the original for this build; everything
 below is from those descriptions.
 
 **Reconstructed**
@@ -399,22 +423,26 @@ below is from those descriptions.
   inside the mountain, where the door shuts behind you and there is no going
   back.
 - Puzzles solved with the right item rather than with stats: a creature you
-  help pays you back, a hungry guard is bought off, a creature driven out,
-  something burned, and an escape by riding down an underground route.
+  help pays you back, something is burned, and the way out is a ride along an
+  underground route.
 - Timed pressure that can make the game unwinnable if you act late, and dead
   ends you walk into yourself (eating the food that was meant for someone else).
 - Save and restore.
 
 **Inferred**
-- The cursor keys. The original moved its cursor with Y, U, I, O and picked
-  with P; we use the arrows and Enter.
 - The screen layout: status line, room text, a story log, the pack line and
   the icon bar. We have only seen screenshots described, not studied.
-- The timer is a lantern that burns down, with one refill; the original's
-  timed event was different (burning moss going out).
-- Darkness: three blind moves in an unlit room and you fall.
+- Darkness: three blind moves in an unlit room and you fall. In the original,
+  going in without a light leaves you stuck.
 
 **Changed**
+- The cursor moves with the arrows and Enter. The original used Y, U, I, O and
+  picked with P, and its keys could be changed.
+- The timer is a lantern that burns down, with one refill. The original's timed
+  event was burning moss going out.
+- The guard is a hungry hound, won over with food. The original's is made drunk.
+- Every way out is named by where it leads. The original uses compass
+  directions later on.
 - A new world and story: Hollowmere, the Dawnstone, a freed badger, a
   starving hound, a bat gallery smoked out with damp moss, a cistern drained
   with a sluice wheel, a web burned off, and an ore cart ride out. No names,
