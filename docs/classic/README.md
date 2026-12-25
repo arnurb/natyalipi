@@ -205,7 +205,8 @@ original story to play in it.
 **Reconstructed**
 - The screen: one inverted status line (room on the left, score and moves on
   the right), a scrolling transcript, a `>` prompt, and `[MORE]` when a reply
-  is longer than the screen.
+  is longer than the screen. Arnav compared the status line with the
+  original by eye (December 2026), and it matches.
 - The parser conversation: verb and noun, prepositions ("put oil in lamp",
   "unlock door with key"), synonyms, abbreviations (`x`, `i`, `l`, `z`, `g`,
   `n s e w ne nw se sw u d`), "it", "all", chained commands ("take key. east"),
