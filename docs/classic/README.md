@@ -321,6 +321,8 @@ posts on Space Sim Central.
 
 **Changed**
 - A goal: pay off the 20,000 credit loan on the ship.
+- A ship out of fuel in an empty sector can call a tow to the nearest station,
+  for a fee. This is our own rule, so that a run never ends stuck.
 - Docking opens menus. In the original you walk around the base.
 - Any ship can scoop cargo. The original sells the scoop as equipment.
 - No ground combat or boarding, no guilds, factions or quests, no
