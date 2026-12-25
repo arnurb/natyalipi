@@ -325,7 +325,7 @@ posts on Space Sim Central.
 - Any ship can scoop cargo. The original sells the scoop as equipment.
 - No ground combat or boarding, no guilds, factions or quests, no
   persistent galaxy. Sector and station names are new.
-- An attract-mode autopilot trades and fights for the landing tile.
+- An attract-mode autopilot fights pirates for the landing tile.
 
 ---
 
