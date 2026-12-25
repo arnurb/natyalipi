@@ -222,9 +222,13 @@ const claimed = (s: HoltState, x: number, y: number) => s.dwarves.some((d) => d.
 function findJob(s: HoltState, d: Dwarf): void {
   if (s.raiders.length) {
     const r = s.raiders.slice().sort((a, b) => Math.abs(a.x - d.x) + Math.abs(a.y - d.y) - (Math.abs(b.x - d.x) + Math.abs(b.y - d.y)))[0]!;
-    d.job = { kind: 'fight', x: r.x, y: r.y };
-    d.path = pathTo(s, [d.x, d.y], (x, y) => x === r.x && y === r.y, false) ?? [];
-    return;
+    const path = pathTo(s, [d.x, d.y], (x, y) => x === r.x && y === r.y, false);
+    if (path) {
+      d.job = { kind: 'fight', x: r.x, y: r.y };
+      d.path = path;
+      return;
+    }
+    // No way to the raider: keep eating, drinking and working.
   }
   if (d.thirst > 60 && s.stock.has('drink')) return void (d.job = { kind: 'drink', x: d.x, y: d.y }, (d.work = 0));
   if (d.thirst > 90) {
@@ -270,6 +274,40 @@ function findJob(s: HoltState, d: Dwarf): void {
     d.work = 0;
     return;
   }
+}
+
+/**
+ * Where a raider comes in: its place at the east edge, or if trees and water
+ * cut that off from the dwarves, the nearest hillside cell with a way to them.
+ */
+function raiderEntry(s: HoltState, x: number, y: number): [number, number] {
+  const reach = new Set<number>();
+  for (const d of s.dwarves) {
+    if (!d.alive || reach.has(d.y * MAP_W + d.x)) continue;
+    const q = [d.y * MAP_W + d.x];
+    reach.add(q[0]!);
+    for (let h = 0; h < q.length; h++) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const nx = (q[h]! % MAP_W) + dx;
+      const ny = ((q[h]! / MAP_W) | 0) + dy;
+      const nk = ny * MAP_W + nx;
+      if (reach.has(nk) || !walkable(tileAt(s, nx, ny))) continue;
+      reach.add(nk);
+      q.push(nk);
+    }
+  }
+  let best: [number, number] = [x, y];
+  let bestD = Infinity;
+  for (const k of reach) {
+    const cx = k % MAP_W;
+    const cy = (k / MAP_W) | 0;
+    const d = Math.max(Math.abs(cx - x), Math.abs(cy - y));
+    if (d <= 1) return [x, y]; // it can step from its own place onto a way in
+    if (cy < SURFACE && d < bestD) {
+      bestD = d;
+      best = [cx, cy];
+    }
+  }
+  return best;
 }
 
 function doWork(s: HoltState, d: Dwarf): void {
@@ -351,7 +389,14 @@ export function step(s: HoltState): void {
     }
     if (day(s) === RAID_DAY) {
       s.raided = true;
-      for (let i = 0; i < 3 + Math.floor(wealth(s) / 200); i++) s.raiders.push({ x: MAP_W - 1 - i, y: 1 + (i % 4), hp: 10, cooldown: 0 });
+      for (let i = 0; i < 3 + Math.floor(wealth(s) / 200); i++) {
+        const [x, y] = raiderEntry(s, MAP_W - 1 - i, 1 + (i % 4));
+        s.raiders.push({ x, y, hp: 10, cooldown: 0 });
+      }
+      for (const d of s.dwarves) {
+        d.job = undefined;
+        d.path = [];
+      }
       say(s, 'Raiders come down the hill! Every dwarf drops tools and grabs a pick.');
     }
   }

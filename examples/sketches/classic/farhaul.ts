@@ -242,12 +242,13 @@ export function stepSpace(s: HaulState, c: Controls, dt: number): HaulEvent[] {
           if (p.hull <= 0) {
             s.kills++;
             sparks(s, p.x, p.y, 20, ['*', '#', '+', '.', '\'']);
-            s.pods.push({ x: p.x, y: p.y, credits: 120 + s.random.int(0, 200) * (1 + s.sectors[s.at]!.danger), good: s.random.next() < 0.5 ? s.random.pick(GOODS) : undefined });
+            // Pirates can stray past the sector edge, where you can't follow: keep the pod inside.
+            s.pods.push({ x: clamp(p.x, -SECTOR_R, SECTOR_R), y: clamp(p.y, -SECTOR_R, SECTOR_R), credits: 120 + s.random.int(0, 200) * (1 + s.sectors[s.at]!.danger), good: s.random.next() < 0.5 ? s.random.pick(GOODS) : undefined });
             ev.push('boom');
           }
         }
       }
-    } else if (Math.hypot(o.x - sh.x, o.y - sh.y) < 2) {
+    } else if (!s.over && Math.hypot(o.x - sh.x, o.y - sh.y) < 2) {
       o.life = 0;
       const soak = Math.min(sh.shield, o.dmg);
       sh.shield -= soak;
@@ -423,6 +424,9 @@ export function autopilot(s: HaulState): Controls {
   if (!t) return { turn: steerTo(sh.dir, dirTo(-sh.x, -sh.y)), thrust: Math.hypot(sh.x, sh.y) > 10 ? 1 : -1, fire: false };
   const want = dirTo(t.x + t.vx * 0.3 - sh.x, t.y + t.vy * 0.3 - sh.y);
   const dist = Math.hypot(t.x - sh.x, t.y - sh.y);
+  // With eight headings, two ships parked close by can fire past each other for
+  // good. So break off toward the middle of the sector for a while, then turn back in.
+  if (dist < 18 && s.time % 8 > 5.5) return { turn: Math.floor(s.time * 8) % 2 === 0 ? steerTo(sh.dir, dirTo(-sh.x, -sh.y)) : 0, thrust: 1, fire: sh.dir === want };
   return { turn: Math.floor(s.time * 8) % 2 === 0 ? steerTo(sh.dir, want) : 0, thrust: dist > 18 ? 1 : dist < 10 ? -1 : 0, fire: sh.dir === want && dist < 45 };
 }
 
