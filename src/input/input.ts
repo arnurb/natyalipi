@@ -46,6 +46,12 @@ export class Input {
     if (this.held.delete(code)) this.releasedThisStep.add(code);
   }
 
+  /** Hold exactly these keys: presses and releases whatever changed. For replays and bots. */
+  hold(codes: readonly string[]): void {
+    for (const code of [...this.held]) if (!codes.includes(code)) this.keyUp(code);
+    for (const code of codes) if (!this.held.has(code)) this.keyDown(code);
+  }
+
   /** Raw key state, for sketches that want it. */
   key(code: string): boolean {
     return this.held.has(code);

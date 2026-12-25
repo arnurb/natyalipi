@@ -117,7 +117,7 @@ env = RecordReplay(gym.make("Natyalipi/Volley-v0"), "replays/")
 ```
 
 Open a replay in the **replay viewer** (`examples/replay.html`, on the site as
-[agent replays](https://natyalipi.com/examples/replay.html)):
+[replays](https://natyalipi.com/examples/replay.html), under "trained agents"):
 drop the file on the page, or link to it with `?src=<url>`. It plays the
 episode at 0.25× to 16×, steps one agent step at a time, scrubs a timeline of
 return, value estimate and rewards, shows the action probabilities and the

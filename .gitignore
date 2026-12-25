@@ -13,3 +13,5 @@ rl/benchmarks/results/**/*.zip
 rl/runs/
 wandb/
 /lib/
+# Replays recorded with npm run replay
+/replays/

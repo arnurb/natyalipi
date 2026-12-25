@@ -7,7 +7,7 @@
  *   5  kits              platformer, raycast
  *   4  scene, particles, ui, nav, gameplay, light, physdraw, voxel, brand, fluid, flock
  *   3  render, input, audio, physics, net, print
- *   2  assets            ramps, document library
+ *   2  assets, replay    ramps, document library, recorded games
  *   1  core              math, color, random, game loop
  *   0  platform          browser APIs (frames, keyboard, pointer, audio, storage, canvas, network)
  */
@@ -30,6 +30,7 @@ export * from './physics';
 export * as platform from './platform';
 export * from './print';
 export * from './render';
+export * from './replay';
 export * from './scene';
 export * from './sdf';
 export * from './tools';
