@@ -211,6 +211,41 @@ describe('Ashfall', () => {
     if (bandage.tool) s.inv.add(bandage.tool, 1);
     expect(Ash.canCraft(s, bandage)).toBe(true);
   });
+
+  it('a barricade goes on a free doorway, not one you or a zombie stand in', () => {
+    const s = Ash.newAshfall('play', 30);
+    const door = s.map.indexOf('+');
+    const [dx, dy] = [door % Ash.MAP_W, Math.floor(door / Ash.MAP_W)];
+    s.map[door] = "'";
+    const recipe = Ash.RECIPES.findIndex((r) => r.id === 'barricade');
+    for (const item of ['plank', 'nail', 'hammer'] as const) s.inv.add(item, 9);
+    Object.assign(s, { x: dx, y: dy, zombies: [] });
+    Ash.act(s, { type: 'craft', recipe });
+    expect(s.barricaded.has(door)).toBe(false);
+    expect(s.inv.count('plank')).toBe(9);
+    // One of the dead in the doorway, you just outside.
+    const out = dy < 15 ? 1 : -1;
+    s.y = dy + out;
+    const z: Ash.Zombie = { kind: Ash.KINDS.shambler!, x: dx, y: dy, hp: 12, energy: 0, tx: dx, ty: dy };
+    s.zombies = [z];
+    expect(Ash.canCraft(s, Ash.RECIPES[recipe]!)).toBe(false);
+    s.zombies = [];
+    Ash.act(s, { type: 'craft', recipe });
+    expect(s.barricaded.has(door)).toBe(true);
+    expect(Ash.tileAt(s, dx, dy)).toBe('+');
+  });
+
+  it('the body line fits the screen with every limb broken', () => {
+    const { g } = headless({ cols: 80, rows: 45, seed: 1 }, () => {});
+    const draw = Ash.ashView(g);
+    const s = Ash.newAshfall('play');
+    const line = () => g.buffer.toText().split('\n').find((l) => l.includes('torso'))!;
+    draw(s, true);
+    expect(line()).toContain('right leg 20');
+    for (const p of ['larm', 'rarm', 'lleg', 'rleg'] as const) s.body[p] = 0;
+    draw(s, true);
+    expect(line().match(/BROKEN/g)).toHaveLength(4);
+  });
 });
 
 describe('Manifest (farhaul)', () => {
@@ -235,6 +270,47 @@ describe('Manifest (farhaul)', () => {
     for (let i = 0; i < 60 * 60; i++) Haul.stepSpace(s, Haul.autopilot(s), DT);
     expect(s.kills).toBeGreaterThan(0);
     expect(s.over).toBeUndefined();
+  });
+
+  it('the title demo never settles into a standoff', () => {
+    for (const seed of [31, 1, 2]) {
+      const s = Haul.newFarhaul('attract', seed);
+      let kills = 0;
+      let quiet = 0;
+      let longest = 0;
+      for (let i = 0; i < 60 * 300; i++) {
+        Haul.stepSpace(s, Haul.autopilot(s), DT);
+        quiet = s.kills === kills ? quiet + DT : 0;
+        kills = s.kills;
+        longest = Math.max(longest, quiet);
+      }
+      expect(longest).toBeLessThan(60);
+    }
+  });
+
+  it('a pirate shot down past the sector edge leaves its pod within reach', () => {
+    const s = Haul.newFarhaul('play');
+    s.ship.x = 70;
+    s.ship.y = 0;
+    s.pirates = [{ x: 85, y: 0, vx: 0, vy: 0, dir: 4, hull: 1, hpMax: 24, shield: 0, cooldown: 9, think: 9 }];
+    s.shots = [{ x: 85, y: 0, vx: 0, vy: 0, dir: 0, life: 1, mine: true, dmg: 10 }];
+    const credits = s.credits;
+    Haul.stepSpace(s, { turn: 0, thrust: 0, fire: false }, DT);
+    expect(s.kills).toBe(1);
+    Haul.stepSpace(s, { turn: 0, thrust: 0, fire: false }, DT);
+    expect(s.credits).toBeGreaterThan(credits);
+  });
+
+  it('the hauler breaks up once, even when two shots land together', () => {
+    const s = Haul.newFarhaul('play');
+    s.ship.hull = 1;
+    s.ship.shield = 0;
+    const shot = { x: s.ship.x, y: s.ship.y, vx: 0, vy: 0, dir: 0, life: 1, mine: false, dmg: 9 };
+    s.shots = [{ ...shot }, { ...shot }];
+    const ev = Haul.stepSpace(s, { turn: 0, thrust: 0, fire: false }, DT);
+    expect(s.over).toBe('lost');
+    expect(ev.filter((e) => e === 'dead')).toHaveLength(1);
+    expect(s.log.filter((l) => l.includes('breaks up'))).toHaveLength(1);
   });
 });
 
@@ -268,6 +344,35 @@ describe('Delve (deepholt)', () => {
     expect(s.raided).toBe(true);
     expect(s.over).toBe(false);
     expect(Holt.wealth(s)).toBeGreaterThan(300);
+  });
+
+  it('raiders always have a way to the dwarves, so a raid can be won', () => {
+    // On these maps trees and the stream cut off the raiders' usual places at the east edge.
+    for (const seed of [47, 48, 51]) {
+      const s = Holt.newDeepholt('play', seed);
+      s.tick = Holt.DAY * (Holt.RAID_DAY - 1) - 1;
+      Holt.step(s);
+      expect(s.raiders).toHaveLength(3);
+      for (let i = 0; i < Holt.DAY && s.raiders.length; i++) Holt.step(s);
+      expect(s.raiders).toHaveLength(0);
+      expect(s.over).toBe(false);
+    }
+  });
+
+  it('dwarves drop their jobs for a raid, but still eat and drink when they cannot reach it', () => {
+    const s = Holt.newDeepholt('play');
+    Holt.mark(s, 'dig', 38, 9, 42, 12);
+    for (let i = 0; i < 200; i++) Holt.step(s);
+    expect(s.dwarves.some((d) => d.job?.kind === 'dig')).toBe(true);
+    s.tick = Holt.DAY * (Holt.RAID_DAY - 1) - 1;
+    Holt.step(s);
+    expect(s.dwarves.every((d) => !d.job || d.job.kind === 'fight')).toBe(true);
+    // One raider walled up in the rock: nobody can get to it.
+    s.raiders = [{ x: 70, y: 25, hp: 10, cooldown: 0 }];
+    for (const d of s.dwarves) d.thirst = 100;
+    for (let i = 0; i < Holt.DAY; i++) Holt.step(s);
+    expect(s.raiders).toHaveLength(1);
+    expect(s.dwarves.every((d) => d.alive && d.thirst < 100)).toBe(true);
   });
 });
 

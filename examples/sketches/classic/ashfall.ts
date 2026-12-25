@@ -336,6 +336,8 @@ function barricadeSpot(s: AshState): number | undefined {
   for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
     const t = tileAt(s, s.x + dx, s.y + dy);
     const k = (s.y + dy) * MAP_W + s.x + dx;
+    // Not a doorway someone is standing in: you, or one of the dead.
+    if ((!dx && !dy) || s.zombies.some((z) => z.x === s.x + dx && z.y === s.y + dy)) continue;
     if ((t === '+' || t === '"' || t === "'") && !s.barricaded.has(k)) return k;
   }
   return undefined;
@@ -582,9 +584,12 @@ export function ashView(g: Sketch): (s: AshState, prompts: boolean) => void {
     const y0 = MAP_Y + MAP_H + 1;
     g.text(0, y0 - 1, '-'.repeat(g.cols), g.rgb(40, 40, 46));
     let x = 1;
+    const partLabel = (p: Part) => `${PART_NAMES[p]} ${s.body[p] <= 0 ? (p === 'head' || p === 'torso' ? 'DEAD' : 'BROKEN') : s.body[p]}`;
+    // Three broken limbs or more overrun the row: shorten "left arm" to "l arm".
+    const long = PARTS.reduce((n, p) => n + partLabel(p).length + 2, 0) > g.cols;
     for (const p of PARTS) {
       const v = s.body[p];
-      const label = `${PART_NAMES[p]} ${v <= 0 ? (p === 'head' || p === 'torso' ? 'DEAD' : 'BROKEN') : v}`;
+      const label = long ? partLabel(p).replace('left', 'l').replace('right', 'r') : partLabel(p);
       g.text(x, y0, label, v <= 0 ? red : v < PART_MAX[p] / 2 ? amber : g.rgb(150, 210, 150));
       x += label.length + 2;
     }
