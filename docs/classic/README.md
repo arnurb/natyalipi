@@ -263,7 +263,8 @@ blog. The original changes often, so its versions differ.
 
 **Inferred**
 - Every number: need rates, zombie hit points, the 55% zombie hit chance,
-  barricade strength and how many arrive each dusk. We tuned them so a careful
+  barricade strength, the time and hammer it takes to pull one down, and how many
+  arrive each dusk. We tuned them so a careful
   player lives through three nights and a careless one does not.
 - The exact recipes, such as a bandage from two rags or a torch from a stick
   and a rag.

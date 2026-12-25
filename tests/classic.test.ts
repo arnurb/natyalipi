@@ -246,6 +246,33 @@ describe('Ashfall', () => {
     draw(s, true);
     expect(line().match(/BROKEN/g)).toHaveLength(4);
   });
+
+  it('a hammer takes a barricade down again, on the second bump', () => {
+    const s = Ash.newAshfall('play', 30);
+    const door = s.map.indexOf('+');
+    const [dx, dy] = [door % Ash.MAP_W, Math.floor(door / Ash.MAP_W)];
+    const bump: Ash.Act = { type: 'move', dx: 0, dy: dy < 15 ? 1 : -1 };
+    Object.assign(s, { x: dx, y: dy - bump.dy, zombies: [] }); // inside
+    for (const item of ['plank', 'nail', 'hammer'] as const) s.inv.add(item, 4);
+    const hp = s.hp.get(door);
+    Ash.act(s, { type: 'craft', recipe: Ash.RECIPES.findIndex((r) => r.id === 'barricade') });
+    expect(s.barricaded.has(door)).toBe(true);
+    s.zombies = [];
+    s.inv.set('hammer', 0);
+    const turn = s.turn;
+    Ash.act(s, bump);
+    Ash.act(s, bump);
+    expect(s.barricaded.has(door)).toBe(true);
+    s.inv.set('hammer', 1);
+    Ash.act(s, bump);
+    expect([s.turn, s.barricaded.has(door)]).toEqual([turn, true]);
+    Ash.act(s, bump);
+    expect(s.barricaded.has(door)).toBe(false);
+    expect(s.hp.get(door)).toBe(hp);
+    Ash.act(s, bump); // open the door
+    Ash.act(s, bump); // and walk through it
+    expect([s.x, s.y]).toEqual([dx, dy]);
+  });
 });
 
 describe('Manifest (farhaul)', () => {
