@@ -27,6 +27,10 @@ We do not read, port or reuse its code, art, text, level data or music. So:
   sure the original works this way), what was *inferred* (the sources did not
   say, so we chose), and what was *changed* on purpose. These lists are the raw
   material for a later article on rational reconstruction of ASCII games.
+- **The genre is not evidence.** A rule known only from the wider genre, such
+  as other moon-buggy or light-cycle games, is listed as inferred. In December
+  2026 the lists for Sea of Rains, Trace, Floor Eight and Fresnel were checked
+  against sources this way. The other games' lists have not been yet.
 
 The original's license is listed for the record. Since no code or assets are
 reused, the reconstruction does not inherit it. Everything here is MIT, like
@@ -38,7 +42,7 @@ Fresnel, Manifest and Delve). Their ids, file names and links are unchanged.
 
 | Natyalipi game | Reconstructs | Original by | Original's license |
 | --- | --- | --- | --- |
-| Sea of Rains | [AsciiPatrol](https://github.com/msokalski/ascii-patrol) | msokalski (2017 on), after the arcade moon-buggy genre | GPL-3.0-or-later (per Debian's copyright file) |
+| Sea of Rains | [AsciiPatrol](https://ascii-patrol.com/) | msokalski (2016 on), after the arcade moon-buggy genre | GPL-3.0-or-later (per Debian's copyright file) |
 | Trace | [SSHTron](https://github.com/zachlatta/sshtron) | Zach Latta | MIT |
 | Floor Eight | [DRL](https://drl.chaosforge.org/) (DoomRL) | Kornel Kisielewicz, ChaosForge | GPL-2.0-or-later code, CC BY-SA 4.0 art |
 | Fresnel | [Frotz](https://gitlab.com/DavidGriffith/frotz) | Stefan Jokisch (1995), David Griffith and others | GPL-2.0-or-later |
@@ -60,19 +64,19 @@ and shoots forward and upward at once. The Lunduke article notes its color,
 parallax backgrounds, animated enemies and sound.
 
 **Reconstructed**
-- The buggy scrolls right by itself. The player only sets the speed (slow,
-  cruise, fast), and the buggy's place on screen slides forward as it speeds up.
+- The player speeds the buggy up and slows it down.
+- Several parallax layers: stars, a far range and near hills, each scrolling
+  slower than the ground.
+
+**Inferred**
+- The buggy scrolls right by itself at one of three speeds (slow, cruise,
+  fast), and its place on screen slides forward as it speeds up.
 - One fire button sends a shell forward along the ground *and* one straight
   up. Forward shells have a short range, and only one is in flight at a time.
 - Craters must be jumped. Small rocks can be jumped or shot; big rocks take two hits.
 - Saucers arrive from behind, weave over the buggy and drop bombs. A bomb
   that lands makes a new crater.
-- A lettered course from A to Z, with a time bonus at each checkpoint. After
-  a crash you restart from the last letter.
-- Several parallax layers: stars, a far range and near hills, each scrolling
-  slower than the ground.
-
-**Inferred**
+- A lettered course from A to Z. After a crash you restart from the last letter.
 - Exact speeds, jump arc, gravity, ranges, scores and the length of a leg
   (220 columns). These are tuned by feel and by the attract-mode autopilot.
   The rule used: a jump at cruise speed must clear a 6-column crater with the
@@ -80,11 +84,12 @@ parallax backgrounds, animated enemies and sound.
 - A crash happens when any of the three wheels is over a crater while
   grounded, or when the body overlaps a rock below a height threshold.
 - Bomb craters are only made where they leave room to land and jump again.
-  Without that rule, the autopilot found spots no player could pass.
+  Without that rule, some jumps need timing too exact for a person.
 
 **Changed**
 - Three spoked wheels `(|)` instead of six, so the buggy reads at 10 columns.
-- No mines, tanks or second (champion) course yet.
+- A time bonus at every letter. The arcade game pays one at every fifth.
+- No mines, tanks, second (champion) course, crouching or level menu yet.
 - No music. The arcade theme is well known and is not ours to copy.
 
 **Engine:** sketch, banner text, beeps and jingles, PauseMenu. No new engine code.
@@ -102,12 +107,13 @@ connecting to a server over SSH (`ssh sshtron.zachlatta.com`)
 gives WASD or vim keys to steer and says not to use the arrows.
 
 **Reconstructed**
-- Riders move on a grid and leave a solid wall. Hitting any wall, the
-  arena edge included, ends the run.
-- Steering with WASD or vim keys (h j k l). Riders cannot reverse.
+- Steering with WASD or vim keys (h j k l).
 - A shared arena that riders drop into and out of, like a server people join.
 
 **Inferred**
+- Riders move on a grid and leave a solid wall. Hitting any wall, the
+  arena edge included, ends the run.
+- Riders cannot reverse.
 - **Respawning and scoring.** We did not find the original's scoring rules
   documented. Trace uses: a wrecked rider's wall crumbles after 0.7 s, the
   rider respawns after 1.6 s at a spot with a clear run ahead, one point per
@@ -145,15 +151,17 @@ was open-sourced in December 2016.
 
 **Reconstructed**
 - Turn-based movement and shooting on a procedurally built floor of rooms and
-  corridors, with field of view and remembered map.
+  corridors, with field of view.
 - Guns with magazines, separate ammo pools and reloading as an action. The
   shotgun hits hard up close and falls off with range. The rotary gun fires
   bursts of weaker shots. Rockets explode and can hurt you.
 - Monsters that shoot back, faster melee monsters, a big boss at the end.
-- A trait choice at each level-up (one of three).
-- A small inventory: up to four medkits, one armor value, one of each gun.
+- A trait choice at each level-up.
+- A small inventory where items do not stack.
 
 **Inferred**
+- The map you have seen stays on screen.
+- The trait choice is one of three.
 - All numbers: hit chances, damage dice, speeds, XP curve, floor count
   (eight), monster mix per floor. Over 1,000 games the attract-mode bot
   usually dies on floors 6 to 8 and wins about 1 in 70, so a careful person
@@ -169,6 +177,8 @@ was open-sourced in December 2016.
   troopers, cinderlings, skull wisps, brutes, carapaces, a gate warden). There
   are no names, sprites, sounds or text from the shooter DRL is based on, or
   from DRL itself.
+- Fixed limits on what you carry: up to four medkits, one armor value, one of
+  each gun.
 - Traits are our own seven, with our own names.
 - No item identification, no special levels, no challenge modes yet.
 
@@ -203,9 +213,10 @@ original story to play in it.
   replies ("Taken.", "Dropped.", "You can't go that way.").
 - Meta commands: UNDO, SAVE, RESTORE, RESTART, SCORE, AGAIN, VERBOSE, BRIEF,
   QUIT. A timed threat and an ending with a final score.
-- Dark rooms that need a carried light.
 
 **Inferred**
+- Dark rooms that need a carried light. This is a habit of text adventures,
+  not of Frotz itself.
 - Exact wording of default replies is our own, written in the classic terse
   style. No lines are copied from any interpreter or story.
 - Save and restore keep one slot, in browser storage or memory. This stands

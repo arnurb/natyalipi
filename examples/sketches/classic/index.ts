@@ -21,7 +21,7 @@ export const CLASSICS: Demo[] = [
     id: 'craterline', section: 'classic', title: 'Sea of Rains', setup: craterline,
     credits: gameCredits({ role: 'Reconstructed from', names: ['AsciiPatrol'] }),
     blurb: 'Moon-buggy side scroller: roll across a cratered plain under three parallax layers, jump craters and rocks, and fire forward and straight up at once. A lettered course from A to Z with a time bonus at every point.',
-    origin: { after: 'AsciiPatrol', by: 'msokalski (2017), after the arcade moon-buggy genre', license: 'GPL-3.0-or-later', url: 'https://github.com/msokalski/ascii-patrol', notes: 'craterline' },
+    origin: { after: 'AsciiPatrol', by: 'msokalski (2016), after the arcade moon-buggy genre', license: 'GPL-3.0-or-later', url: 'https://ascii-patrol.com/', notes: 'craterline' },
   },
   {
     id: 'lightwake', section: 'classic', title: 'Trace', setup: lightwake,
