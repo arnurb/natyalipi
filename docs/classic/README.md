@@ -378,7 +378,9 @@ changes between versions; these mostly describe the ones from 2012 to 2022.
 - One wave of migrants and one raid, each on a set day.
 - No stockpile zones: goods go straight into one shared stock.
 - No moods, skills, nobles, military squads or world history. In a raid every
-  dwarf drops their job and fights; bars in the stock count as forged picks.
+  dwarf who can reach the raiders drops their job and fights; the rest carry on.
+  Bars in the stock count as forged picks. Raiders come from the east edge, or
+  from the nearest spot with a way to the dwarves if that is cut off.
 - Dwarf names are new and drawn from a small fixed list.
 
 ---
