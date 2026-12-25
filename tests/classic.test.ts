@@ -8,7 +8,7 @@ import * as Haul from '../examples/sketches/classic/farhaul';
 import * as Mere from '../examples/sketches/classic/hollowmere';
 import { COURSE, GROUND, LEG, autopilot, newCraterline, stepCraterline } from '../examples/sketches/classic/craterline';
 import { ARENA, blocked, newLightwake, steer, stepLightwake } from '../examples/sketches/classic/lightwake';
-import { FLOORS, KINDS, MAP_W, act, botAct, chooseTrait, lineCells, newGatecrawl, tileAt, visibleMonsters } from '../examples/sketches/classic/gatecrawl';
+import { FLOORS, KINDS, MAP_W, act, botAct, chooseTrait, lineCells, newGatecrawl, tileAt, updateVision, visibleMonsters } from '../examples/sketches/classic/gatecrawl';
 
 const DT = 1 / 60;
 
@@ -149,6 +149,27 @@ describe('Floor Eight (gatecrawl)', () => {
     expect(s.map.includes('>')).toBe(false);
     expect(s.monsters.some((m) => m.kind === KINDS.warden)).toBe(true);
     expect(tileAt(s, s.player.x, s.player.y)).not.toBe('#');
+  });
+
+  it('a sleeping monster saves up no turns', () => {
+    const s = newGatecrawl('play', 9);
+    const p = s.player;
+    // A fast monster asleep on the far side of the floor, while the player waits.
+    const far = s.map.indexOf('>');
+    s.monsters = [{ kind: KINDS.brute!, x: far % MAP_W, y: Math.floor(far / MAP_W), hp: 22, energy: 0, tx: 0, ty: 0, alert: false }];
+    for (let i = 0; i < 200; i++) act(s, { type: 'wait' });
+    const m = s.monsters[0]!;
+    expect(m.alert).toBe(false);
+    // Woken next to the player, it hits at most twice in a turn, as its speed of 140 allows.
+    Object.assign(m, { x: p.x + 1, y: p.y });
+    updateVision(s);
+    s.log.length = 0;
+    p.hp = p.maxHp = 1000;
+    act(s, { type: 'wait' });
+    expect(m.alert).toBe(true);
+    const hits = s.log.filter((l) => l.includes('hits you')).length;
+    expect(hits).toBeGreaterThan(0);
+    expect(hits).toBeLessThanOrEqual(2);
   });
 
   it('firing with an empty gun takes no turn', () => {

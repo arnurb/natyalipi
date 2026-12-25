@@ -8,7 +8,7 @@ import { type Color, PauseMenu, Random, type Sketch, type SketchSetup, bannerWid
  *
  * Rules are plain functions on a plain state object; the sketch only reads
  * keys and draws. Turn order uses energy: everyone gains their speed each
- * tick and acts at 100, so a brute (speed 160) gets three moves to your two.
+ * tick and acts at 100, so a brute (speed 140) gets seven moves to your five.
  */
 
 export const MAP_W = 80;
@@ -630,6 +630,8 @@ function monstersAct(s: CrawlState): void {
   const chase = chaseMap(s);
   for (const m of [...s.monsters]) {
     if (s.phase === 'dead') return;
+    // Asleep, a monster saves up no turns; else a fast one wakes with dozens of moves in hand.
+    if (!m.alert && !(visible(s, m.x, m.y) && dist(m.x, m.y, p.x, p.y) <= SIGHT)) continue;
     m.energy += m.kind.speed;
     while (m.energy >= 100 && s.monsters.includes(m) && (s.phase as Phase) !== 'dead') {
       m.energy -= 100;
@@ -639,7 +641,6 @@ function monstersAct(s: CrawlState): void {
         m.tx = p.x;
         m.ty = p.y;
       }
-      if (!m.alert) break;
       const d = dist(m.x, m.y, p.x, p.y);
       if (d === 1) {
         const dmg = roll(s.random, m.kind.melee);

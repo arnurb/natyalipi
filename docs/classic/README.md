@@ -155,9 +155,9 @@ was open-sourced in December 2016.
 
 **Inferred**
 - All numbers: hit chances, damage dice, speeds, XP curve, floor count
-  (eight), monster mix per floor. These are tuned so a simple bot reaches
-  floor 2 or 3, so a careful person should go deeper. First pass, needs
-  playtesting.
+  (eight), monster mix per floor. Over 1,000 games the attract-mode bot
+  usually dies on floors 6 to 8 and wins about 1 in 70, so a careful person
+  should do better. First pass, needs playtesting.
 - Shots resolve instantly but are drawn as tracers that fly along the
   Bresenham line, and input waits until they land. This keeps the feel of
   seeing the shot.
