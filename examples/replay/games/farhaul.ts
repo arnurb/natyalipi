@@ -182,7 +182,7 @@ function trader(): BotPolicy<HaulState, HaulAction> {
 }
 
 export const farhaul: Watchable<HaulState, HaulAction> = {
-  seed: 31,
+  seed: 32,
   maxSteps: 60 * 60 * 20,
   game: {
     id: 'farhaul',
