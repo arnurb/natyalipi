@@ -242,8 +242,11 @@ describe('Morning Dispatch! II on screen', () => {
     expect(t.text()).toContain('THE TRADE LIST');
   });
 
-  it('stays unlisted', () => {
-    expect(demos.some((d) => /longwire|DISPATCH! II/i.test(d.id + d.title))).toBe(false);
-    expect(readFileSync('examples/longwire-lab.html', 'utf8')).toContain('noindex');
+  it('is listed just before the first game, and the old lab URL redirects', () => {
+    const i = demos.findIndex((d) => d.id === 'longwire');
+    expect(demos[i]!.section).toBe('games');
+    expect(demos[i]!.screen).toMatchObject({ cols: COLS, rows: ROWS });
+    expect(demos[i + 1]!.id).toBe('masthead');
+    expect(readFileSync('examples/longwire-lab.html', 'utf8')).toContain('play.html?demo=longwire');
   });
 });
