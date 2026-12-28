@@ -351,6 +351,7 @@ function setup(g: Sketch, o: LongwireOptions): void {
       const col = e.hot ? INK.bad : e.k === 0 ? COMPANY[0]! : mix(COMPANY[e.k]!, INK.black, 0.25);
       let n = 0;
       traceWire(w, view, r, c, A.x, A.y, B.x, B.y, (sx, sy) => {
+        if (sx >= buf.cols || sy >= buf.rows) return;
         const i = sy * buf.cols + sx;
         const pole = view.zoom > 1.5 && n % 6 === 3;
         buf.glyph[i] = (pole ? 'T' : ch).charCodeAt(0);
@@ -1670,7 +1671,7 @@ function setup(g: Sketch, o: LongwireOptions): void {
       if (mode !== before) modeTime = 0;
       return;
     }
-    if (g.pressed('pause') && (mode === 'map' || mode === 'desk') && !dialog && !popup) {
+    if (g.pressed('pause') && (mode === 'map' || mode === 'desk' || mode === 'brief') && !dialog && !popup) {
       if (wireFrom >= 0) wireFrom = -1;
       else pause.show();
       return;

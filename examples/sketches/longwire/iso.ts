@@ -342,20 +342,22 @@ function tintCell(c: MapCache, i: number, s: Scene, x: number, y: number, built:
   c.fg[i] = lit(c.bg[i]!, 0.8);
 }
 
-/** Copy a drawn map to the screen, with moving water. */
+/** Copy a drawn map to the screen, with moving water. Clipped, for a screen smaller than the map. */
 export function blitMap(buf: CellBuffer, c: MapCache, r: Rect, time: number): void {
-  for (let y = 0; y < r.h; y++) {
+  const w = Math.min(r.w, buf.cols - r.x);
+  const h = Math.min(r.h, buf.rows - r.y);
+  for (let y = 0; y < h; y++) {
     const from = y * r.w;
     const to = (y + r.y) * buf.cols + r.x;
-    buf.glyph.set(c.glyph.subarray(from, from + r.w), to);
-    buf.fg.set(c.fg.subarray(from, from + r.w), to);
-    buf.bg.set(c.bg.subarray(from, from + r.w), to);
+    buf.glyph.set(c.glyph.subarray(from, from + w), to);
+    buf.fg.set(c.fg.subarray(from, from + w), to);
+    buf.bg.set(c.bg.subarray(from, from + w), to);
   }
   const t = Math.floor(time * 1.4);
   for (const i of c.water) {
     const x = i % r.w;
     const y = (i / r.w) | 0;
-    if (hash3(x, y, t >> 1) < 0.045) buf.glyph[(y + r.y) * buf.cols + x + r.x] = 45;
+    if (x < w && y < h && hash3(x, y, t >> 1) < 0.045) buf.glyph[(y + r.y) * buf.cols + x + r.x] = 45;
   }
 }
 
